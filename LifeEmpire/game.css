@@ -806,3 +806,46 @@ select { color:var(--text); background:#0c263d; border:1px solid var(--edge); bo
 .rank-1 { border-color:#f8d575; background:linear-gradient(100deg,#76501e,#20394e 80%); }
 .rank-2 { border-color:#c4d6ea; background:linear-gradient(100deg,#495f78,#20394e 80%); }
 .rank-3 { border-color:#d49769; background:linear-gradient(100deg,#654232,#20394e 80%); }
+
+/* Dashboard and handset refinements */
+.brand { gap: .35rem; justify-content: center; min-width: 0; padding-block: .28rem .42rem; }
+.brand > .premiumicon { flex-shrink: 0; filter: drop-shadow(0 2px 1px #361b08) drop-shadow(0 0 5px #ffb83b65); }
+.brand > div { min-width: 0; }
+.brand .logo {
+ font-family: Georgia, 'Times New Roman', serif; font-weight: 800; letter-spacing: -.03em;
+ color: #ffdb8d; background: linear-gradient(#fff9e7 17%, #f8d99a 45%, #c98627 74%, #ffebaa 91%);
+ -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+ filter: drop-shadow(0 1px 1px #291206);
+}
+.brand .sub { text-align: center; color: #d6e9fc; font-weight: 650; }
+.profile { border-color: #6bb8e78c; box-shadow: inset 0 1px 12px #519ddd36, 0 2px 7px #020a16aa; }
+.province-details, .achievement-banner, .world-actions button, .holding-roadmap li {
+ border: 1px solid #4597cb64; border-radius: 1rem; background: linear-gradient(145deg,#142e49,#071829);
+}
+.province-details { overflow: hidden; padding: .8rem; }
+.province-details .city-preview { border-radius: .72rem; margin-bottom: .75rem; }
+.city-unlock-options { display: grid; gap: .5rem; }
+.city-unlock-options button { display: grid; gap: .2rem; justify-items: start; padding: .65rem .8rem; border-radius: .72rem; }
+.city-unlock-options .city-cash { border-color: #dcb367; background: linear-gradient(145deg,#503e25,#211911); }
+.city-unlock-options strong { font-variant-numeric: tabular-nums; }
+.economy-news > .premiumicon, .news-edition header > .premiumicon { width: 2.4rem; height: 2.4rem; flex-shrink: 0; }
+.news-edition header { background: linear-gradient(125deg,#1a3652,#071324); border-bottom: 1px solid #caab67; padding: 1rem; }
+.news-edition article { background: #091c31ec; padding: .85rem; border-radius: .75rem; }
+.device-dock { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); padding: .35rem; gap: .25rem; }
+.phone-screen .device-dock button { display: grid; gap: .24rem; justify-items: center; min-width: 0; min-height: 2.7rem; padding: .2rem .1rem; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+.device-dock .device-app-icon { width: 1.35rem; height: 1.35rem; }
+.device-dock .premiumicon { width: .95rem; height: .95rem; }
+.exp-quiz button { width: 100%; padding: .65rem .8rem; min-height: 2.5rem; border-radius: 999px; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
+.world-actions, .holding-roadmap { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,10.5rem),1fr)); gap: .55rem; list-style: none; padding: 0; }
+.world-actions button, .holding-roadmap li { display: flex; gap: .5rem; align-items: center; padding: .75rem; text-align: start; }
+.world-actions span, .holding-roadmap li { display: grid; gap: .2rem; }
+.world-actions small, .holding-roadmap small { color: #a2c2db; }
+.holding-roadmap li[data-stage=current] { border-color: #ffd17c; }
+.holding-roadmap li > span { color: #e6b96a; font-variant-numeric: tabular-nums; }
+.achievement-page { display: grid; gap: .65rem; }
+.achievement-banner { padding: .8rem; display: flex; gap: .5rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.achievement-banner progress { width: min(100%,15rem); accent-color: #3ee5cb; }
+.achievement-card[data-status=ready] { border-color: #72d4aa; }
+.achievement-card[data-status=claimed] { border-color: #c8aa69; }
+.module-body .setting-toggle { border-radius: 999px; }
+.interrupt { z-index: 120; }

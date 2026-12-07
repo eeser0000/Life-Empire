@@ -1,12 +1,7 @@
-let context, player, localUrl, localName;
+let context, player;
 export const musicTracks=[
  ['bogaz','Boğaz Lo-Fi'],['gece','Gece Sürüşü'],['ufuk','Marmara Ufku'],
 ];
-export function setLocalMusic(file){
- if(localUrl)URL.revokeObjectURL(localUrl);
- localUrl=URL.createObjectURL(file);localName=file.name;
- return localName;
-}
 function engine(){
  if(context)return context;
  const Audio=window.AudioContext||window.webkitAudioContext;
@@ -33,7 +28,7 @@ export function tap(){
 }
 export function music(on,track='bogaz',volume=.45){
  if(!on){player?.pause();return}
- const src=track==='local'?localUrl:musicTracks.some(([id])=>id===track)?
+ const src=musicTracks.some(([id])=>id===track)?
    new URL('./assets/music/'+track+'.mp3',import.meta.url).href:null;
  if(!src)return;
  if(!player){player=new Audio();player.loop=true;player.preload='none'}

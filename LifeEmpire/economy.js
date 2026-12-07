@@ -9,6 +9,16 @@ export const dayMs=90_000;
 export const cap=(n,max=100)=>Math.min(max,Math.max(0,n));
 export const crest=['Çırak','Uzman','Yönetici','Bölge Müdürü','Holding Başkanı'];
 export const careers=jobCatalog;
+export const passportDuration=180;
+export const passportValid=s=>Boolean(s.passport&&s.day<(s.passportExpiry??Infinity));
+export function workTrip(s,previousTrips){
+  const recent=previousTrips.filter(trip=>trip.day>=s.day-13&&trip.day>(s.travelDismissalDay||0));
+  if(!s.shifts||(s.unemployedUntil||0)>s.day||recent.length<3)return s;
+  return {...s,unemployedUntil:s.day+14,travelDismissalDay:s.day,job:0,offer:null,
+    incidents:[{id:'travel-fired-'+s.day,title:'İş sözleşmen sona erdi',message:'14 oyun günü içinde dört seyahat yaptın. 14 gün sonra yeni bir işe başlayabilirsin.',art:5},...(s.incidents||[])].slice(0,32)};
+}
+export const studyPhotos=['driver','pilot','captain','truck','safety','lease','motor','hygiene','srcBus','srcTruck','psycho','aid','accounting','maritime','aviation','business','electrical','hospitality','software','logistics'];
+
 export const vehicles=[
   ['Kuzey S1 Sedan',68000,0],['Atlas X4 SUV',125000,1],['Sarı Rota Taksi',82000,2],
   ['Voltara E2',164000,3],['Rüzgâr GT',255000,4],['Mavi Kurye Scooter',16000,5],
@@ -16,6 +26,9 @@ export const vehicles=[
 export const properties=[
   ['Haliç Loft',95000,8,430],['Kıyı Bahçe Villa',485000,9,1850],
   ['Galata Teras Penthouse',320000,10,1300],['Levent Metro Plaza',235000,11,980],
+  ['Kadıköy Stüdyo Daire',81000,8,390],['Üsküdar Aile Dairesi',175000,10,720],
+  ['Maslak Ortak Ofis Katı',385000,11,1440],['Beykoz Bahçeli Ev',580000,9,2200],
+  ['Tuzla Depo Ofisi',260000,15,1000],['Karaköy Cadde Dükkânı',305000,11,1230],
 ];
 export const facilities=[
   ['Boğaz Metrobüs Hattı',46000000,12,95,215000,'srcBus'],
@@ -23,6 +36,21 @@ export const facilities=[
   ['Ambarlı Kargo Limanı',185000,14,9,2280,'captain'],
   ['Halkalı Tren Garı',128000,15,7,1400,''],
 ];
+const trainingScenarios={
+ motor:['Yol ıslakken motosikletle viraja nasıl girersin?','Virajdan önce hızı düşürürüm','Virajın içinde sert fren yaparım'],
+ hygiene:['Çiğ etle temas eden ekipmanı salatada kullanmadan önce ne yaparsın?','Ekipmanı yıkar ve dezenfekte ederim','Kuru bir bezle silerim'],
+ srcBus:['Kalkıştan önce yolcu sayısı aracın kapasitesini aşıyorsa ne yaparsın?','Araç kapasitesine uyarım','Kısa rota olduğu için herkesi alırım'],
+ srcTruck:['Yükleme tamamlandıktan sonra hareket etmeden neyi doğrularsın?','Yükün dağılımını ve sabitlemesini','Yalnızca teslim saatini'],
+ psycho:['Yolculukta dikkatin dağılmaya başladığında ne yaparsın?','Güvenli bir yerde mola veririm','Hızı artırıp erken varırım'],
+ aid:['Bir oyun içi acil durumda olay yerinde önceliğin nedir?','Çevrenin güvenliğini kontrol etmek','Hemen kalabalığı yaklaştırmak'],
+ accounting:['İşletmenin aylık nakit açığını hangi kayıt gösterir?','Nakit akış tablosu','Stok etiketleri'],
+ maritime:['Yanaşma öncesinde hangi bilgi rıhtım seçimini etkiler?','Geminin su çekimi ve rıhtım derinliği','Geminin boya rengi'],
+ aviation:['Pist geçici olarak kapatıldığında ilk planlama adımı nedir?','Operasyon ekibiyle alternatif saat ve pisti doğrulamak','Önceden belirlenen saatte devam etmek'],
+ electrical:['Bir arızada şalter sürekli atıyorsa ne yaparsın?','Yetkili ekip arıza nedenini kontrol eder','Şalteri zorla açık tutarım'],
+ hospitality:['Otel doluluğu yüksekken çifte rezervasyon nasıl önlenir?','Rezervasyon kanallarının ortak envanterini güncelleyerek','Odaları iki kez listeleyerek'],
+ software:['Oyun şirketinin haftalık verisinde sıra dışı artış görürsen ne yaparsın?','Kaynağı ve ölçümü doğrularım','Raporu kontrol etmeden imzalarım'],
+ logistics:['Depoya sayım farkı bildirildiğinde önce neyi kontrol edersin?','Son giriş, çıkış ve sayım kayıtlarını','Yalnızca ürünün fotoğrafını'],
+};
 export const courses=[
   {id:'driver',name:'B Sınıfı Sürücü Belgesi',cost:2200,days:2,photo:'29',
     question:'Yol tutuşu azaldığında sürüşünü nasıl ayarlarsın?',choices:['Hızı düşürüp takip mesafesini artırırım','Daha yakından takip ederim','Ani hızlanırım'],answer:0},
@@ -31,13 +59,17 @@ export const courses=[
   {id:'captain',name:'Gemi Kaptanlığı Belgesi',cost:17500,days:6,photo:'extra-17',
     question:'Seyir planında hangisi değerlendirilir?',choices:['Yalnızca geminin rengi','Yalnızca yolcu sayısı','Hava, rota ve seyir tehlikeleri'],answer:2},
   ...extraCourses,
-  ...education.map(([id,name,cost,days])=>({id,name,cost,days,photo:id==='aid'?'future-4':29,
-    question:'Oyun içi eğitim kaydını tamamlamak için hangisini seçmelisin?',
-    choices:['Belgeyi atla','Eğitimi tamamla ve değerlendirmeye gir','Başkasının belgesini kullan'],answer:1})),
+  ...education.map(([id,name,cost,days],i)=>{
+    const [question,correct,distractor]=trainingScenarios[id];
+    const answer=i%2;
+    return {id,name,cost,days,question,choices:answer?[distractor,correct]:[correct,distractor],answer};
+  }),
   {id:'business',name:'İşletme Yönetimi Sertifikası',cost:3200,days:3,photo:'26',
     question:'Gelir ve gider arasındaki fark hangi sonucu verir?',choices:['Net sonucu','Mesafeyi','Oyuncu seviyesini'],answer:0},
 ];
 export const destinations=[
+ ['İzmit','Türkiye',104,420,'extra-25'],['Çanakkale','Türkiye',315,1100,'extra-24'],['Bolu','Türkiye',260,930,'extra-30'],
+ ['Münih','Almanya',1600,7400,'extra-33'],['Milano','İtalya',1670,7200,'extra-32'],['Osaka','Japonya',8840,20800,'extra-23'],
  ['Tekirdağ','Türkiye',140,550,'extra-24'],['Sakarya','Türkiye',155,650,'extra-25'],['Bursa','Türkiye',155,750,'extra-26'],
  ['İzmir','Türkiye',480,1500,'extra-27'],['Ankara','Türkiye',450,1400,'extra-28'],['Trabzon','Türkiye',1070,2450,'extra-18'],
  ['Kapadokya','Türkiye',735,2250,'extra-19'],['Antalya','Türkiye',705,2050,'extra-20'],
@@ -161,8 +193,9 @@ export function nextDay(s){
       }
     }
   }
-  if(v.passportAt&&v.day>=v.passportAt&&!v.passport){
-    v={...v,passport:true,messages:['Pasaportun hazır.',...v.messages].slice(0,50)};
+  if(v.passport&&!v.passportExpiry)v={...v,passportExpiry:day+passportDuration};
+  if(v.passportAt&&day>=v.passportAt){
+    v={...v,passport:true,passportAt:null,passportExpiry:day+passportDuration,messages:['Pasaportun hazır.',...v.messages].slice(0,50)};
   }
   const offer=nextOffer(v);
   if(v.offer&&v.offer.job!==offer)v={...v,offer:null};

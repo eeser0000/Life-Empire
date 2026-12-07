@@ -26,7 +26,17 @@ export const achievements=[
  ['traveler','Gezgin','5.000 km seyahat et',7,s=>(s.travel?.km||0)>=5000],
  ['titleRace','Kulüp Başkanı','Bir lig sezonu tamamla',10,s=>Object.values(s.clubs||{}).some(c=>c.season>=2)],
  ['leader','Lider','250 XP kazan',10,s=>s.xp>=250],
+ ['seasoned','Kıdemli Çalışan','60 vardiya tamamla',12,s=>(s.shifts||0)>=60],
+ ['academy','Akademi Mezunu','5 farklı belge edin',14,s=>Object.values(s.licenses||{}).filter(Boolean).length>=5],
+ ['landlord','Mülk Yöneticisi','3 mülkü aktif kiraya ver',16,s=>(s.assets||[]).filter(a=>a.page==='Emlak'&&a.rented!==false).length>=3],
+ ['globetrotter','Kıtalar Arası','25.000 km seyahat et',20,s=>(s.travel?.km||0)>=25000],
+ ['science','Teknoloji Yatırımcısı','Holding seviyesine ulaş',22,s=>(s.businessStage||0)>=3],
+ ['provinces','Bölge Ağı','İstanbul dışında 3 il aç',25,s=>new Set(s.unlockedCities||[]).size>=3],
 ];
+export function achievementPoints(s){
+ return achievements.reduce((total,[id,,,reward])=>total+(s.achievements?.[id]===true?reward*10:0),0);
+}
+export const achievementXp=reward=>reward*4;
 const ranks=['Aday','Ekip Lideri','Şube Lideri','Bölge Lideri','İmparatorluk Lideri'];
 export function leadership(xp){
  const rank=[15,65,150,300].filter(n=>xp>=n).length;

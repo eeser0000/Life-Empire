@@ -1,3 +1,4 @@
+import {achievementPoints} from './world.js';
 import {levelFor} from './future.js';
 import React from 'https://esm.sh/react@18.3.1';
 const e=React.createElement;
@@ -66,11 +67,11 @@ export function Accounts({community,s,restore}){
     e('button',{type:'submit',value:'register',disabled:busy},'Hesap aç')),
    note&&e('p',{role:'status'},note));
 }
-export function CommunityPage({page,community,openAccount,restore,s,addFriendBonus}){
+export function CommunityPage({page,community,openAccount,restore,s,addFriendBonus,initialRank='xp'}){
  const [messages,Messages]=React.useState([]),[contacts,Contacts]=React.useState([]),[draft,Draft]=React.useState('');
  const [handle,Handle]=React.useState(''),[peer,Peer]=React.useState(''),[err,ErrorText]=React.useState('');
  const [giftAmount,GiftAmount]=React.useState(25),[gifts,Gifts]=React.useState({history:[],pending:0});
- const [rank,Rank]=React.useState('xp'),[board,Board]=React.useState([]),[busy,Busy]=React.useState(false),[rewards,Rewards]=React.useState([]);
+ const [rank,Rank]=React.useState(initialRank),[board,Board]=React.useState([]),[busy,Busy]=React.useState(false),[rewards,Rewards]=React.useState([]);
  const {me,event,status,count}=community;
  const channel=page==='Küresel Sohbet'?'world':page==='Empire Akış'?'feed':'direct';
  const directory=page==='Rehber'||channel==='direct';
@@ -133,7 +134,7 @@ export function CommunityPage({page,community,openAccount,restore,s,addFriendBon
  if(status!=='online'&&page!=='Liderlik')return e('section',{className:'life-actions'},e('p',null,status==='checking'?'Bağlanıyor…':'Çevrimiçi sunucu bu yayında etkin değil.'));
  if(page==='Liderlik')return e('div',{className:'rank-room'},
   e('div',{className:'rank-heading'},e('span',{'aria-hidden':true},'♛'),e('div',null,e('h2',null,'Liderlik Sarayı'),e('p',null,status==='online'?'Canlı sıralama · İlk 100':'Kişisel istatistikler · Canlı sunucu kapalı'))),
-  e('div',{className:'finTabs'},[['xp','XP'],['vip','VIP'],['balance','Toplam para'],['happy','Mutluluk']].map(([id,label])=>
+  e('div',{className:'finTabs'},[['xp','XP'],['vip','VIP'],['balance','Toplam para'],['happy','Mutluluk'],['achievements','Başarım'],['help','Yardımlaşma']].map(([id,label])=>
     e('button',{key:id,className:rank===id?'selected':'',onClick:()=>Rank(id)},label))),
   e('p',null,'Haftalık XP, VIP ve para sıralamasında her grubun ilk 100 oyuncusu elmas kazanır.'),
   rewards.some(reward=>!reward.claimed)&&e('button',{disabled:busy,onClick:()=>submit(async()=>{
@@ -149,9 +150,9 @@ export function CommunityPage({page,community,openAccount,restore,s,addFriendBon
   e('div',{className:'rank-list'},board.length?board.map((row,i)=>e('article',{className:'rank-row rank-'+(i+1),key:row.handle},
     e('b',null,i<3?['♛','◆','▲'][i]:'#'+(i+1)),
     e('div',null,e('strong',null,row.name||'@'+row.handle),e('small',null,'Seviye '+(levelFor(row.xp).level)+' · VIP '+row.vip)),
-    e('span',null,rank==='balance'?row.balance.toLocaleString('tr-TR')+' ₺':rank==='vip'?row.vip+' VIP':rank==='happy'?row.happy+'%':row.xp+' XP'),
+    e('span',null,rank==='balance'?row.balance.toLocaleString('tr-TR')+' ₺':rank==='vip'?row.vip+' VIP':rank==='happy'?row.happy+'%':rank==='achievements'?row.achievements+' puan':rank==='help'?row.help+' oyuncu':row.xp+' XP'),
     e('small',null,row.prize+' elmas'))):e('article',{className:'rank-row'},
-    e('b',null,'—'),e('strong',null,s.name||'Oyuncu'),e('span',null,rank==='happy'?s.happy+'%':s.xp+' XP'))));
+    e('b',null,'—'),e('strong',null,s.name||'Oyuncu'),e('span',null,rank==='happy'?s.happy+'%':rank==='achievements'?achievementPoints(s)+' puan':rank==='help'?'Çevrimiçi bağlantı gerekli':s.xp+' XP'))));
  const friendRows=directory&&me.handle&&e('div',{className:'contact-list'},
    contacts.map(friend=>e('div',{key:friend.handle,className:'objective'},
       e('strong',null,'@'+friend.handle),

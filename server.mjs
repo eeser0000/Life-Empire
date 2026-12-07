@@ -5,6 +5,7 @@ import {promisify} from 'node:util';
 import {mkdirSync,createReadStream,statSync} from 'node:fs';
 import {dirname,resolve,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {achievementPoints} from './LifeEmpire/world.js';
 import {vipTier} from './LifeEmpire/finance.js';
 
 const derive=promisify(scrypt);
@@ -92,11 +93,25 @@ if(/^[-_a-z0-9]{3,20}$/.test(founderHandle)&&founderPassword?.length>=10){
   founderId=Number(run('INSERT INTO users(handle,salt,password) VALUES(?,?,?)',founderHandle,salt,password).lastInsertRowid);
  }
 }
-const leaderGroups={xp:'xp',vip:'vip',balance:'balance',happy:'happy'};
+if(!db.prepare('PRAGMA table_info(users)').all().some(column=>column.name==='achievements')){
+ db.exec('BEGIN IMMEDIATE');
+ try{
+  db.exec('ALTER TABLE users ADD COLUMN achievements INTEGER NOT NULL DEFAULT 0');
+  const update=db.prepare('UPDATE users SET achievements=? WHERE id=?');
+  for(const row of db.prepare('SELECT id,save FROM users WHERE save IS NOT NULL').all()){
+   update.run(achievementPoints(JSON.parse(row.save)),row.id);
+  }
+  db.exec('COMMIT');
+ }catch(error){
+  db.exec('ROLLBACK');
+  throw error;
+ }
+}
+const leaderGroups={xp:'xp',vip:'vip',balance:'balance',happy:'happy',achievements:'achievements',help:'help'};
 const week=7*86400000;
 const gemsFor=position=>position===1?300:position===2?200:position===3?120:position<=10?55:position<=25?30:position<=50?16:8;
 function standings(metric){
- return rows('SELECT id,handle,name,xp,vip,balance,happy FROM users WHERE revision>0 AND id<>? ORDER BY '+metric+' DESC,xp DESC,id LIMIT 100',founderId);
+ return rows('SELECT id,handle,name,xp,vip,balance,happy,achievements,(SELECT COUNT(DISTINCT receiver) FROM gifts WHERE giver=users.id AND claimed=1) AS help FROM users WHERE revision>0 AND id<>? ORDER BY '+metric+' DESC,xp DESC,id LIMIT 100',founderId);
 }
 function sweepSeason(){
  const period=Math.floor(Date.now()/week);
@@ -106,7 +121,7 @@ function sweepSeason(){
  try{
   if(previous!=null&&previous<period){
    for(const [category,metric] of Object.entries(leaderGroups)){
-    standings(metric).forEach((row,i)=>run('INSERT OR IGNORE INTO rewards(period,category,uid,place,diamonds) VALUES(?,?,?,?,?)',
+    standings(metric).filter(row=>!['help','achievements'].includes(metric)||row[metric]>0).forEach((row,i)=>run('INSERT OR IGNORE INTO rewards(period,category,uid,place,diamonds) VALUES(?,?,?,?,?)',
       previous,category,row.id,i+1,gemsFor(i+1)));
    }
   }
@@ -224,8 +239,8 @@ async function api(req,res,path,url){
   const s=data.save;
   const revision=integer(data.revision);
   const vip=vipTier(integer(s.vipPoints));
-  const result=run('UPDATE users SET save=?,revision=revision+1,xp=?,balance=?,vip=?,name=?,happy=? WHERE id=? AND revision=?',
-    JSON.stringify(s),integer(s.xp,1e9),integer(s.cash+s.bank),vip,typeof s.name==='string'?s.name.slice(0,24):null,integer(s.happy,100),user,revision);
+  const result=run('UPDATE users SET save=?,revision=revision+1,xp=?,balance=?,vip=?,name=?,happy=?,achievements=? WHERE id=? AND revision=?',
+    JSON.stringify(s),integer(s.xp,1e9),integer(s.cash+s.bank),vip,typeof s.name==='string'?s.name.slice(0,24):null,integer(s.happy,100),achievementPoints(s),user,revision);
   if(!result.changes)problem(409,'Başka cihazda daha yeni kayıt var. Yüklemek için tekrar giriş yap.');
   broadcast('rank');return send(res,200,{revision:revision+1});
  }

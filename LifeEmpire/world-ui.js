@@ -3,7 +3,7 @@ import {businessFees} from './balance.js';
 import {economy,priceAt} from './cycle.js';
 import React from 'https://esm.sh/react@18.3.1';
 import {inventoryRemaining} from './growth.js';
-import {leadership,achievements,roles,monthlyPayroll,companyGross,projectIncome,upgradePrice,transfers,tally} from './world.js';
+import {leadership,achievements,achievementPoints,achievementXp,roles,monthlyPayroll,companyGross,projectIncome,upgradePrice,transfers,tally} from './world.js';
 const e=React.createElement;
 const num=n=>Math.round(n).toLocaleString('tr-TR');
 const price=n=>num(n)+' ₺';
@@ -18,17 +18,31 @@ export function PlayerStats({s,vip}){
    ['Tatil harcaması',price(l.vacation??s.travel?.spent??0)],['Yatırım harcaması',price(l.investment||0)],
    ['Ödenmemiş gider',price(s.liabilities||0)]]);
 }
-export function Achievements({s,set,T}){
- return e('div',{className:'photo-grid'},achievements.map(([id,label,description,reward,check])=>{
+export function Achievements({s,set,T,open}){
+ const [filter,Filter]=React.useState('Tümü');
+ const claimedCount=achievements.filter(([id])=>s.achievements?.[id]).length;
+ const visible=achievements.filter(([id,,,,check])=>{
+   if(filter==='Ödülü hazır')return !s.achievements?.[id]&&check(s);
+   return filter!=='Tamamlandı'||s.achievements?.[id];
+ });
+ return e('div',{className:'achievement-page'},
+   e('header',{className:'achievement-banner'},e('div',null,e('h2',null,achievementPoints(s)+' başarım puanı'),
+     e('p',null,claimedCount+' / '+achievements.length+' ödül alındı'),
+     e('progress',{value:claimedCount,max:achievements.length,'aria-label':'Tamamlanan başarımlar'})),
+     click('Başarım sıralaması',open)),
+   e('div',{className:'finTabs'},['Tümü','Ödülü hazır','Tamamlandı'].map(name=>
+     e('button',{key:name,className:name===filter?'selected':'',onClick:()=>Filter(name)},name))),
+   !visible.length&&e('p',null,'Bu grupta henüz başarım yok.'),
+   e('div',{className:'photo-grid'},visible.map(([id,label,description,reward,check])=>{
   const claimed=s.achievements?.[id];
   const unlocked=check(s);
-  return e('article',{key:id,className:'modulecard'},e('h3',null,label),e('p',null,description),
-    e('p',null,reward+' elmas · '+reward*2+' XP'),
+  return e('article',{key:id,className:'modulecard achievement-card','data-status':claimed?'claimed':unlocked?'ready':'locked'},e('h3',null,label),e('p',null,description),
+    e('p',null,reward*10+' puan · '+reward+' elmas · '+achievementXp(reward)+' XP'),
     click(claimed?'Ödül alındı':unlocked?'Ödülü al':'Kilitli',()=>{
       set(v=>v.achievements?.[id]||!check(v)?v:{...v,achievements:{...v.achievements,[id]:true},
-        diamonds:v.diamonds+reward,xp:v.xp+reward*2}); T('Başarım ödülü alındı');
+        diamonds:v.diamonds+reward,xp:v.xp+achievementXp(reward)}); T('Başarım ödülü alındı');
     },claimed||!unlocked));
- }));
+ })));
 }
 export function Companies({s,set,act,T,photoCity='İstanbul'}){
  const [name,Name]=React.useState('');

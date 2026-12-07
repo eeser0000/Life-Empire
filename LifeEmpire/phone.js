@@ -34,7 +34,7 @@ export function VideoApp({mute}){
 export function PhoneHome({s,owned,apps,ico,open,shop}){
  const [filter,Filter]=React.useState('');
  const rows=apps.filter(([label])=>label.toLocaleLowerCase('tr').includes(filter.toLocaleLowerCase('tr')));
- const quick=['Rehber','Özel Mesaj','YouTube'];
+ const quick=['Rehber','Küresel Sohbet','Özel Mesaj','YouTube'];
  const now=new Intl.DateTimeFormat('tr-TR',{hour:'2-digit',minute:'2-digit'}).format(new Date());
  return e('div',{className:'device-home'},
   e('div',{className:'device-status'},e('span',null,now),e('b',null,'LIFE Mobile'),e('span',null,'▂▃▅ · 100%')),
@@ -47,7 +47,9 @@ export function PhoneHome({s,owned,apps,ico,open,shop}){
   !rows.length&&e('p',null,'Uygulama bulunamadı.'),
   e('div',{className:'device-dock'},quick.map(name=>{
     const app=apps.find(([,page])=>page===name);
-    return app&&e('button',{key:name,onClick:()=>open(name,true),'aria-label':'Hızlı aç: '+name},name);
+    return app&&e('button',{key:name,onClick:()=>open(name,true),'aria-label':'Hızlı aç: '+name},
+      e('span',{className:'device-app-icon','data-tone':app[2]},app[2]==='video'?e('b',{className:'video-glyph'},'▶'):ico(app[2])),
+      e('span',null,name));
   })));
 }
 export function SpotifyApp({mute}){

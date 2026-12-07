@@ -1,7 +1,7 @@
 import {businessStages,research,enterprise} from './future.js';
 import {hardPrice} from './balance.js';
 import React from 'https://esm.sh/react@18.3.1';
-import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap} from './economy.js';
+import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip} from './economy.js';
 import {projects as worldProjects,tripModes,tally} from './world.js';
 import {bundles,vipThresholds} from './finance.js';
 import {growthProjects,tiers,inventoryRemaining} from './growth.js';
@@ -39,6 +39,8 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
   const [bankTerm,Term]=React.useState(6);
   const [cityQuery,CityQuery]=React.useState(''),[mode,Mode]=React.useState('road');
   const [sort,Sort]=React.useState('near'),[route,Route]=React.useState(''),[clubPane,ClubPane]=React.useState('Lig');
+  const routeDetails=React.useRef(null);
+  React.useEffect(()=>{if(page==='Seyahat'&&route)routeDetails.current?.scrollIntoView?.({block:'nearest'});},[page,route]);
   const [holdingPane,HoldingPane]=React.useState(holdingFocus||'Genel Bakış'),[investmentCategory,InvestmentCategory]=React.useState('Tümü');
   const assets=s.assets||[];
   const has=(p,name)=>assets.some(a=>a.page===p&&a.name===name);
@@ -64,7 +66,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
       grid(careers.map((job,i)=>({job,i})).filter(({job,i})=>careerFilter==='Tüm meslekler'||i===selected||!jobGate(s,job)).sort((a,b)=>a.job[2]-b.job[2]).map(({job,i})=>{
         const [name,xp,base,energy,visual,experience]=job;
         const gate=jobGate(s,job);
-        return e(Card,{key:name,title:name,tile:'career-'+visual,cost:wageAt(s.day,base),costLabel:' / vardiya',
+        return e(Card,{key:name,title:name,tile:typeof visual==='number'?'career-'+visual:visual,cost:wageAt(s.day,base),costLabel:' / vardiya',
           description:xp+' XP · '+experience+' vardiya deneyimi · '+energy+' enerji'+(job[6]?' · belge gerekli':''),
           button:i===selected?'Aktif görev':gate||'Göreve geç',disabled:i===selected||Boolean(gate),
           action:()=>set(v=>({...v,job:i,offer:null}))});
@@ -90,27 +92,34 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
               ()=>act(2400,v=>({...v,assets:v.assets.map(a=>a.page===page&&a.name===name?{...a,insured:true}:a)})),owned.insured)):
             button('Aracı kullan',()=>{
               if(s.lastDrive===s.day){T('Bugünkü sürüş tamamlandı');return}
-              const fine=s.licenses?.driver?0:Math.min(1300,s.cash);
+              const required=tile===5?'motor':'driver';
+              const licensed=Boolean(s.licenses?.[required]);
+              const fine=licensed?0:Math.min(1300,s.cash);
+              const title='Ehliyetsiz sürüş cezası';
               set(v=>v.lastDrive===v.day?v:tally({...v,lastDrive:v.day,cash:v.cash-fine,
-                liabilities:(v.liabilities||0)+(s.licenses?.driver?0:1300-fine),happy:cap(v.happy+6),
-                messages:fine||!s.licenses?.driver?['Ehliyetsiz sürüş cezası · 1.300 ₺',...v.messages].slice(0,50):v.messages},'spent',fine));
-              T(s.licenses?.driver?'Sürüş tamamlandı':'Ehliyetsiz sürüş cezası · 1.300 ₺');
+                liabilities:(v.liabilities||0)+(licensed?0:1300-fine),happy:cap(v.happy+6),
+                incidents:licensed?v.incidents:[{id:'traffic-fine-'+v.day,title,art:6,
+                  message:cash(fine)+' ödendi. Kalan borç '+cash(1300-fine)+'.'},...(v.incidents||[])].slice(0,32),
+                messages:licensed?v.messages:[title+' · 1.300 ₺',...v.messages].slice(0,50)},'spent',fine));
+              if(licensed)T('Sürüş tamamlandı');
             })));
       })),
     ];
   }
   if(page==='Eğitim & Ehliyet'){
+    const canRenew=!passportValid(s)||(s.passportExpiry??Infinity)-s.day<=30;
+    const passportCost=priceAt(s.day,14500);
     return [
       title('Eğitim Akademisi','Eğitime kaydol, oyun günü süresini tamamla ve sınavı geç.'),
-      note('Pasaport',s.passport?'Pasaport hazır':s.passportAt?'Teslim günü: '+s.passportAt:'Yurt dışına çıkmak için gereklidir.',
-        button(s.passport?'Pasaport alındı':s.passportAt?'Başvuru alındı':'Pasaport başvurusu · 3.500 ₺',
-          ()=>act(3500,v=>({...v,passportAt:v.day+3})),Boolean(s.passport||s.passportAt))),
+      note('Pasaport',s.passportAt?'Teslim günü '+s.passportAt:passportValid(s)?(s.passportExpiry?'Geçerlilik sonu '+s.passportExpiry+'. gün':'Pasaport geçerli'):'Yurt dışına çıkmak için geçerli pasaport gerekir.',
+        button(s.passportAt?'Başvuru alındı':(s.passport?'Pasaportu yenile':'Pasaport başvurusu')+' · '+cash(passportCost),
+          ()=>act(passportCost,v=>({...v,passportAt:v.day+3})),!canRenew||Boolean(s.passportAt))),
       grid(courses.map(course=>{
         const cost=priceAt(s.day,course.cost*(course.cost<30000?3.1:1.12));
         const enrolled=s.enrollments?.[course.id];
         const licensed=s.licenses?.[course.id];
         return e('article',{className:'modulecard exp-card',key:course.id},
-          e(Photo,{tile:course.photo}),e('h3',null,course.name),
+          e(Photo,{tile:'study-'+studyPhotos.indexOf(course.id),lazy:true}),e('h3',null,course.name),
           e('p',null,course.days+' gün · '+cash(cost)),
           licensed?e('strong',{className:'gain'},'Belge alındı'):!enrolled?
           button('Eğitime kaydol',()=>act(cost,v=>({...v,enrollments:{...v.enrollments,[course.id]:v.day+course.days}}))):
@@ -131,42 +140,58 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
       const domestic=country==='Türkiye';
       const multiplier=domestic&&hasVehicle&&mode==='road'?.85:!domestic?1-vipLevel(s)*.02:1;
       const cost=priceAt(s.day,base*multiplier*method.ratio);
-      const blocked=s.lastShift===s.day&&(s.leaveUntil||0)<s.day?'İzin gerekli':!domestic&&!s.passport?'Pasaport gerekli':
-        mode==='sea'&&!['Tekirdağ','Bursa','İzmir','Trabzon','Antalya','Amsterdam','Dubai'].includes(city)?'Deniz rotası yok':'';
-      return {city,country,km,tile,cost,blocked,domestic,miles:Math.floor(km/5)};
+      const blocked=!domestic&&!passportValid(s)?'Geçerli pasaport gerekli':
+        mode==='sea'&&!['Tekirdağ','Bursa','İzmir','Trabzon','Antalya','Amsterdam','Dubai','Çanakkale','İzmit'].includes(city)?'Deniz rotası yok':'';
+      const visaRequired=!domestic&&(s.visas?.[country]||0)<=s.day;
+      return {city,country,km,tile,cost,blocked,domestic,visaRequired,miles:Math.floor(km/5)};
     });
     const rows=routes.filter(item=>(filter==='Tümü'||(filter==='Yurt içi'?item.domestic:!item.domestic))&&
       (item.city+' '+item.country).toLocaleLowerCase('tr').includes(cityQuery.toLocaleLowerCase('tr')));
     rows.sort((a,b)=>sort==='price'?a.cost-b.cost:sort==='name'?a.city.localeCompare(b.city,'tr'):a.km-b.km);
     const selected=rows.find(item=>item.city===route);
     const booked=s.lastTravel===s.day;
+    const employed=Boolean(s.shifts&&(s.unemployedUntil||0)<=s.day);
+    const needsLeave=employed&&(s.leaveUntil||0)<s.day;
+    const income=employed?wageAt(s.day,(careers[s.job??0]||careers[0])[2]):0;
+    function applyVisa(item){
+      const minimum=priceAt(s.day,2200);
+      if(income<minimum){
+        C({description:'Oyun içi vize başvurusu reddedildi. Günlük ücretin en az '+cash(minimum)+' olmalı.',
+          confirmLabel:'Anladım',run:()=>C(null)});
+        return;
+      }
+      act(priceAt(s.day,6800),v=>({...v,visas:{...v.visas,[item.country]:v.day+45}}));
+    }
     function book(item){
+      if(needsLeave){
+        C({description:item.city+' seyahati için işverenden izin gerekiyor. 14 oyun gününde 4 seyahat iş sözleşmeni sona erdirir.',
+          confirmLabel:'Bir günlük izin iste',run:()=>{set(v=>({...v,leaveUntil:v.day}));C(null)}});
+        return;
+      }
       act(item.cost,v=>{
         const old=v.travel||travel;
         if(v.lastTravel===v.day)return v;
         const trip={...v,lastTravel:v.day,happy:cap(v.happy+18),xp:v.xp+2,
           travel:{km:old.km+item.km,miles:old.miles+item.miles,spent:old.spent+item.cost,trips:old.trips+1,last:item.city,
             recent:[{city:item.city,km:item.km,cost:item.cost,day:v.day,mode:method.label},...(old.recent||[])].slice(0,8)}};
-        return mode==='road'?trip:tally(trip,mode==='air'?'flight':'sea',item.miles);
-      });
+        const employeeTrip=workTrip(trip,old.recent||[]);
+        return mode==='road'?employeeTrip:tally(employeeTrip,mode==='air'?'flight':'sea',item.miles);
+      },null,v=>v.lastTravel!==v.day);
     }
     return [
       metrics(['Toplam mesafe',number(travel.km)+' km'],['Mil puanı',number(travel.miles)],['Toplam harcama',cash(travel.spent)],
-        ['Pasaport',s.passport?'Hazır':'Gerekli'],['Uçuş puanı',s.ledger?.flight||0],['Deniz puanı',s.ledger?.sea||0]),
+        ['Pasaport',passportValid(s)?'Geçerli':'Gerekli'],['Uçuş puanı',s.ledger?.flight||0],['Deniz puanı',s.ledger?.sea||0]),
       note('Seyahat planı',travel.last?'Son rota: İstanbul → '+travel.last:'İstanbul çıkışlı tek yön rotası seç.',
         e('div',{className:'exp-buttons'},e('input',{placeholder:'Şehir veya ülke ara',value:cityQuery,onChange:x=>CityQuery(x.target.value),'aria-label':'Şehir veya ülke ara'}),
           e('select',{'aria-label':'Rota sıralaması',value:sort,onChange:x=>Sort(x.target.value)},
             e('option',{value:'near'},'En yakın'),e('option',{value:'price'},'En ucuz'),e('option',{value:'name'},'Şehir adı')))),
-      s.lastShift===s.day&&(s.leaveUntil||0)<s.day&&note('Vardiya bildirimi','Yola çıkmadan önce patrondan izin iste. Sağlığın düşükse istirahat kaydı açabilirsin.',
-        e('div',{className:'exp-buttons'},button('İzin iste',()=>set(v=>({...v,leaveUntil:v.day+1}))),
-          button('İstirahat kaydı',()=>set(v=>({...v,leaveUntil:v.day+2})),s.health>=55))),
       e('div',{className:'finTabs',key:'filters'},['Tümü','Yurt içi','Yurt dışı'].map(name=>e('button',{key:name,className:filter===name?'selected':'',onClick:()=>Filter(name)},name))),
       e('div',{className:'finTabs',key:'modes'},tripModes.map(item=>e('button',{key:item.id,className:mode===item.id?'selected':'',onClick:()=>Mode(item.id)},item.label))),
-      selected&&note('İstanbul → '+selected.city,method.label+' · '+number(selected.km)+' km · '+cash(selected.cost)+' · +'+selected.miles+' mil',
-        button(booked?'Bugünkü seyahat tamamlandı':selected.blocked||'Bileti al',()=>book(selected),booked||Boolean(selected.blocked))),
+      selected&&e('div',{key:'selected-route',ref:routeDetails},note('İstanbul → '+selected.city,method.label+' · '+number(selected.km)+' km · '+cash(selected.cost)+' · +'+selected.miles+' mil',
+        button(booked?'Bugünkü seyahat tamamlandı':selected.blocked||(selected.visaRequired?'Oyun içi vizeye başvur':needsLeave?'Seyahat izni iste':'Bileti al'),()=>selected.visaRequired?applyVisa(selected):book(selected),booked||Boolean(selected.blocked)))),
       !rows.length&&title('Rota bulunamadı','Aramayı veya filtreleri değiştir.'),
       grid(rows.map(item=>itemPhoto(Card,item.city,item.tile,item.cost,item.country+' · '+number(item.km)+' km · +'+number(item.miles)+' mil',
-        item.blocked||(item.city===route?'Rota seçildi':'Rotayı incele'),()=>Route(item.city),item.city===route||Boolean(item.blocked)))),
+        item.city===route?'Rota seçildi':'Rotayı incele',()=>Route(item.city),item.city===route))),
       (travel.recent||[]).length>0&&e('section',{key:'trip-history',className:'life-actions'},e('h2',null,'Son seyahatler'),
         e('div',null,travel.recent.map((trip,i)=>e('p',{key:i},trip.day+'. gün · '+trip.city+' · '+trip.mode+' · '+cash(trip.cost))))),
     ];
@@ -192,6 +217,10 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
     return [
       e('div',{className:'finTabs',key:'holding-tabs'},['Genel Bakış','Şirketler','Yatırımlar','Portföy','Ar-Ge'].map(name=>
         e('button',{key:name,className:holdingPane===name?'selected':'',onClick:()=>HoldingPane(name)},name))),
+      holdingPane==='Genel Bakış'&&e('ol',{className:'holding-roadmap',key:'roadmap'},businessStages.map(([name,cost,xp,shifts],i)=>
+        e('li',{key:name,'data-stage':i===stage?'current':i<stage?'complete':'locked'},
+          e('span',null,'0'+(i+1)),e('strong',null,name),
+          e('small',null,i<=stage?'Kazanıldı':cash(priceAt(s.day,cost))+' · '+xp+' XP · '+shifts+' vardiya')))),
       holdingPane==='Şirketler'&&e(Companies,{key:'companies-panel',s,set,act,T,photoCity}),
       holdingPane==='Genel Bakış'&&note(stage<0?'İşletme kurulmadı':group,
         reason||'Mahalle işletmesi → kurumsal şirket → plaza → holding',
@@ -202,8 +231,8 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
           benefit+' · '+days+' oyun günü',s.research?.[id]?s.research[id]<=s.day?'Tamamlandı':'Araştırılıyor':'Araştır',
           ()=>act(priceAt(s.day,cost),v=>({...v,research:{...v.research,[id]:v.day+days}})),Boolean(s.research?.[id]))))),
       metrics(['Aktif tesis',projects.filter(p=>p.ready<=s.day).length],['İnşaat',projects.filter(p=>p.ready>s.day).length],['Son günlük işletme geliri',cash(s.lastIncome||0)]),
-      note('Yatırım kademeleri',tiers.map(tier=>tier.name+' · '+tier.xp+' XP').join(' → ')),
-      title('İstanbul Şehir Yatırımları','Tesisler tamamlanınca günlük gelir üretir. Hangar ve liman için ilgili eğitim belgesi gerekir.'),
+      holdingPane==='Yatırımlar'&&note('Yatırım kademeleri',tiers.map(tier=>tier.name+' · '+tier.xp+' XP').join(' → ')),
+      holdingPane==='Yatırımlar'&&title('Şehir Yatırımları','Tesisler tamamlanınca günlük gelir üretir. Hangar ve liman için ilgili eğitim belgesi gerekir.'),
       holdingPane==='Portföy'&&e(ProjectLedger,{key:'project-ledger',s,act,set}),
       holdingPane==='Yatırımlar'&&e('div',{className:'finTabs',key:'investment-filter'},categories.map(name=>
         e('button',{key:name,className:investmentCategory===name?'selected':'',onClick:()=>InvestmentCategory(name)},name))),
@@ -214,7 +243,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
           !s.brand&&priceAt(s.day,p.cost)>=60000?'Marka tescili gerekli':
           p.tier===2&&stage<2?'Plaza aşaması gerekli':
           p.tier&&s.xp<tiers[p.tier].xp?tiers[p.tier].xp+' XP gerekli':
-          p.foreign&&!s.passport?'Pasaport gerekli':
+          p.foreign&&!passportValid(s)?'Pasaport gerekli':
           p.company&&!(s.companies||[]).length?'Önce şirket kur':
           p.tender&&!s.wonIett?'İETT ihalesini kazan':
           p.license&&!s.licenses?.[p.license]?'Belge gerekli':'';
@@ -234,16 +263,13 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
       note('Profil portresi','İlerleme, seçtiğin portre serisinin görünümünü değiştirir.',
         e('div',{className:'exp-buttons'},button('Erkek portresi',()=>set(v=>({...v,portrait:'male'})),s.portrait!=='female'),
           button('Kadın portresi',()=>set(v=>({...v,portrait:'female'})),s.portrait==='female'))),
-      note('Ses','Arka plan müziğini seç veya kendi ses dosyanı bu oturumda kullan.',
+      note('Ses','Arka plan parçası, ses düzeyi ve dokunma efekti.',
         e('div',{className:'exp-buttons'},
           toggle('Arka plan müziği',s.music,()=>sound('music')),
           toggle('Dokunma sesi',s.effects!==false,()=>sound('effects')),
-          e('select',{'aria-label':'Arka plan müziği',value:s.musicTrack||'bogaz',onChange:x=>audioSettings.track(x.target.value)},
-            musicTracks.map(([id,label])=>e('option',{key:id,value:id},label)),
-            (audioSettings.localName||s.musicTrack==='local')&&e('option',{value:'local'},audioSettings.localName||'Kendi dosyanı yeniden seç')),
-          e('input',{type:'range',min:0,max:100,value:s.musicVolume??45,'aria-label':'Müzik seviyesi',onChange:x=>audioSettings.volume(Number(x.target.value))}),
-          e('label',{className:'save-import'},'Kendi müziğini seç',e('input',{type:'file',accept:'audio/*','aria-label':'Kendi müziğini seç',
-            onChange:x=>audioSettings.file(x.target.files?.[0])})))),
+          e('select',{'aria-label':'Arka plan müziği',value:musicTracks.some(([id])=>id===s.musicTrack)?s.musicTrack:'bogaz',onChange:x=>audioSettings.track(x.target.value)},
+            musicTracks.map(([id,label])=>e('option',{key:id,value:id},label))),
+          e('input',{type:'range',min:0,max:100,value:s.musicVolume??45,'aria-label':'Müzik seviyesi',onChange:x=>audioSettings.volume(Number(x.target.value))}))),
       note('Ekran',isFullscreen?'Tam ekran etkin':'Tarayıcının desteklediği modu aç.',button(isFullscreen?'Tam ekrandan çık':'Tam ekran',fullscreen)),
       note('Oyuncu adı','Profil ve telefon ekranında kullanılır.',e('input',{maxLength:24,'aria-label':'Oyuncu adı',
         value:s.name??'',placeholder:'Oyuncu',onChange:x=>set(v=>({...v,name:x.target.value}))})),

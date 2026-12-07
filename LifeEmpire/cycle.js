@@ -19,6 +19,10 @@ export const jobCatalog=[
  ['Ticari Pilot',325,5450,32,10,75,'pilot'],
  ['Gemi Kaptanı',320,5200,31,11,70,'captain'],
  ['Ziraat Uzmanı',82,2100,24,12,18,''],
+ ['Konaklama Operasyon Uzmanı',68,1940,23,'study-17',15,'hospitality'],
+ ['Depo Planlama Uzmanı',92,2350,25,'study-19',22,'logistics'],
+ ['Otomasyon Teknisyeni',155,3050,26,'study-16',37,['safety','electrical']],
+ ['Veri Analisti',225,3920,24,'study-18',52,'software'],
 ];
 export function economy(day=1){
  const period=Math.max(0,Math.floor((day-1)/cycleDays));

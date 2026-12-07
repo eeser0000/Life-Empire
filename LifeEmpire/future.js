@@ -15,6 +15,10 @@ export const education=[
  ['accounting','Kurumsal finans eğitimi',180000,18],
  ['maritime','Liman işletmeciliği eğitimi',245000,21],
  ['aviation','Havalimanı operasyon eğitimi',290000,25],
+ ['electrical','Endüstriyel elektrik eğitimi',135000,12],
+ ['hospitality','Konaklama işletmeciliği',105000,10],
+ ['software','Yazılım ve veri analizi',165000,16],
+ ['logistics','Depo ve stok yönetimi',116000,11],
 ];
 export const businessStages=[
  ['Mahalle işletmesi',140000,0,0],['Kurumsal şirket',950000,140,60],
