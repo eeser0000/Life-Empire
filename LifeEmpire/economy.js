@@ -1,14 +1,11 @@
+import {jobCatalog,economy,priceAt,wageAt,nextOffer} from './cycle.js';
 import {hungerDay,mineDay,extraCourses} from './growth.js';
 import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor} from './finance.js';
 import {projectIncome,worldDay,tally} from './world.js';
 export const dayMs=90_000;
 export const cap=(n,max=100)=>Math.min(max,Math.max(0,n));
 export const crest=['Çırak','Uzman','Yönetici','Bölge Müdürü','Holding Başkanı'];
-export const careers=[
-  ['Atölye Operatörü',0,750,24],['Kalite Teknisyeni',24,1250,26],
-  ['Vardiya Sorumlusu',75,2300,28],['Operasyon Müdürü',180,4200,30],
-  ['Genel Müdür',420,7500,32],
-];
+export const careers=jobCatalog;
 export const vehicles=[
   ['Kuzey S1 Sedan',68000,0],['Atlas X4 SUV',125000,1],['Sarı Rota Taksi',82000,2],
   ['Voltara E2',164000,3],['Rüzgâr GT',255000,4],['Mavi Kurye Scooter',16000,5],
@@ -63,32 +60,47 @@ export function teamValue(sport,strength){return strength**2*(sport==='football'
 export function clubRounds(sport){
   return leagues[sport].length-1;
 }
+export function teamStrength(sport,index,club){
+  return leagues[sport][index][1]+(club?.team===index?(club.upgrades||0)*2+(club.tactics||0)
+    +Math.floor((club.players||[]).reduce((sum,p)=>sum+Math.max(1,p.power-68),0)/4):0);
+}
+export function roundResults(sport,week,season=1,club){
+  const teams=leagues[sport],order=teams.map((_,i)=>i);
+  if(week<1||week>clubRounds(sport))return [];
+  const n=week-1;
+  for(let i=0;i<n;i++)order.splice(1,0,order.pop());
+  const played=club?.results?.[week];
+  if(played)return played;
+  return order.slice(0,teams.length/2).map((a,i)=>{
+    const b=order[order.length-i-1];
+    const difference=teamStrength(sport,a,club)-teamStrength(sport,b,club)+Math.sin((a+3)*17+(b+1)*41+n*13+season*83)*23;
+    const seed=Math.abs(Math.round(Math.sin((a+5)*37+(b+1)*73+week*17+season)*10000));
+    let base,margin;
+    if(sport==='football'){base=seed%3;margin=Math.abs(difference)<4?0:Math.min(4,1+Math.floor(Math.abs(difference)/16))}
+    else{base=82+seed%22;margin=1+Math.floor(Math.abs(difference)*.6)}
+    return {a,b,home:base+(difference>0?margin:0),away:base+(difference<=0?margin:0)};
+  });
+}
 export function seasonTable(sport,round,season=1,club){
-  const teams=leagues[sport];
-  const order=teams.map((_,i)=>i);
-  const rows=teams.map(([name],i)=>({i,name,played:0,win:0,draw:0,loss:0,points:0}));
-  for(let n=0;n<Math.min(round,clubRounds(sport));n++){
-    for(let i=0;i<order.length/2;i++){
-      const a=order[i], b=order[order.length-i-1];
-      const strength=j=>teams[j][1]+(club?.team===j?(club.upgrades||0)*2+Math.floor((club.players||[]).reduce((sum,p)=>sum+Math.max(1,p.power-68),0)/4):0);
-      const difference=strength(a)-strength(b)+Math.sin((a+3)*17+(b+1)*41+n*13+season*83)*23;
-      rows[a].played++;rows[b].played++;
-      if(sport==='football'&&Math.abs(difference)<4){
-        rows[a].draw++; rows[b].draw++; rows[a].points++; rows[b].points++;
-      }else{
-        const winner=difference>0?a:b, loser=winner===a?b:a;
+  const rows=leagues[sport].map(([name],i)=>({i,name,played:0,win:0,draw:0,loss:0,points:0,for:0,against:0}));
+  for(let week=1;week<=Math.min(round,clubRounds(sport));week++){
+    for(const {a,b,home,away} of roundResults(sport,week,season,club)){
+      rows[a].played++;rows[b].played++;rows[a].for+=home;rows[a].against+=away;rows[b].for+=away;rows[b].against+=home;
+      if(home===away){rows[a].draw++;rows[b].draw++;rows[a].points++;rows[b].points++}
+      else{
+        const winner=home>away?a:b,loser=home>away?b:a;
         rows[winner].win++;rows[loser].loss++;rows[winner].points+=sport==='football'?3:2;
       }
     }
-    order.splice(1,0,order.pop());
   }
-  return rows.sort((a,b)=>b.points-a.points||b.win-a.win||a.i-b.i);
+  return rows.sort((a,b)=>b.points-a.points||b.win-a.win||(b.for-b.against)-(a.for-a.against)||a.i-b.i);
 }
 export function vipLevel(s){return vipTier(s.vipPoints);}
 export function workShift(s,day=s.day){
   const job=careers[s.job??0]||careers[0];
   if(s.lastShift===day||s.energy<job[3])return s;
-  return tally({...s,cash:s.cash+job[2],energy:s.energy-job[3],xp:s.xp+3*boostFactor(s),lastShift:day,shifts:(s.shifts||0)+1},'earned',job[2]);
+  const wage=wageAt(day,job[2]);
+  return tally({...s,lastWage:wage,cash:s.cash+wage,energy:s.energy-job[3],xp:s.xp+3*boostFactor(s),lastShift:day,shifts:(s.shifts||0)+1},'earned',wage);
 }
 export const creditLimit=s=>balanceSheet(s).available;
 export function payLoan(s,id,full=false){
@@ -110,10 +122,12 @@ export function nextDay(s){
     }
   }
   const projects=(v.projects||[]).map(p=>p.ready<=day?mineDay(p):{project:p,income:0});
-  const production=projects.reduce((sum,{project,income})=>sum+projectIncome({...project,income})-(project.ready<=day&&!project.paused?(project.materials||0):0),0);
+  const market=economy(day);
+  const production=projects.reduce((sum,{project,income})=>sum+Math.round(priceAt(day,projectIncome({...project,income}))*market.demand)
+    -(project.ready<=day&&!project.paused?priceAt(day,project.materials||0):0),0);
   const income=production
-    +(v.assets||[]).filter(a=>a.page==='Emlak'&&a.rent&&a.rented!==false&&day%30===0).reduce((sum,a)=>sum+a.rent*30,0)
-    +v.sites.reduce((sum,count,i)=>sum+count*[390,1850,1300][i],0);
+    +(v.assets||[]).filter(a=>a.page==='Emlak'&&a.rent&&a.rented!==false&&day%30===0).reduce((sum,a)=>sum+priceAt(day,a.rent*30),0)
+    +v.sites.reduce((sum,count,i)=>sum+count*priceAt(day,[390,1850,1300][i]),0);
   v={...v,projects:projects.map(item=>item.project)};
   v={...v,cash:Math.max(0,v.cash+income),liabilities:(v.liabilities||0)+Math.max(0,-(v.cash+income)),lastIncome:income,
     diamonds:v.diamonds+(day%7===0?2+Math.floor(vipLevel(v)/2):0)};
@@ -126,13 +140,14 @@ export function nextDay(s){
       const club=v.clubs?.[sport];
       if(!club)continue;
       const round=club.round+1;
+      const settled={...club,results:{...club.results,[round]:roundResults(sport,round,club.season,club)}};
       if(round<clubRounds(sport)){
-        v={...v,clubs:{...v.clubs,[sport]:{...club,round}}};
+        v={...v,clubs:{...v.clubs,[sport]:{...settled,round}}};
       }else{
-        const standings=seasonTable(sport,round,club.season,club);
+        const standings=seasonTable(sport,round,club.season,settled);
         const place=standings.findIndex(row=>row.i===club.team)+1;
-        const award=place===1?60000:place<=3?25000:11000;
-        v={...v,cash:v.cash+award,clubs:{...v.clubs,[sport]:{...club,round:0,season:club.season+1,last:{place,award}}},
+        const award=priceAt(day,place===1?60000:place<=3?25000:11000);
+        v={...v,cash:v.cash+award,clubs:{...v.clubs,[sport]:{...club,round:0,results:{},season:club.season+1,last:{place,award},history:[{season:club.season,place,award},...(club.history||[])].slice(0,12)}},
           messages:[leagueLabel[sport]+' tamamlandı. Sıra: '+place,...v.messages].slice(0,50)};
       }
     }
@@ -140,9 +155,17 @@ export function nextDay(s){
   if(v.passportAt&&v.day>=v.passportAt&&!v.passport){
     v={...v,passport:true,messages:['Pasaportun hazır.',...v.messages].slice(0,50)};
   }
-  const nextJob=(v.job||0)+1;
-  if(!v.offer&&careers[nextJob]&&v.xp>=careers[nextJob][1]){
-    v={...v,offer:{job:nextJob},messages:['Yeni iş teklifi: '+careers[nextJob][0],...v.messages].slice(0,50)};
+  const offer=nextOffer(v);
+  if(v.offer&&v.offer.job!==offer)v={...v,offer:null};
+  if(!v.offer&&offer!=null){
+    v={...v,offer:{job:offer,day,wage:wageAt(day,careers[offer][2])},
+      messages:['Yeni iş teklifi: '+careers[offer][0]+' · '+wageAt(day,careers[offer][2]).toLocaleString('tr-TR')+' ₺',...v.messages].slice(0,50)};
+  }
+  const previous=economy(s.day);
+  if(previous.period!==market.period||previous.crisis!==market.crisis){
+    const update=previous.period!==market.period?'180 günlük ücret ve fiyat güncellemesi uygulandı.':
+      market.crisis?'Ekonomik kriz başladı. İş teklifleri ve satış gelirleri düştü.':'Kriz sona erdi. Ücret ve satışlar toparlanıyor.';
+    v={...v,messages:[update,...v.messages].slice(0,50)};
   }
   return hungerDay(dailyFinance(worldDay(v)));
 }

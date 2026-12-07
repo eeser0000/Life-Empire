@@ -3,11 +3,9 @@ export function cityStyle(name){
  for(const [index,shelf] of cityShelves.entries()){
   const tile=shelf.indexOf(name);
   if(tile<0)continue;
-  const columns=4, rows=Math.ceil(shelf.length/columns);
   return {
-   backgroundImage:'url('+new URL('./assets/cities/cities-'+index+'.jpg',import.meta.url).href+')',
-   backgroundSize:columns*100+'% '+rows*100+'%',
-   backgroundPosition:(tile%columns)/(columns-1)*100+'% '+Math.floor(tile/columns)/(rows-1)*100+'%',
+   backgroundImage:'url('+new URL('./assets/cities/view-'+index+'-'+tile+'.webp',import.meta.url).href+')',
+   backgroundSize:'cover',backgroundPosition:'center',
   };
  }
  return null;

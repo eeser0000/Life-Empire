@@ -1,3 +1,4 @@
+import {economy} from './cycle.js';
 export const photos = {
   'Ana Sayfa': 33, 'Yaşam': 30, 'Kariyer': 28, 'Şirketlerim': 26, 'Yatırımlar': 35,
   'Emlak': 25, 'Araçlar': 17, 'Eğitim & Ehliyet': 29, 'Seyahat': 22,
@@ -45,7 +46,8 @@ export function priceAt(name, day) {
   const variation=Math.sin(day*.19+seed%55)*(volatile?.24:.12)
     +Math.cos(day*.07+seed%23)*(volatile?.17:.08)
     +Math.sin(day*1.14+seed%89)*(volatile?.08:.025);
-  return Math.round(base*(1+variation));
+  const cycle=economy(Math.max(1,day));
+  return Math.round(base*(1+variation)*cycle.inflation*(cycle.crisis?.88:1));
 }
 
 export function quoteFor(name, day, period) {

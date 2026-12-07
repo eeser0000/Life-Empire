@@ -1,3 +1,4 @@
+import {economy,priceAt} from './cycle.js';
 export const ledgerKeys=['spent','investment','vacation','flight','sea','earned'];
 export const roles=[
  {id:'worker',name:'Çalışan',wage:6600,effect:'+%12 üretim'},
@@ -5,15 +6,15 @@ export const roles=[
  {id:'director',name:'Yönetici',wage:21800,effect:'+%36 verim, daha düşük hırsızlık riski'},
 ];
 export const projects=[
- {name:'Çatalca Tarım Kooperatifi',category:'Tarım',cost:83000,days:7,income:1050,tile:30},
- {name:'Silivri Süt Çiftliği',category:'Hayvancılık',cost:115000,days:8,income:1480,tile:27},
- {name:'Haliç Yolcu Limanı',category:'Deniz',cost:330000,days:16,income:6200,tile:'extra-14',license:'captain'},
- {name:'İstanbul Bölgesel Havalimanı',category:'Hava',cost:850000,days:24,income:15300,tile:'extra-13',license:'pilot'},
- {name:'Sarı Rota Taksi Filosu',category:'Kara',cost:108000,days:5,income:1460,tile:'extra-2',license:'driver'},
- {name:'Kadıköy Dolmuş Hattı',category:'Kara',cost:165000,days:8,income:2380,tile:'extra-12',license:'driver'},
- {name:'İETT İşletme İhalesi',category:'Kara',cost:275000,days:12,income:4280,tile:'extra-12',license:'driver',tender:true},
- {name:'Marmara Tır Filosu',category:'Lojistik',cost:310000,days:13,income:4850,tile:27,license:'driver'},
- {name:'Anadolu Cep Teknolojileri',category:'Telefon markası',cost:480000,days:18,income:7600,tile:'extra-6',company:true},
+ {name:'Çatalca Tarım Kooperatifi',category:'Tarım',cost:83000,days:7,income:1050,tile:'investment-11'},
+ {name:'Silivri Süt Çiftliği',category:'Hayvancılık',cost:115000,days:8,income:1480,tile:'investment-12'},
+ {name:'Haliç Yolcu Limanı',category:'Deniz',cost:330000,days:16,income:6200,tile:'investment-13',license:'captain'},
+ {name:'İstanbul Bölgesel Havalimanı',category:'Hava',cost:850000,days:24,income:15300,tile:'investment-14',license:'pilot'},
+ {name:'Sarı Rota Taksi Filosu',category:'Kara',cost:108000,days:5,income:1460,tile:'investment-15',license:'driver'},
+ {name:'Kadıköy Dolmuş Hattı',category:'Kara',cost:165000,days:8,income:2380,tile:'investment-16',license:'driver'},
+ {name:'İETT İşletme İhalesi',category:'Kara',cost:275000,days:12,income:4280,tile:'investment-17',license:'driver',tender:true},
+ {name:'Marmara Tır Filosu',category:'Lojistik',cost:310000,days:13,income:4850,tile:'investment-18',license:'driver'},
+ {name:'Anadolu Cep Teknolojileri',category:'Telefon markası',cost:480000,days:18,income:7600,tile:'investment-19',company:true},
  {name:'Berlin Dağıtım Merkezi',category:'Yurt dışı',cost:560000,days:20,income:8800,tile:'extra-33',foreign:true},
  {name:'Dubai Liman Ortaklığı',category:'Yurt dışı',cost:810000,days:27,income:14600,tile:'extra-35',foreign:true},
 ];
@@ -50,8 +51,8 @@ export function worldDay(s){
  const messages=[];
  let gain=0,charge=0;
  const companies=(s.companies||[]).map((c,i)=>{
-   const revenue=companyGross(c);
-   const wage=Math.ceil(monthlyPayroll(c)/30);
+   const revenue=Math.round(priceAt(s.day,companyGross(c))*economy(s.day).demand);
+   const wage=Math.ceil(priceAt(s.day,monthlyPayroll(c))/30);
    const materials=Math.ceil(revenue*.19);
    const premium=c.insured?78:0;
    gain+=revenue; charge+=wage+materials+premium;

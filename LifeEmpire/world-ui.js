@@ -1,3 +1,4 @@
+import {economy,priceAt} from './cycle.js';
 import React from 'https://esm.sh/react@18.3.1';
 import {inventoryRemaining} from './growth.js';
 import {leadership,achievements,roles,monthlyPayroll,companyGross,projectIncome,upgradePrice,transfers,tally} from './world.js';
@@ -30,15 +31,16 @@ export function Achievements({s,set,T}){
 export function Companies({s,set,act,T}){
  const [name,Name]=React.useState('');
  const companies=s.companies||[];
+ const incorporation=priceAt(s.day,18000);
  function create(){
   const valid=name.trim().slice(0,28);
   if(valid.length<3){T('En az 3 karakterli bir şirket adı gir');return}
   if(companies.some(c=>c.name.toLocaleLowerCase('tr')===valid.toLocaleLowerCase('tr'))){T('Bu şirket adı kullanılıyor');return}
-  act(18000,v=>({...v,companies:[...(v.companies||[]),{id:String(Date.now()),name:valid,staff:{}}],xp:v.xp+10}),()=>Name(''));
+  act(incorporation,v=>({...v,companies:[...(v.companies||[]),{id:String(Date.now()),name:valid,staff:{},capital:incorporation}],xp:v.xp+10}),()=>Name(''));
  }
  const change=(id,updater)=>set(v=>({...v,companies:v.companies.map(c=>c.id===id?updater(c):c)}));
  return [
-  e('section',{className:'life-actions',key:'new'},e('div',null,e('h2',null,'Şirket kur'),e('p',null,'Kuruluş bedeli 18.000 ₺. Maaşlar günlük pay olarak tahsil edilir.')),
+  e('section',{className:'life-actions',key:'new'},e('div',null,e('h2',null,'Şirket kur'),e('p',null,'Kuruluş bedeli '+price(incorporation)+'. Maaşlar günlük tahsil edilir.')),
     e('form',{className:'exp-buttons',onSubmit:x=>{x.preventDefault();create()}},
       e('input',{value:name,onChange:x=>Name(x.target.value),maxLength:28,placeholder:'Şirket adı','aria-label':'Şirket adı'}),
       e('button',{type:'submit'},'Şirketi kur'))),
@@ -49,8 +51,8 @@ export function Companies({s,set,act,T}){
     }),s.cash<=0)),
   e('div',{className:'photo-grid',key:'companies'},companies.map(c=>
     e('article',{className:'modulecard',key:c.id},
-      e('h3',null,c.name),e('p',null,price(companyGross(c))+' / gün brüt gelir'),
-      e('p',null,price(monthlyPayroll(c))+' / ay maaş · günlük otomatik ödeme'),
+      e('h3',null,c.name),e('p',null,price(priceAt(s.day,companyGross(c))*economy(s.day).demand)+' / gün brüt gelir'),
+      e('p',null,price(priceAt(s.day,monthlyPayroll(c)))+' / ay maaş · günlük otomatik ödeme'),
       e('p',null,price(c.lastMaterials??Math.ceil(companyGross(c)*.19))+' / gün mal gideri · '+price(c.insured?78:0)+' / gün sigorta primi'),c.lastIncident&&e('p',null,'Son olay: '+c.lastIncident),
       ...roles.map(role=>{
         const count=c.staff?.[role.id]||0;
