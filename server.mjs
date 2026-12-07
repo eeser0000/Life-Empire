@@ -5,6 +5,7 @@ import {promisify} from 'node:util';
 import {mkdirSync,createReadStream,statSync} from 'node:fs';
 import {dirname,resolve,extname,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {vipTier} from './LifeEmpire/finance.js';
 
 const derive=promisify(scrypt);
 const webRoot=fileURLToPath(new URL('./LifeEmpire/',import.meta.url)).replace(/\/$/,'');
@@ -20,6 +21,9 @@ db.exec(`
  CREATE TABLE IF NOT EXISTS posts(id INTEGER PRIMARY KEY AUTOINCREMENT, author INTEGER NOT NULL, peer INTEGER, channel TEXT NOT NULL, text TEXT NOT NULL, at INTEGER NOT NULL);
  CREATE INDEX IF NOT EXISTS post_channel ON posts(channel,id);
  CREATE TABLE IF NOT EXISTS contacts(owner INTEGER NOT NULL, peer INTEGER NOT NULL, PRIMARY KEY(owner,peer));
+ CREATE TABLE IF NOT EXISTS config(name TEXT PRIMARY KEY, value INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS rewards(period INTEGER NOT NULL, category TEXT NOT NULL, uid INTEGER NOT NULL,
+  place INTEGER NOT NULL, diamonds INTEGER NOT NULL, claimed INTEGER DEFAULT 0, PRIMARY KEY(period,category,uid));
 `);
 const sql=(q,...args)=>db.prepare(q).get(...args);
 const rows=(q,...args)=>db.prepare(q).all(...args);
@@ -67,6 +71,43 @@ function broadcast(channel,people=[]){
   }
  }
 }
+const founderHandle=(process.env.FOUNDER_HANDLE||'').toLowerCase();
+const founderPassword=process.env.FOUNDER_PASSWORD;
+let founderId=0;
+if(/^[-_a-z0-9]{3,20}$/.test(founderHandle)&&founderPassword?.length>=10){
+ const existing=sql('SELECT id,salt,password FROM users WHERE handle=?',founderHandle);
+ if(existing){
+  const calculated=await derive(founderPassword,existing.salt,64);
+  if(timingSafeEqual(calculated,Buffer.from(existing.password,'hex')))founderId=Number(existing.id);
+ }else{
+  const salt=randomBytes(24).toString('hex');
+  const password=(await derive(founderPassword,salt,64)).toString('hex');
+  founderId=Number(run('INSERT INTO users(handle,salt,password) VALUES(?,?,?)',founderHandle,salt,password).lastInsertRowid);
+ }
+}
+const leaderGroups={xp:'xp',vip:'vip',balance:'balance'};
+const week=7*86400000;
+const gemsFor=position=>position===1?300:position===2?200:position===3?120:position<=10?55:position<=25?30:position<=50?16:8;
+function standings(metric){
+ return rows('SELECT id,handle,name,xp,vip,balance FROM users WHERE revision>0 AND id<>? ORDER BY '+metric+' DESC,xp DESC,id LIMIT 100',founderId);
+}
+function sweepSeason(){
+ const period=Math.floor(Date.now()/week);
+ const previous=sql("SELECT value FROM config WHERE name='leader-period'")?.value;
+ if(previous===period)return;
+ db.exec('BEGIN IMMEDIATE');
+ try{
+  if(previous!=null&&previous<period){
+   for(const [category,metric] of Object.entries(leaderGroups)){
+    standings(metric).forEach((row,i)=>run('INSERT OR IGNORE INTO rewards(period,category,uid,place,diamonds) VALUES(?,?,?,?,?)',
+      previous,category,row.id,i+1,gemsFor(i+1)));
+   }
+  }
+  run("INSERT INTO config(name,value) VALUES('leader-period',?) ON CONFLICT(name) DO UPDATE SET value=excluded.value",period);
+  db.exec('COMMIT');
+ }catch(error){db.exec('ROLLBACK');throw error}
+}
+const publicPosts=posts=>posts.map(({author,...post})=>({...post,founder:author===founderId}));
 const integer=(n,max=1e14)=>typeof n==='number'&&Number.isFinite(n)?Math.min(max,Math.max(0,Math.floor(n))):0;
 function validSave(save){
  if(!save||typeof save!=='object'||Array.isArray(save)||!Number.isSafeInteger(save.day)||save.day<1||
@@ -79,15 +120,21 @@ function setCookie(value,maxAge,req){
 }
 async function api(req,res,path,url){
  const user=uid(req);
+ sweepSeason();
  if(req.method==='GET'){
   if(path==='/api/health')return send(res,200,{online:true});
   if(path==='/api/me'){
    const me=user&&sql('SELECT handle,save,revision FROM users WHERE id=?',user);
-   return send(res,200,{handle:me?.handle??null,save:me?.save?JSON.parse(me.save):null,revision:me?.revision??0});
+   return send(res,200,{handle:me?.handle??null,save:me?.save?JSON.parse(me.save):null,revision:me?.revision??0,founder:Boolean(user&&user===founderId)});
   }
   if(path==='/api/leaderboard'){
-   const metric={xp:'xp',vip:'vip',balance:'balance'}[url.searchParams.get('sort')]||'xp';
-   return send(res,200,rows('SELECT handle,name,xp,vip,balance FROM users WHERE revision>0 ORDER BY '+metric+' DESC,xp DESC,id LIMIT 40'));
+   const key=url.searchParams.get('sort');
+   const metric=Object.hasOwn(leaderGroups,key)?leaderGroups[key]:'xp';
+   return send(res,200,standings(metric).map(({id,...row},i)=>({...row,prize:gemsFor(i+1)})));
+  }
+  if(path==='/api/rewards'){
+   if(!user)problem(401,'Önce giriş yap.');
+   return send(res,200,rows('SELECT period,category,place,diamonds,claimed FROM rewards WHERE uid=? ORDER BY period DESC,category LIMIT 100',user));
   }
   if(path==='/api/events'){
    if(clients.size>=220)return send(res,503,{error:'Sohbet yoğun.'});
@@ -99,8 +146,8 @@ async function api(req,res,path,url){
   }
   if(path==='/api/world'||path==='/api/feed'){
    const channel=path.endsWith('world')?'world':'feed';
-   const posts=rows('SELECT p.id,u.handle,p.text,p.at FROM posts p JOIN users u ON u.id=p.author WHERE p.channel=? ORDER BY p.id DESC LIMIT 60',channel).reverse();
-   return send(res,200,{posts,count:sql('SELECT COUNT(*) AS count FROM posts WHERE channel=?',channel).count});
+   const posts=rows('SELECT p.id,p.author,u.handle,p.text,p.at FROM posts p JOIN users u ON u.id=p.author WHERE p.channel=? ORDER BY p.id DESC LIMIT 60',channel).reverse();
+   return send(res,200,{posts:publicPosts(posts),count:sql('SELECT COUNT(*) AS count FROM posts WHERE channel=?',channel).count});
   }
   if(!user)problem(401,'Önce giriş yap.');
   if(path==='/api/contacts'){
@@ -113,9 +160,9 @@ async function api(req,res,path,url){
   if(path==='/api/direct'){
    const peer=sql('SELECT id FROM users WHERE handle=?',handleName(url.searchParams.get('peer')))?.id;
    if(!peer||peer===user)problem(404,'Oyuncu bulunamadı.');
-   const posts=rows(`SELECT p.id,u.handle,p.text,p.at FROM posts p JOIN users u ON u.id=p.author WHERE p.channel='direct'
+   const posts=rows(`SELECT p.id,p.author,u.handle,p.text,p.at FROM posts p JOIN users u ON u.id=p.author WHERE p.channel='direct'
      AND ((p.author=? AND p.peer=?) OR (p.author=? AND p.peer=?)) ORDER BY p.id DESC LIMIT 60`,user,peer,peer,user).reverse();
-   return send(res,200,{posts});
+   return send(res,200,{posts:publicPosts(posts)});
   }
   problem(404,'Bulunamadı.');
  }
@@ -133,7 +180,7 @@ async function api(req,res,path,url){
   if(typeof data.password!=='string'||data.password.length<10||data.password.length>128)problem(400,'Şifre 10–128 karakter olmalı.');
   let row=sql('SELECT * FROM users WHERE handle=?',handle);
   if(path==='/api/register'){
-   if(row)problem(409,'Bu kullanıcı adı kullanılıyor.');
+   if(row||handle===founderHandle)problem(409,'Bu kullanıcı adı kullanılıyor.');
    const salt=randomBytes(24).toString('hex');
    const password=(await derive(data.password,salt,64)).toString('hex');
    if(sql('SELECT id FROM users WHERE handle=?',handle))problem(409,'Bu kullanıcı adı kullanılıyor.');
@@ -148,7 +195,7 @@ async function api(req,res,path,url){
   run('DELETE FROM sessions WHERE expire<?',Date.now());
   if(token(req))run('DELETE FROM sessions WHERE token=?',hash(token(req)));
   run('INSERT INTO sessions(token,uid,expire) VALUES(?,?,?)',hash(newToken),row.id,Date.now()+age*1000);
-  return send(res,200,{handle,save:row.save?JSON.parse(row.save):null,revision:row.revision},{'set-cookie':setCookie(newToken,age,req)});
+  return send(res,200,{handle,save:row.save?JSON.parse(row.save):null,revision:row.revision,founder:Number(row.id)===founderId},{'set-cookie':setCookie(newToken,age,req)});
  }
  if(!user)problem(401,'Önce giriş yap.');
  throttle('user:'+user,45,60000);
@@ -161,11 +208,26 @@ async function api(req,res,path,url){
   validSave(data.save);
   const s=data.save;
   const revision=integer(data.revision);
-  const vip=[5,15,35,70,125].filter(n=>integer(s.vipPoints)>=n).length;
+  const vip=vipTier(integer(s.vipPoints));
   const result=run('UPDATE users SET save=?,revision=revision+1,xp=?,balance=?,vip=?,name=? WHERE id=? AND revision=?',
     JSON.stringify(s),integer(s.xp,1e9),integer(s.cash+s.bank),vip,typeof s.name==='string'?s.name.slice(0,24):null,user,revision);
   if(!result.changes)problem(409,'Başka cihazda daha yeni kayıt var. Yüklemek için tekrar giriş yap.');
   return send(res,200,{revision:revision+1});
+ }
+ if(path==='/api/rewards'){
+  db.exec('BEGIN IMMEDIATE');
+  try{
+   const row=sql('SELECT save,revision FROM users WHERE id=?',user);
+   const rewards=rows('SELECT diamonds FROM rewards WHERE uid=? AND claimed=0',user);
+   const diamonds=rewards.reduce((sum,reward)=>sum+reward.diamonds,0);
+   if(!row?.save||!diamonds)problem(409,'Teslim alınacak ödül yok.');
+   const save=JSON.parse(row.save);
+   save.diamonds=integer(save.diamonds)+diamonds;
+   run('UPDATE users SET save=?,revision=revision+1 WHERE id=?',JSON.stringify(save),user);
+   run('UPDATE rewards SET claimed=1 WHERE uid=? AND claimed=0',user);
+   db.exec('COMMIT');
+   return send(res,200,{save,revision:row.revision+1,diamonds});
+  }catch(error){db.exec('ROLLBACK');throw error}
  }
  if(path==='/api/contacts'){
   const target=sql('SELECT id FROM users WHERE handle=?',handleName(data.handle))?.id;

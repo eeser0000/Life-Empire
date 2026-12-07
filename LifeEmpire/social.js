@@ -65,10 +65,10 @@ export function Accounts({community,s,restore}){
     e('button',{type:'submit',value:'register',disabled:busy},'Hesap aç')),
    note&&e('p',{role:'status'},note));
 }
-export function CommunityPage({page,community,openAccount}){
+export function CommunityPage({page,community,openAccount,restore,s}){
  const [messages,Messages]=React.useState([]),[contacts,Contacts]=React.useState([]),[draft,Draft]=React.useState('');
  const [handle,Handle]=React.useState(''),[peer,Peer]=React.useState(''),[err,ErrorText]=React.useState('');
- const [rank,Rank]=React.useState('xp'),[board,Board]=React.useState([]),[busy,Busy]=React.useState(false);
+ const [rank,Rank]=React.useState('xp'),[board,Board]=React.useState([]),[busy,Busy]=React.useState(false),[rewards,Rewards]=React.useState([]);
  const {me,event,status,count}=community;
  const channel=page==='Küresel Sohbet'?'world':page==='Empire Akış'?'feed':'direct';
  const directory=page==='Rehber'||channel==='direct';
@@ -80,6 +80,10 @@ export function CommunityPage({page,community,openAccount}){
        if(page==='Liderlik'){
          const value=await api('leaderboard?sort='+rank);
          if(alive)Board(value);
+         if(me.handle){
+           const list=await api('rewards');
+           if(alive)Rewards(list);
+         }
        }else if(directory&&me.handle){
          const value=await api('contacts');
          if(alive)Contacts(value);
@@ -102,9 +106,19 @@ export function CommunityPage({page,community,openAccount}){
  if(page==='Liderlik')return e('div',{className:'exp-table'},
   e('div',{className:'finTabs'},[['xp','XP'],['vip','VIP'],['balance','Toplam para']].map(([id,label])=>
     e('button',{key:id,className:rank===id?'selected':'',onClick:()=>Rank(id)},label))),
-  e('p',null,'Oyuncuların buluta kaydettiği oyun verileri.'),
-  e('table',null,e('thead',null,e('tr',null,...['#','Oyuncu','Seviye','XP','VIP','Para'].map(text=>e('th',{key:text},text)))),
-    e('tbody',null,board.map((row,i)=>e('tr',{key:row.handle},...[i+1,row.name||'@'+row.handle,1+Math.floor(row.xp/20),row.xp,row.vip,row.balance.toLocaleString('tr-TR')+' ₺'].map((value,j)=>e('td',{key:j},value)))))));
+  e('p',null,'Haftalık XP, VIP ve para sıralamasında her grubun ilk 100 oyuncusu elmas kazanır.'),
+  rewards.some(reward=>!reward.claimed)&&e('button',{disabled:busy,onClick:()=>submit(async()=>{
+    const saved=await api('save',{save:s,revision:me.revision});
+    community.Me({...me,revision:saved.revision,save:s});
+    const result=await api('rewards',{});
+    if(restore(result.save)){
+      community.Me({...me,revision:result.revision,save:result.save});
+      Rewards(await api('rewards'));
+    }
+  })},'Bekleyen elmas ödüllerini al'),
+  err&&e('p',{role:'status'},err),
+  e('table',null,e('thead',null,e('tr',null,...['#','Oyuncu','Seviye','XP','VIP','Para','Elmas ödülü'].map(text=>e('th',{key:text},text)))),
+    e('tbody',null,board.map((row,i)=>e('tr',{key:row.handle},...[i+1,row.name||'@'+row.handle,1+Math.floor(row.xp/20),row.xp,row.vip,row.balance.toLocaleString('tr-TR')+' ₺',row.prize].map((value,j)=>e('td',{key:j},value)))))));
  const friendRows=directory&&me.handle&&e('div',{className:'contact-list'},
    contacts.map(friend=>e('div',{key:friend.handle,className:'objective'},
       e('strong',null,'@'+friend.handle),
@@ -121,7 +135,7 @@ export function CommunityPage({page,community,openAccount}){
    friendRows,
    (channel!=='direct'||peer)&&e('div',{className:'chat-log'},peer&&e('h3',null,'@'+peer),
      messages.length?messages.map(message=>e('div',{key:message.id,className:message.handle===me.handle?'chat-line own':'chat-line'},
-       e('b',null,'@'+message.handle),e('p',null,message.text))):e('p',null,'Henüz mesaj yok.')),
+       e('b',{className:message.founder?'founder-tag':undefined},'@'+message.handle,message.founder?' ✓ Kurucu':''),e('p',null,message.text))):e('p',null,'Henüz mesaj yok.')),
    me.handle&&(channel!=='direct'||peer)&&e('form',{className:'chat-send',onSubmit:ev=>{
      ev.preventDefault();submit(async()=>{await api(channel,{text:draft,peer});Draft('')});
    }},e('input',{value:draft,onChange:x=>Draft(x.target.value),maxLength:400,required:true,

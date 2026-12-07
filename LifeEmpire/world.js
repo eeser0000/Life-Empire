@@ -52,14 +52,16 @@ export function worldDay(s){
  const companies=(s.companies||[]).map((c,i)=>{
    const revenue=companyGross(c);
    const wage=Math.ceil(monthlyPayroll(c)/30);
-   gain+=revenue; charge+=wage;
+   const materials=Math.ceil(revenue*.19);
+   const premium=c.insured?78:0;
+   gain+=revenue; charge+=wage+materials+premium;
    const roll=riskGrade(s.day,i+1,23);
    const issue=roll<Math.max(9,44-(c.staff?.manager||0)*11)?'İş kazası':
      roll>Math.min(990,946+(c.staff?.director||0)*18)?'Hırsızlık':'';
-   const fee=issue?(c.protected?210:1780):0;
+   const fee=issue?(c.insured?120:c.protected?350:1780):0;
    charge+=fee;
    if(issue)messages.push(c.name+' · '+issue+' · '+fee+' ₺');
-   return {...c,lastRevenue:revenue,lastPayroll:wage,lastIncident:issue||c.lastIncident};
+   return {...c,lastRevenue:revenue,lastPayroll:wage,lastMaterials:materials,lastPremium:premium,lastIncident:issue||c.lastIncident};
  });
  for(const [i,a] of (s.assets||[]).entries()){
    if(a.page==='Emlak'&&riskGrade(s.day,i+2,61)<28){

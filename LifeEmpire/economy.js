@@ -1,3 +1,5 @@
+import {hungerDay,mineDay,extraCourses} from './growth.js';
+import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor} from './finance.js';
 import {projectIncome,worldDay,tally} from './world.js';
 export const dayMs=90_000;
 export const cap=(n,max=100)=>Math.min(max,Math.max(0,n));
@@ -28,6 +30,7 @@ export const courses=[
     question:'Uçuş hazırlığında ağırlık ve denge neden kontrol edilir?',choices:['Yakıt rengini belirlemek için','Uçağın güvenli çalışma sınırlarında kalması için','Bilet fiyatını belirlemek için'],answer:1},
   {id:'captain',name:'Gemi Kaptanlığı Belgesi',cost:17500,days:6,photo:'extra-17',
     question:'Seyir planında hangisi değerlendirilir?',choices:['Yalnızca geminin rengi','Yalnızca yolcu sayısı','Hava, rota ve seyir tehlikeleri'],answer:2},
+  ...extraCourses,
   {id:'business',name:'İşletme Yönetimi Sertifikası',cost:3200,days:3,photo:'26',
     question:'Gelir ve gider arasındaki fark hangi sonucu verir?',choices:['Net sonucu','Mesafeyi','Oyuncu seviyesini'],answer:0},
 ];
@@ -81,27 +84,19 @@ export function seasonTable(sport,round,season=1,club){
   }
   return rows.sort((a,b)=>b.points-a.points||b.win-a.win||a.i-b.i);
 }
-export function vipLevel(s){
-  return [5,15,35,70,125].filter(points=>(s.vipPoints||0)>=points).length;
-}
+export function vipLevel(s){return vipTier(s.vipPoints);}
 export function workShift(s,day=s.day){
   const job=careers[s.job??0]||careers[0];
   if(s.lastShift===day||s.energy<job[3])return s;
-  return tally({...s,cash:s.cash+job[2],energy:s.energy-job[3],xp:s.xp+3,lastShift:day,shifts:(s.shifts||0)+1},'earned',job[2]);
+  return tally({...s,cash:s.cash+job[2],energy:s.energy-job[3],xp:s.xp+3*boostFactor(s),lastShift:day,shifts:(s.shifts||0)+1},'earned',job[2]);
 }
-export const creditLimit=s=>{
-  const debt=(s.loans||[]).reduce((sum,l)=>sum+l.balance,0);
-  const score=s.creditScore??500;
-  const value=(s.assets||[]).reduce((sum,a)=>sum+(a.cost||0)*.24,0);
-  return score<350?0:Math.max(0,Math.floor(Math.min(450000,3500+(s.shifts||0)*600+(s.bank||0)*.35+value+score*5)-debt));
-};
+export const creditLimit=s=>balanceSheet(s).available;
 export function payLoan(s,id,full=false){
   const loan=(s.loans||[]).find(item=>item.id===id);
   if(!loan)return s;
   const payment=full?loan.balance:Math.min(loan.installment,loan.balance);
   if(s.cash<payment)return s;
-  return {...s,cash:s.cash-payment,creditScore:cap((s.creditScore??500)+9,1000),
-    loans:s.loans.map(l=>l.id===id?{...l,balance:l.balance-payment,due:Math.max(s.day,l.due)+30,lateAt:null}:l).filter(l=>l.balance>0)};
+  return loanPayment({...s,cash:s.cash-payment,creditScore:cap((s.creditScore??500)+9,1000)},loan,payment);
 }
 export function nextDay(s){
   const day=s.day+1;
@@ -114,11 +109,14 @@ export function nextDay(s){
         loans:v.loans.map(l=>l.id===loan.id?{...l,balance:l.balance+Math.ceil(l.balance*.015),lateAt:day}:l)};
     }
   }
-  const income=(v.projects||[]).filter(p=>p.ready<=day).reduce((sum,p)=>sum+projectIncome(p),0)
-    +(v.assets||[]).filter(a=>a.page==='Emlak'&&a.rent&&day%30===0).reduce((sum,a)=>sum+a.rent*30,0)
+  const projects=(v.projects||[]).map(p=>p.ready<=day?mineDay(p):{project:p,income:0});
+  const production=projects.reduce((sum,{project,income})=>sum+projectIncome({...project,income})-(project.ready<=day&&!project.paused?(project.materials||0):0),0);
+  const income=production
+    +(v.assets||[]).filter(a=>a.page==='Emlak'&&a.rent&&a.rented!==false&&day%30===0).reduce((sum,a)=>sum+a.rent*30,0)
     +v.sites.reduce((sum,count,i)=>sum+count*[390,1850,1300][i],0);
-  v={...v,cash:v.cash+income,lastIncome:income,
-    diamonds:v.diamonds+(day%7===0?2:0)};
+  v={...v,projects:projects.map(item=>item.project)};
+  v={...v,cash:Math.max(0,v.cash+income),liabilities:(v.liabilities||0)+Math.max(0,-(v.cash+income)),lastIncome:income,
+    diamonds:v.diamonds+(day%7===0?2+Math.floor(vipLevel(v)/2):0)};
   v=tally(v,'earned',income);
   if(v.autoShift!==false){
     v=workShift(v,day);
@@ -146,7 +144,7 @@ export function nextDay(s){
   if(!v.offer&&careers[nextJob]&&v.xp>=careers[nextJob][1]){
     v={...v,offer:{job:nextJob},messages:['Yeni iş teklifi: '+careers[nextJob][0],...v.messages].slice(0,50)};
   }
-  return worldDay(v);
+  return hungerDay(dailyFinance(worldDay(v)));
 }
 const stockNames=['Marmara Teknoloji','Kuzey Metal','Güneş Elektrik','Haliç Lojistik','Bereket Gıda','Atlas Yapı','Pera Sağlık','Rota Ulaşım','Kıyı Perakende','Mercek Medya'];
 const sectors=['Holding','Grup','Yatırım','Global','Ticaret','Endüstri','Çözümler','Varlık','Sistemleri','Girişim'];

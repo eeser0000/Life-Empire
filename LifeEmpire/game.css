@@ -644,3 +644,55 @@ select { color:var(--text); background:#0c263d; border:1px solid var(--edge); bo
   .profile .profile-open { padding:.1rem .25rem; }
 }
 .phone-welcome { background:radial-gradient(ellipse at 20% 30%,var(--device-color,#264975),transparent 79%); border-radius:1rem; padding:.55rem; }
+.bank-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.45rem; width:100%; }
+.bank-list button { text-align:left; display:grid; gap:.25rem; }
+.bank-list span { font-size:.88em; }
+.bank-panel { width:100%; max-width:none; display:grid; gap:.55rem; }
+.bank-panel > button { justify-self:start; }
+.bank-slider { padding:.55rem; border:1px solid var(--edge); border-radius:.65rem; background:#0b2237d4; min-width:0; }
+.bank-slider-head,.bank-slider-foot { display:flex; justify-content:space-between; align-items:center; gap:.35rem; }
+.bank-slider-head strong { color:var(--gold); font-variant-numeric:tabular-nums; }
+.bank-slider input[type=range] { appearance:none; -webkit-appearance:none; width:100%; height:2.75rem; padding:0; margin:.15rem 0; border:0; background:none; accent-color:#edc275; touch-action:pan-y; }
+.bank-slider input[type=range]::-webkit-slider-runnable-track {
+  height:.55rem; border-radius:2rem; background:linear-gradient(90deg,#ecc577 var(--slider-fill),#345572 var(--slider-fill)); box-shadow:inset 0 1px 2px #001b2e;
+}
+.bank-slider input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance:none; width:1.55rem; height:1.55rem; border-radius:50%; margin-top:-.5rem;
+  background:linear-gradient(#fff0bd,#c5933e); border:2px solid #f7dc9a; box-shadow:0 2px 8px #04111e;
+}
+.bank-slider input[type=range]::-moz-range-track { height:.55rem; border-radius:2rem; background:#345572; }
+.bank-slider input[type=range]::-moz-range-progress { height:.55rem; background:#ecc577; }
+.bank-slider input[type=range]::-moz-range-thumb { width:1.35rem; height:1.35rem; border-radius:50%; background:#ecc577; border:2px solid #f7dc9a; }
+.founder-tag { color:#66c9ff!important; font-size:.8em; font-weight:700; }
+.opening { position:fixed; z-index:1000; inset:0; isolation:isolate; display:grid; place-items:center; background:#030508; }
+.opening::before {
+ content:''; position:absolute; inset:0; z-index:-1; opacity:.22;
+ background:radial-gradient(ellipse at center,#56687f,transparent 59%),url('./assets/istanbul.webp') center/cover;
+ animation:opening-glow 4s ease both;
+}
+.opening-silver {
+ position:absolute; display:flex; flex-wrap:nowrap; justify-content:center; gap:.065em;
+ font-size:clamp(1.33rem,6.4vw,6rem); font-weight:900; letter-spacing:.035em; white-space:nowrap;
+ animation:opening-logo-away .52s 2s ease forwards;
+}
+.opening-silver span {
+ display:block; background:linear-gradient(#fff 5%,#a9b5c4 35%,#f7fbff 48%,#657486 57%,#f6f9ff 79%,#9aa9bb);
+ background-clip:text; -webkit-background-clip:text; color:transparent;
+ filter:drop-shadow(0 0 .1em #b3d6ff5c);
+ animation:opening-piece .7s calc(.055s * var(--piece)) cubic-bezier(.18,.78,.22,1) both;
+}
+.opening-loading { width:min(78vw,35rem); display:grid; justify-items:center; gap:.65rem; opacity:0; animation:opening-ready .45s 2.3s ease forwards; }
+.opening-loading strong { font-size:clamp(1.8rem,6vw,4.8rem); letter-spacing:.11em; color:var(--gold); text-align:center; }
+.opening-loading small { font-size:.9rem; color:#d6e6f9; }
+.opening-progress { width:100%; height:.35rem; background:#182a3c; border-radius:1rem; overflow:hidden; }
+.opening-progress::after { content:''; display:block; width:100%; height:100%; background:linear-gradient(90deg,#4884a9,#eac47c); transform-origin:left; animation:opening-fill 1.7s 2.4s both; }
+.opening-skip { position:absolute; right:max(.85rem,env(safe-area-inset-right)); bottom:max(.85rem,env(safe-area-inset-bottom)); }
+@keyframes opening-piece { from{transform:translate(calc(var(--direction) * 40vw),calc(var(--direction) * 10vh)) rotate(calc(var(--direction) * 14deg));opacity:0} to{transform:none;opacity:1} }
+@keyframes opening-logo-away { to{opacity:0;transform:scale(1.08)} }
+@keyframes opening-ready { to{opacity:1} }
+@keyframes opening-fill { from{transform:scaleX(.02)} to{transform:scaleX(1)} }
+@keyframes opening-glow { from,to{opacity:.15} 60%{opacity:.29} }
+@media (prefers-reduced-motion:reduce) {
+ .opening-silver,.opening-silver span,.opening-loading,.opening-progress::after,.opening::before { animation:none; }
+ .opening-silver { transform:translateY(-3.5rem); } .opening-loading { opacity:1; transform:translateY(2.1rem); }
+}

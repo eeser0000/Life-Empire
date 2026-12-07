@@ -1,4 +1,5 @@
 import React from 'https://esm.sh/react@18.3.1';
+import {inventoryRemaining} from './growth.js';
 import {leadership,achievements,roles,monthlyPayroll,companyGross,projectIncome,upgradePrice,transfers,tally} from './world.js';
 const e=React.createElement;
 const num=n=>Math.round(n).toLocaleString('tr-TR');
@@ -49,7 +50,8 @@ export function Companies({s,set,act,T}){
   e('div',{className:'photo-grid',key:'companies'},companies.map(c=>
     e('article',{className:'modulecard',key:c.id},
       e('h3',null,c.name),e('p',null,price(companyGross(c))+' / gün brüt gelir'),
-      e('p',null,price(monthlyPayroll(c))+' / ay maaş'),c.lastIncident&&e('p',null,'Son olay: '+c.lastIncident),
+      e('p',null,price(monthlyPayroll(c))+' / ay maaş · günlük otomatik ödeme'),
+      e('p',null,price(c.lastMaterials??Math.ceil(companyGross(c)*.19))+' / gün mal gideri · '+price(c.insured?78:0)+' / gün sigorta primi'),c.lastIncident&&e('p',null,'Son olay: '+c.lastIncident),
       ...roles.map(role=>{
         const count=c.staff?.[role.id]||0;
         const max=role.id==='worker'?6:1;
@@ -61,16 +63,25 @@ export function Companies({s,set,act,T}){
             staff:{...current.staff,[role.id]:Math.max(0,(current.staff?.[role.id]||0)-1)}})),count===0));
       }),
       click(c.protected?'İşyeri güvence altında':'İşyeri güvence paketi · 4.500 ₺',
-        ()=>act(4500,v=>({...v,companies:v.companies.map(x=>x.id===c.id?{...x,protected:true}:x)})),c.protected)))),
+        ()=>act(4500,v=>({...v,companies:v.companies.map(x=>x.id===c.id?{...x,protected:true}:x)})),c.protected),
+      click(c.insured?'Şirket sigortalı':'Şirket sigortası · 6.800 ₺',
+        ()=>act(6800,v=>({...v,companies:v.companies.map(x=>x.id===c.id?{...x,insured:true}:x)})),c.insured)))),
  ];
 }
-export function ProjectLedger({s,act}){
+export function ProjectLedger({s,act,set}){
  return e('div',{className:'photo-grid',key:'ledger'},(s.projects||[]).map(p=>{
    const level=p.level||1,upgrade=upgradePrice(p);
    const pending=Math.max(0,p.ready-s.day);
    return e('article',{className:'modulecard',key:p.name},
      e('h3',null,p.name+' · Seviye '+level),e('p',null,'Yatırılan: '+price(p.invested||p.cost||0)),
-     e('p',null,'Öngörülen 30 günlük brüt gelir: '+price(projectIncome(p)*Math.max(0,30-pending))),
+     e('p',null,'Öngörülen 30 günlük net işletme geliri: '+price((p.paused?0:projectIncome(p)-(p.materials||0))
+       *Math.max(0,Math.min(30-pending,inventoryRemaining(p)==null?30:Math.ceil(inventoryRemaining(p)/(p.extraction||1)))))),
+     inventoryRemaining(p)!=null&&e('div',null,e('p',null,'Maden rezervi: '+num(inventoryRemaining(p))+' ton'),
+       click(p.paused?'Üretime dön':'Üretimi duraklat',()=>set(v=>({...v,projects:v.projects.map(x=>x.name===p.name?{...x,paused:!x.paused}:x)}))),
+       click('Rezerv araştırması · '+price(Math.ceil((p.cost||p.income*100)*.15)),
+         ()=>act(Math.ceil((p.cost||p.income*100)*.15),v=>({...v,projects:v.projects.map(x=>x.name===p.name?
+           {...x,remaining:inventoryRemaining(x)+Math.ceil(x.reserve*.5),ready:v.day+3,exploredAt:v.day}:x)})),
+         pending>0||inventoryRemaining(p)>p.reserve*.5||p.exploredAt===s.day)),
      click(pending?'İnşaat sürüyor':level>=5?'Son seviye':'Geliştir · '+price(upgrade),()=>act(upgrade,v=>({...v,
        projects:v.projects.map(x=>x.name===p.name?{...x,level:level+1,ready:v.day+2,invested:(x.invested||x.cost||0)+upgrade}:x)})),
        pending>0||level>=5));

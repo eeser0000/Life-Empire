@@ -1,0 +1,71 @@
+export const banks=[
+ {id:'atlas',name:'Atlas Bank',monthly:1.24,minScore:680,terms:[3,6,9,12],overdraft:.095},
+ {id:'marmara',name:'Marmara Finans',monthly:1.52,minScore:590,terms:[3,6,9,12,18],overdraft:.11},
+ {id:'bogaz',name:'Boğaz Katılım',monthly:1.64,minScore:560,terms:[6,9,12,18,24],overdraft:.125},
+ {id:'pera',name:'Pera Dijital Bank',monthly:1.82,minScore:520,terms:[3,6,12,18],overdraft:.135},
+ {id:'avrupa',name:'Avrupa Ticaret Bankası',monthly:2.07,minScore:470,terms:[6,12,18,24],overdraft:.15},
+ {id:'kiyi',name:'Kıyı Finans',monthly:2.31,minScore:410,terms:[3,6,12,24],overdraft:.17},
+];
+export const vipThresholds=[5,15,35,70,125,200,300,440,620,850];
+export const vipTier=points=>vipThresholds.filter(n=>(points||0)>=n).length;
+export const bundles=[
+ {id:'diamond-s',name:'Elmas Kesesi',price:19.90,description:'35 elmas ve VIP ilerlemesi'},
+ {id:'diamond-m',name:'Elmas Kasası',price:49.90,description:'110 elmas ve VIP ilerlemesi'},
+ {id:'cash',name:'Girişim Sermayesi',price:29.90,description:'85.000 ₺ oyun parası'},
+ {id:'badge',name:'Mavi Rozet',price:24.90,description:'Profil ve çevrimiçi sohbette mavi tik'},
+ {id:'chat',name:'Sohbet Kişiselleştirme',price:19.90,description:'Sohbet etiketi ve renk seçenekleri'},
+ {id:'boost10',name:'Hızlı Başlangıç',price:9.90,description:'10 dakika ×2 gelişim'},
+ {id:'boost30',name:'Yarım Saat İvme',price:19.90,description:'30 dakika ×2 gelişim'},
+ {id:'boost60',name:'Bir Saat İvme',price:39.90,description:'1 saat ×2 gelişim'},
+ {id:'boost60x4',name:'Dört Kat İvme',price:69.90,description:'1 saat ×4 gelişim'},
+];
+const sum=(arr,fn)=>arr.reduce((n,item)=>n+fn(item),0);
+const safe=n=>Number.isFinite(n)?Math.max(0,n):0;
+export function balanceSheet(s){
+ const cash=safe(s.cash)+safe(s.bank);
+ const possessions=sum(s.assets||[],a=>safe(a.cost));
+ const projects=sum(s.projects||[],p=>safe(p.cost||p.invested));
+ const company=sum(s.companies||[],c=>safe(c.capital??18000));
+ const securities=sum(Object.values(s.portfolioCost||{}),safe);
+ const assetValue=cash+possessions+projects+company+securities;
+ const principal=sum(s.loans||[],loan=>safe(loan.principal??loan.balance))+safe(s.overdraft?.balance);
+ const delinquent=safe(s.liabilities);
+ const netAssets=Math.max(0,assetValue-principal-delinquent);
+ const ceiling=Math.floor(netAssets*.32);
+ return {assetValue,netAssets,principal,ceiling,available:Math.max(0,Math.floor(ceiling-principal))};
+}
+export function riskProfile(s){
+ const sheet=balanceSheet(s);
+ const debtLoad=sheet.principal/Math.max(1,sheet.assetValue);
+ const late=(s.loans||[]).filter(l=>s.day>l.due).length;
+ const base=s.creditScore??500;
+ const score=Math.max(0,Math.min(1000,Math.round(base+Math.min(90,(s.shifts||0)*2)
+    -Math.min(125,debtLoad*180)-late*32-(s.liabilities>0?36:0))));
+ const band=score>=780?'Düşük':score>=630?'Dengeli':score>=470?'Yüksek':'Kritik';
+ return {score,band,late,load:Math.round(debtLoad*100)};
+}
+export function quoteLoan(s,bank,amount,months){
+ const risk=riskProfile(s);
+ const limit=balanceSheet(s).available;
+ const percent=bank.monthly+(risk.score>=780?0:risk.score>=630?.18:risk.score>=470?.36:.55);
+ const monthlyRate=percent/100;
+ const payment=Math.ceil(amount*(monthlyRate/(1-(1+monthlyRate)**(-months))));
+ const total=payment*months;
+ const approved=Number.isSafeInteger(amount)&&amount>0&&amount<=limit&&risk.score>=bank.minScore&&bank.terms.includes(months);
+ return {percent,payment,total,limit,approved,risk};
+}
+export function loanPayment(s,loan,payment){
+ const remaining=loan.balance-payment;
+ const originalPrincipal=safe(loan.principal??loan.balance);
+ const principal=payment>=loan.balance?0:Math.max(0,originalPrincipal-Math.ceil(payment*originalPrincipal/loan.balance));
+ return {...s,loans:s.loans.map(l=>l.id===loan.id?{...l,balance:remaining,principal,due:Math.max(s.day,l.due)+30,lateAt:null}:l).filter(l=>l.balance>0)};
+}
+export function dailyFinance(s){
+ const a=s.overdraft;
+ if(!a?.balance)return s;
+ const bank=banks.find(b=>b.id===a.bank)||banks[0];
+ return {...s,overdraft:{...a,balance:a.balance+Math.max(1,Math.ceil(a.balance*bank.overdraft/100))}};
+}
+export function boostFactor(s,now=Date.now()){
+ return s.boost?.until>now?s.boost.factor:1;
+}

@@ -37,3 +37,11 @@ export function music(on){
  };
  beat();timer=setInterval(beat,700);
 }
+export function openingSound(){
+ const ctx=engine();
+ if(!ctx)return;
+ ctx.resume().catch(()=>{});
+ voice(ctx,220,.064,.8,'triangle');
+ voice(ctx,330,.035,.58,'sine');
+ voice(ctx,660,.022,.32,'triangle');
+}
