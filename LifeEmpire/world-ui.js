@@ -1,0 +1,95 @@
+import React from 'https://esm.sh/react@18.3.1';
+import {leadership,achievements,roles,monthlyPayroll,companyGross,projectIncome,upgradePrice,transfers,tally} from './world.js';
+const e=React.createElement;
+const num=n=>Math.round(n).toLocaleString('tr-TR');
+const price=n=>num(n)+' ₺';
+const click=(label,onClick,disabled=false)=>e('button',{key:label,onClick,disabled},label);
+const stats=items=>e('div',{className:'exp-metrics'},items.map(([label,value])=>
+ e('div',{className:'exp-stat',key:label},e('small',null,label),e('strong',null,value))));
+export function PlayerStats({s,vip}){
+ const l=s.ledger||{};
+ return stats([['Seviye',1+Math.floor(s.xp/20)],['Liderlik',leadership(s.xp).name],['VIP',vip],
+   ['Toplam XP',num(s.xp)],['Toplam para',price(s.cash+s.bank)],['Toplam harcama',price(l.spent||0)],
+   ['Kazanılan para',price(l.earned||0)],['Uçuş puanı',num(l.flight||0)],['Deniz puanı',num(l.sea||0)],
+   ['Tatil harcaması',price(l.vacation??s.travel?.spent??0)],['Yatırım harcaması',price(l.investment||0)],
+   ['Ödenmemiş gider',price(s.liabilities||0)]]);
+}
+export function Achievements({s,set,T}){
+ return e('div',{className:'photo-grid'},achievements.map(([id,label,description,reward,check])=>{
+  const claimed=s.achievements?.[id];
+  const unlocked=check(s);
+  return e('article',{key:id,className:'modulecard'},e('h3',null,label),e('p',null,description),
+    e('p',null,reward+' elmas · '+reward*2+' XP'),
+    click(claimed?'Ödül alındı':unlocked?'Ödülü al':'Kilitli',()=>{
+      set(v=>v.achievements?.[id]||!check(v)?v:{...v,achievements:{...v.achievements,[id]:true},
+        diamonds:v.diamonds+reward,xp:v.xp+reward*2}); T('Başarım ödülü alındı');
+    },claimed||!unlocked));
+ }));
+}
+export function Companies({s,set,act,T}){
+ const [name,Name]=React.useState('');
+ const companies=s.companies||[];
+ function create(){
+  const valid=name.trim().slice(0,28);
+  if(valid.length<3){T('En az 3 karakterli bir şirket adı gir');return}
+  if(companies.some(c=>c.name.toLocaleLowerCase('tr')===valid.toLocaleLowerCase('tr'))){T('Bu şirket adı kullanılıyor');return}
+  act(18000,v=>({...v,companies:[...(v.companies||[]),{id:String(Date.now()),name:valid,staff:{}}],xp:v.xp+10}),()=>Name(''));
+ }
+ const change=(id,updater)=>set(v=>({...v,companies:v.companies.map(c=>c.id===id?updater(c):c)}));
+ return [
+  e('section',{className:'life-actions',key:'new'},e('div',null,e('h2',null,'Şirket kur'),e('p',null,'Kuruluş bedeli 18.000 ₺. Maaşlar günlük pay olarak tahsil edilir.')),
+    e('form',{className:'exp-buttons',onSubmit:x=>{x.preventDefault();create()}},
+      e('input',{value:name,onChange:x=>Name(x.target.value),maxLength:28,placeholder:'Şirket adı','aria-label':'Şirket adı'}),
+      e('button',{type:'submit'},'Şirketi kur'))),
+  s.liabilities>0&&e('section',{className:'life-actions',key:'debt'},e('span',null,'Ödenmemiş gider: '+price(s.liabilities)),
+    click('Gideri öde',()=>set(v=>{
+      const payment=Math.min(v.liabilities,v.cash);
+      return tally({...v,liabilities:v.liabilities-payment,cash:v.cash-payment},'spent',payment);
+    }),s.cash<=0)),
+  e('div',{className:'photo-grid',key:'companies'},companies.map(c=>
+    e('article',{className:'modulecard',key:c.id},
+      e('h3',null,c.name),e('p',null,price(companyGross(c))+' / gün brüt gelir'),
+      e('p',null,price(monthlyPayroll(c))+' / ay maaş'),c.lastIncident&&e('p',null,'Son olay: '+c.lastIncident),
+      ...roles.map(role=>{
+        const count=c.staff?.[role.id]||0;
+        const max=role.id==='worker'?6:1;
+        return e('div',{className:'staff-row',key:role.id},e('div',null,e('b',null,role.name+' · '+count),
+          e('small',null,price(role.wage)+' / ay · '+role.effect)),
+          click('İşe al',()=>change(c.id,current=>({...current,
+            staff:{...current.staff,[role.id]:Math.min(max,(current.staff?.[role.id]||0)+1)}})),count>=max),
+          click('Çıkar',()=>change(c.id,current=>({...current,
+            staff:{...current.staff,[role.id]:Math.max(0,(current.staff?.[role.id]||0)-1)}})),count===0));
+      }),
+      click(c.protected?'İşyeri güvence altında':'İşyeri güvence paketi · 4.500 ₺',
+        ()=>act(4500,v=>({...v,companies:v.companies.map(x=>x.id===c.id?{...x,protected:true}:x)})),c.protected)))),
+ ];
+}
+export function ProjectLedger({s,act}){
+ return e('div',{className:'photo-grid',key:'ledger'},(s.projects||[]).map(p=>{
+   const level=p.level||1,upgrade=upgradePrice(p);
+   const pending=Math.max(0,p.ready-s.day);
+   return e('article',{className:'modulecard',key:p.name},
+     e('h3',null,p.name+' · Seviye '+level),e('p',null,'Yatırılan: '+price(p.invested||p.cost||0)),
+     e('p',null,'Öngörülen 30 günlük brüt gelir: '+price(projectIncome(p)*Math.max(0,30-pending))),
+     click(pending?'İnşaat sürüyor':level>=5?'Son seviye':'Geliştir · '+price(upgrade),()=>act(upgrade,v=>({...v,
+       projects:v.projects.map(x=>x.name===p.name?{...x,level:level+1,ready:v.day+2,invested:(x.invested||x.cost||0)+upgrade}:x)})),
+       pending>0||level>=5));
+ }));
+}
+export function ClubOperations({club,sport,s,act}){
+ const stadium=club.stadium||1;
+ const update=(v,fields)=>({...v,clubs:{...v.clubs,[sport]:{...v.clubs[sport],...fields}}});
+ const activeSponsor=club.sponsor?.until>=s.day;
+ const stadiumCost=18000*stadium;
+ return e('section',{key:'club-ops',className:'exp-league modulecard'},
+   e('h3',null,'Tesis ve transfer merkezi'),
+   e('p',null,(sport==='football'?'Stadyum':'Salon')+' seviyesi '+stadium+' · '+price(stadium*380)+' gişe geliri / 3 gün'),
+   click('Tesisi geliştir · '+price(stadiumCost),()=>act(stadiumCost,v=>update(v,{stadium:stadium+1})),stadium>=6),
+   e('p',null,activeSponsor?club.sponsor.name+' · '+price(club.sponsor.income)+' / 3 gün · '+(club.sponsor.until-s.day)+' gün kaldı':'Aktif sponsor yok'),
+   click('Forma sponsoru · 8.000 ₺',()=>act(8000,v=>update(v,{sponsor:{name:'Marmara Spor Sponsoru',income:1900+stadium*180,until:v.day+24}})),activeSponsor),
+   e('div',{className:'photo-grid'},transfers.filter(item=>item[1]===sport).map(([name,,role,power,value])=>{
+    const purchased=(club.players||[]).some(p=>p.name===name);
+    return e('article',{key:name,className:'modulecard'},e('h3',null,name),e('p',null,role+' · Güç '+power+' · '+price(value)),
+      click(purchased?'Kadroda':'Transfer et',()=>act(value,v=>update(v,{players:[...(v.clubs[sport].players||[]),{name,power,value}]})),purchased));
+   })));
+}

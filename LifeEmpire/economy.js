@@ -1,3 +1,4 @@
+import {projectIncome,worldDay,tally} from './world.js';
 export const dayMs=90_000;
 export const cap=(n,max=100)=>Math.min(max,Math.max(0,n));
 export const crest=['Çırak','Uzman','Yönetici','Bölge Müdürü','Holding Başkanı'];
@@ -66,7 +67,7 @@ export function seasonTable(sport,round,season=1,club){
   for(let n=0;n<Math.min(round,clubRounds(sport));n++){
     for(let i=0;i<order.length/2;i++){
       const a=order[i], b=order[order.length-i-1];
-      const strength=j=>teams[j][1]+(club?.team===j?(club.upgrades||0)*2:0);
+      const strength=j=>teams[j][1]+(club?.team===j?(club.upgrades||0)*2+Math.floor((club.players||[]).reduce((sum,p)=>sum+Math.max(1,p.power-68),0)/4):0);
       const difference=strength(a)-strength(b)+Math.sin((a+3)*17+(b+1)*41+n*13+season*83)*23;
       rows[a].played++;rows[b].played++;
       if(sport==='football'&&Math.abs(difference)<4){
@@ -86,7 +87,7 @@ export function vipLevel(s){
 export function workShift(s,day=s.day){
   const job=careers[s.job??0]||careers[0];
   if(s.lastShift===day||s.energy<job[3])return s;
-  return {...s,cash:s.cash+job[2],energy:s.energy-job[3],xp:s.xp+3,lastShift:day,shifts:(s.shifts||0)+1};
+  return tally({...s,cash:s.cash+job[2],energy:s.energy-job[3],xp:s.xp+3,lastShift:day,shifts:(s.shifts||0)+1},'earned',job[2]);
 }
 export const creditLimit=s=>{
   const debt=(s.loans||[]).reduce((sum,l)=>sum+l.balance,0);
@@ -113,12 +114,15 @@ export function nextDay(s){
         loans:v.loans.map(l=>l.id===loan.id?{...l,balance:l.balance+Math.ceil(l.balance*.015),lateAt:day}:l)};
     }
   }
-  const income=(v.projects||[]).filter(p=>p.ready<=day).reduce((sum,p)=>sum+p.income,0)
+  const income=(v.projects||[]).filter(p=>p.ready<=day).reduce((sum,p)=>sum+projectIncome(p),0)
     +(v.assets||[]).filter(a=>a.page==='Emlak'&&a.rent&&day%30===0).reduce((sum,a)=>sum+a.rent*30,0)
     +v.sites.reduce((sum,count,i)=>sum+count*[390,1850,1300][i],0);
   v={...v,cash:v.cash+income,lastIncome:income,
     diamonds:v.diamonds+(day%7===0?2:0)};
-  if(v.autoShift!==false)v=workShift(v,day);
+  v=tally(v,'earned',income);
+  if(v.autoShift!==false){
+    v=workShift(v,day);
+  }
   if(day%4===0){
     for(const sport of Object.keys(leagues)){
       const club=v.clubs?.[sport];
@@ -135,7 +139,14 @@ export function nextDay(s){
       }
     }
   }
-  return v;
+  if(v.passportAt&&v.day>=v.passportAt&&!v.passport){
+    v={...v,passport:true,messages:['Pasaportun hazır.',...v.messages].slice(0,50)};
+  }
+  const nextJob=(v.job||0)+1;
+  if(!v.offer&&careers[nextJob]&&v.xp>=careers[nextJob][1]){
+    v={...v,offer:{job:nextJob},messages:['Yeni iş teklifi: '+careers[nextJob][0],...v.messages].slice(0,50)};
+  }
+  return worldDay(v);
 }
 const stockNames=['Marmara Teknoloji','Kuzey Metal','Güneş Elektrik','Haliç Lojistik','Bereket Gıda','Atlas Yapı','Pera Sağlık','Rota Ulaşım','Kıyı Perakende','Mercek Medya'];
 const sectors=['Holding','Grup','Yatırım','Global','Ticaret','Endüstri','Çözümler','Varlık','Sistemleri','Girişim'];

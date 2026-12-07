@@ -1,0 +1,39 @@
+let context, timer, position=0;
+const notes=[48,55,57,60,53,57,60,65,50,57,60,62,55,59,62,67];
+function engine(){
+ if(context)return context;
+ const Audio=window.AudioContext||window.webkitAudioContext;
+ if(Audio)context=new Audio();
+ return context;
+}
+function voice(ctx,frequency,gain,length,type='sine'){
+ const oscillator=ctx.createOscillator();
+ const envelope=ctx.createGain();
+ const now=ctx.currentTime;
+ oscillator.type=type;
+ oscillator.frequency.value=frequency;
+ envelope.gain.setValueAtTime(.0001,now);
+ envelope.gain.exponentialRampToValueAtTime(gain,now+.014);
+ envelope.gain.exponentialRampToValueAtTime(.0001,now+length);
+ oscillator.connect(envelope).connect(ctx.destination);
+ oscillator.start(now); oscillator.stop(now+length+.02);
+}
+export function tap(){
+ const ctx=engine();
+ if(!ctx)return;
+ ctx.resume().catch(()=>{});
+ voice(ctx,620,.04,.075,'triangle');
+}
+export function music(on){
+ if(!on){clearInterval(timer);timer=null;return}
+ if(timer)return;
+ const ctx=engine();
+ if(!ctx)return;
+ ctx.resume().catch(()=>{});
+ const beat=()=>{
+   const n=position++%notes.length;
+   voice(ctx,440*2**((notes[n]-69)/12),.027,1.4);
+   if(n%4===0)voice(ctx,440*2**((notes[n]-81)/12),.047,2.3,'triangle');
+ };
+ beat();timer=setInterval(beat,700);
+}

@@ -615,3 +615,32 @@ select { color:var(--text); background:#0c263d; border:1px solid var(--edge); bo
 @media (max-width:900px) and (orientation:landscape) {
   .wallet .fullscreen-toggle { padding-inline:.24rem; }
 }
+.city-background { position:absolute; inset:0; background-repeat:no-repeat; }
+.city-background::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,#06152675,transparent 45%),linear-gradient(0deg,#020a15ad,transparent 38%); }
+.city-preview { height:clamp(5rem,23vh,13rem); border:1px solid var(--edge); border-radius:.65rem; margin-top:.4rem; background-repeat:no-repeat; }
+.profile .profile-open { margin:.12rem 0 .18rem; padding:.15rem .35rem; font-size:.72em; max-width:100%; }
+.home-intro { align-self:start; min-width:0; }
+.job-offer { padding:.28rem .48rem; margin:.3rem .35rem; color:var(--gold); }
+.community-panel,.account-panel { width:100%; max-width:none; display:grid; gap:.5rem; }
+.community-panel > button { justify-self:start; }
+.contact-list,.chat-log { display:grid; gap:.35rem; }
+.chat-log { max-height:46dvh; overflow:auto; padding:.48rem; background:#061425bf; border:1px solid var(--edge); border-radius:.6rem; }
+.chat-line { width:min(95%,36rem); padding:.45rem; border:1px solid #80bae14b; background:#173652; border-radius:.5rem; overflow-wrap:anywhere; }
+.chat-line.own { justify-self:end; background:#1c4653; }
+.chat-line b { color:var(--gold); display:block; margin-bottom:.15rem; font-size:.85em; }
+.chat-line p { white-space:pre-wrap; }
+.chat-send { display:flex; gap:.35rem; }
+.chat-send input { flex:1; width:0; }
+.staff-row { display:flex; align-items:center; flex-wrap:wrap; gap:.25rem; padding:.35rem 0; border-top:1px solid #cadef238; }
+.staff-row > div { flex:1; min-width:7rem; }
+.staff-row small { display:block; }
+.property-wrapper { min-width:0; display:grid; align-content:start; gap:.22rem; }
+.save-import { cursor:pointer; border:1px solid var(--edge); border-radius:.65rem; background:var(--control); padding:.45rem .65rem; }
+.save-import input { max-width:9rem; margin-left:.35rem; font-size:11px; }
+@media (orientation:portrait) {
+  .profile .profile-open { font-size:.64em; padding:.14rem .25rem; }
+}
+@media (orientation:landscape) and (max-height:540px) {
+  .profile .profile-open { padding:.1rem .25rem; }
+}
+.phone-welcome { background:radial-gradient(ellipse at 20% 30%,var(--device-color,#264975),transparent 79%); border-radius:1rem; padding:.55rem; }
