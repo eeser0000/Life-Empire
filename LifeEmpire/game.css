@@ -220,3 +220,134 @@ progress::-moz-progress-bar { background: linear-gradient(90deg,#06caac,#9bfab3)
   .game:not(.reduce-motion) .overlay { animation: reveal 160ms ease-out; }
 }
 @keyframes reveal { from { opacity: .76; } to { opacity: 1; } }
+
+/* Layered glass, bevels and metallic trim throughout the dashboard. */
+:root {
+  --edge: #a5cbea94;
+  --gold: #ffe7ad;
+  --surface: radial-gradient(ellipse at 16% 0%,#2874ab4d,transparent 50%),
+    linear-gradient(160deg,#193b56ac,#061324e0 52%,#081a29cb 85%,#62442d63);
+  --control: radial-gradient(ellipse at 21% 0%,#39a6f35c,transparent 57%),
+    linear-gradient(160deg,#183950d6,#061121f3 61%,#102b46b8);
+  --rim: inset 0 1px 0 #f2fbffc2,inset 0 0 7px #9ad8ff35,
+    inset 0 -1px 1px #59a6e67a,0 5px 15px #02060b83;
+}
+.premiumicon { filter: drop-shadow(0 2px 2px #000d); }
+.lineicon { color: #dfebfa; }
+.brand { justify-content: flex-start; padding: .13rem .45rem .25rem; }
+.brand > .premiumicon { width: clamp(1.8rem,3.7vw,3.8rem); height: clamp(1.8rem,3.7vw,3.8rem); }
+.logo {
+  letter-spacing: -.025em;
+  background: linear-gradient(#fff4d6 18%,#ffe2a6 45%,#bd7936 59%,#ffe9b4 80%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; text-shadow: none;
+  filter: drop-shadow(0 2px 1px #080f18);
+}
+.sidebar {
+  border-color: #c8daecb0 #7193b5a8 #e8b76bcc;
+  background: radial-gradient(ellipse at 0% 0%,#095f965c,transparent 33%),
+    radial-gradient(ellipse at 52% 111%,#b0743a88,transparent 39%),
+    linear-gradient(163deg,#061222df,#061527e8 63%,#142239d2);
+  box-shadow: var(--rim),inset 0 -2px 8px #eab15a76;
+}
+.profile { padding: .64rem; border-color: #7dbce49c; }
+.profile img { border: 2px solid #e5bb6c; box-shadow: 0 2px 6px #0009,0 0 8px #f0b75b2e; }
+.profile strong { font-size: 1.12em; }
+.menu { gap: .12rem; grid-auto-rows: minmax(1.55rem,1fr); }
+.menu button { gap: .78rem; padding-inline: .72rem; }
+.menu button .premiumicon { width: 1.53em; height: 1.53em; }
+.menu button:not(.selected) { background: linear-gradient(90deg,#07132124,#13365136 72%,transparent); border-bottom-color: #61b6f144; }
+.menu button.selected {
+  background: radial-gradient(ellipse at 12% 0%,#d49c5d8c,transparent 66%),
+    linear-gradient(153deg,#614928b0,#121a23f7 55%,#4c2d16a9);
+  box-shadow: inset 0 1px 1px #fff1cd,inset 0 -2px 7px #f6bb57d4,0 0 12px #d69b4651;
+}
+.menu button.selected .lineicon { color: #ffe2a6; }
+.hud { padding: .18rem; }
+.vital,.chip,.hud-action { border-radius: .82rem; }
+.vital > .premiumicon { width: 1.68em; height: 1.68em; }
+.vital-caption { font-size: .8em; font-weight: 550; }
+.vital progress { margin-top: .3rem; }
+.vital:nth-child(4) progress { accent-color: #f8c447; }
+.vital:nth-child(4) progress::-webkit-progress-value { background: linear-gradient(90deg,#8ee57f,#ffd65a); }
+.vital:nth-child(4) progress::-moz-progress-bar { background: linear-gradient(90deg,#8ee57f,#ffd65a); }
+.chip .premiumicon,.hud-action .premiumicon { width: 1.58em; height: 1.58em; }
+.chip.cash,.chip.vip { border-color: #cdb07bb3; }
+.cash span { font-size: 1.35em; color: #ffd173; line-height: 1; text-shadow: 0 1px 3px #9e5b29; }
+.hud-action { position: relative; }
+.notification-count {
+  position: absolute; top: -.24rem; right: -.2rem; font-size: .66rem;
+  font-weight: 800; padding: .13rem .28rem; min-width: 1rem;
+  border: 1px solid #ff9ca5; border-radius: 1rem;
+  background: linear-gradient(#ff6578,#b50a30); box-shadow: 0 2px 4px #0009;
+}
+.dashboard-side { padding-top: clamp(.15rem,3.3vh,1.85rem); gap: .61rem; }
+.dashboard-panel { padding: .49rem; border-color: #b7def2b5 #81b0d789 #d1b28d8f; }
+.dashboard-panel h2 { font-size: 1.12em; color: #fff2d1; text-shadow: 0 2px 3px #000; }
+.dashboard-panel h2 .premiumicon { width: 1.7em; height: 1.7em; }
+.objective {
+  min-height: 1.86rem; font-size: .86em;
+  background: linear-gradient(170deg,#5a6d7b49,#041124dc 60%,#123b55aa);
+  border-color: #8ba7c568; box-shadow: inset 0 1px 1px #d1e7ff36;
+}
+.objective .premiumicon { width: 1.68em; height: 1.68em; }
+.goal-mark { box-shadow: inset 0 1px 2px #edfaff65,0 1px 4px #010717; }
+.goal-mark.complete { background: linear-gradient(#33e288,#076335); box-shadow: inset 0 1px 2px #eaffd3ab,0 0 6px #14bf6766; }
+.invest,.dock {
+  border-color: #e9d0a3b5;
+  box-shadow: var(--rim),inset 1px -2px 10px #dc8b4152,0 4px 16px #0009;
+}
+.invest button { box-shadow: inset 0 1px 2px #f3f9ffac,inset 0 -1px 4px #8cd8ff81,0 4px 9px #0008; }
+.dock { gap: .48rem; padding: .55rem .68rem; }
+.dock button {
+  position: relative; border-radius: .95rem; padding: clamp(.23rem,.75vh,.55rem) .09rem;
+  font-size: .92em; letter-spacing: -.025em; text-shadow: 0 2px 2px #000;
+  background: radial-gradient(ellipse at 16% 0%,#9ae3ff9c,transparent 28%),var(--control);
+}
+.dock button:nth-child(3n) { border-bottom-color: #f4c784af; }
+.dock button.selected {
+  background: radial-gradient(ellipse at 14% 0%,#f8c5798c,transparent 48%),linear-gradient(160deg,#654726d6,#09182a 63%);
+}
+.dock .premiumicon { width: clamp(1.65rem,5.2vh,3.45rem); height: clamp(1.65rem,5.2vh,3.45rem); }
+.overlay { background: radial-gradient(ellipse at 13% 0%,#1f558359,transparent 53%),linear-gradient(145deg,#0c233de0,#051120e3 65%,#0a273bca); }
+@media (orientation:landscape) {
+  .backdrop { background-position: center,center,right 74%; }
+}
+@media (max-width:1150px) and (orientation:landscape) {
+  .vital > .premiumicon,.hud-action .premiumicon,.chip .premiumicon { width: 1.26em; height: 1.26em; }
+  .vital-caption { font-size: .74em; }
+  .brand { gap: .28rem; padding-inline: .2rem; }
+  .menu button { gap: .45rem; padding-inline: .45rem; }
+  .dock { gap: .3rem; padding: .35rem; }
+  .dock button { font-size: .81em; }
+  .dashboard-panel h2 { font-size: .96em; }
+}
+@media (max-height:560px) and (orientation:landscape) {
+  .hud { padding: 0; }
+  .profile { padding: .24rem; }
+  .profile img { border-width: 1px; }
+  .menu { grid-auto-rows: minmax(1.15rem,1fr); gap: 1px; }
+  .menu button .premiumicon { width: 1.2em; height: 1.2em; }
+  .dashboard-side { padding-top: 0; gap: .26rem; }
+  .dashboard-panel { padding: .24rem; }
+  .dashboard-panel h2 .premiumicon { width: 1.35em; height: 1.35em; }
+  .objective { min-height: 1.25rem; font-size: .77em; }
+  .objective .premiumicon { width: 1.2em; height: 1.2em; }
+}
+@media (max-width:760px) and (orientation:landscape) {
+  .vital > .premiumicon { display: none; }
+  .brand > .premiumicon { width: 1.38rem; height: 1.38rem; }
+  .dock button { font-size: .75em; }
+}
+@media (orientation:portrait) {
+  .vital > .premiumicon { width: 1.15em; height: 1.15em; }
+  .vital-caption { font-size: .71em; }
+  .brand > .premiumicon { width: 2.1rem; height: 2.1rem; }
+  .profile { padding: .4rem; }
+  .dashboard-side { padding-top: 0; }
+  .dock { gap: .35rem; padding: .4rem; }
+  .dock .premiumicon { width: 1.8rem; height: 1.8rem; }
+}
+@media (prefers-reduced-transparency:reduce) {
+  .sidebar,.overlay,.objective,.dock button,.menu button:not(.selected) { background: #12293e; }
+}

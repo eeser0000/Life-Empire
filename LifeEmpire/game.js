@@ -1,22 +1,30 @@
 import React from 'https://esm.sh/react@18.3.1';import{createRoot}from'https://esm.sh/react-dom@18.3.1/client';import {asset,phoneModels} from './assets/manifest.js';const e=React.createElement;
 const initial={cash:5000,diamonds:10,day:1,health:100,hunger:80,happy:65,energy:100,xp:0,sites:[0,0,0],messages:[],bank:0};let saved;try{saved=JSON.parse(localStorage.getItem('life-rebuild-v1'))}catch{}const menu=['Ana Sayfa','Yaşam','Kariyer','Şirketlerim','Yatırımlar','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat','Türkiye Haritası','Telefon','Ayarlar'];const dock=['Banka','Borsa','Market','Türkiye Haritası','Seyahat','Telefon','Spor','Kulüpler','İhaleler','Dünya'];const fmt=n=>Math.round(n).toLocaleString('tr-TR')+' ₺';
-const shapes={bank:'M3 9L16 2 29 9Z M5 11H27V14H5Z M7 15H11V25H7Z M14 15H18V25H14Z M21 15H25V25H21Z M3 26H29V30H3Z',chart:'M6 9V14 M6 23V28 M3 14H9V23H3Z M16 4V9 M16 19V25 M13 9H19V19H13Z M26 2V6 M26 16V22 M23 6H29V16H23Z',cart:'M2 5H7L11 23H26L30 10H8 M12 27H16 M23 27H27',map:'M3 7L11 3 21 7 29 3V25L21 29 11 25 3 29Z M11 3V25 M21 7V29',plane:'M29 3L20 29 14 19 3 13Z M14 19L29 3',phone:'M8 2H24Q27 2 27 5V27Q27 30 24 30H8Q5 30 5 27V5Q5 2 8 2Z M9 6H23V24H9Z M13 27H19',cup:'M9 3H23V13Q23 21 16 21Q9 21 9 13Z M9 6H3V10Q3 16 10 16 M23 6H29V10Q29 16 22 16 M16 21V27 M8 29H24',ball:'M16 2A14 14 0 1 0 16 30A14 14 0 1 0 16 2Z M16 10L22 14 20 21H12L10 14Z M16 2V10 M29 12L22 14 M25 27L20 21 M7 27L12 21 M3 12L10 14',paper:'M6 2H21L27 8V30H6Z M21 2V8H27 M10 13H23 M10 18H23 M10 23H20',globe:'M16 2A14 14 0 1 0 16 30A14 14 0 1 0 16 2Z M2 16H30 M16 2C5 10 5 22 16 30C27 22 27 10 16 2Z',home:'M2 14L16 2 30 14H26V30H6V14Z M13 30V20H19V30',heart:'M16 29C12 25 2 18 2 10C2 1 13 0 16 8C19 0 30 1 30 10C30 18 20 25 16 29Z',food:'M4 4V13Q4 18 9 18V29 M9 4V13 M14 4V13Q14 18 9 18 M25 3Q18 9 20 18H25V29',sun:'M16 8A8 8 0 1 0 16 24A8 8 0 1 0 16 8Z M16 1V5 M16 27V31 M1 16H5 M27 16H31 M5 5L8 8 M24 24L27 27 M5 27L8 24 M24 8L27 5',bolt:'M18 1L4 18H14L12 31 28 12H18Z',gem:'M8 3H24L31 12 16 30 1 12Z M1 12H31 M8 3L12 12 16 30 20 12 24 3',bell:'M5 24H27L24 20V12Q24 4 16 4Q8 4 8 12V20Z M12 27Q16 32 20 27',mail:'M2 6H30V26H2Z M2 6L16 18 30 6',person:'M16 2A7 7 0 1 0 16 16A7 7 0 1 0 16 2Z M3 30Q3 18 16 18Q29 18 29 30Z',factory:'M3 30V13L12 18V11L21 16V3H27V30Z M7 23H10 M15 23H18 M23 23H26',office:'M6 30V3H26V30Z M10 8H14 M18 8H22 M10 15H14 M18 15H22 M10 22H14 M18 22H22',car:'M3 15L7 6H25L29 15V25H3Z M7 8H25 M4 16H10 M22 16H28 M6 25V30 M26 25V30',gear:'M16 3L20 7 26 6 26 12 30 16 26 20 26 26 20 25 16 29 12 25 6 26 6 20 2 16 6 12 6 6 12 7Z M16 11A5 5 0 1 0 16 21A5 5 0 1 0 16 11Z',crown:'M2 7L9 15 16 3 23 15 30 7 26 27H6Z',brief:'M3 10H29V29H3Z M11 10V4H21V10 M3 18H29'};shapes.school='M2 12L16 5 30 12 16 19Z M7 15V22Q16 29 25 22V15 M29 13V22';
-shapes.gavel='M10 4L21 15 16 20 5 9Z M18 12L29 23 26 26 15 15 M2 27H17V30H2Z';
-const keys={'Ana Sayfa':'home','Yaşam':'heart','Kariyer':'brief','Şirketlerim':'office','Yatırımlar':'chart','Emlak':'home','Araçlar':'car','Eğitim & Ehliyet':'school','Seyahat':'plane','Türkiye Haritası':'map','Telefon':'phone','Ayarlar':'gear','Banka':'bank','Borsa':'chart','Market':'cart','Spor':'cup','Kulüpler':'ball','İhaleler':'gavel','Dünya':'globe','Fabrika':'factory','Holding':'office','Mesajlar':'mail','Bildirimler':'bell'};const tones={heart:['#c8ffe0','#39df9a','#127957'],food:['#fff2d3','#eba54e','#9e461d'],
-  gem:['#d4ffff','#4ed5ff','#0871ba'],sun:['#fffac2','#ffd65d','#c88b20'],
-  plane:['#ffffff','#c5ddf2','#6083a3'],phone:['#ffffff','#aac4dc','#527590'],
-  bell:['#ffffff','#c3daec','#6487a3'],mail:['#ffffff','#c3daec','#6487a3']};
+const sidebarPaths={
+  home:'M2 14 16 2l14 12h-4v15h-7V19h-6v10H6V14Z',
+  health:'M16 29C12 25 2 18 2 10 2 1 13 0 16 8 19 0 30 1 30 10c0 8-10 15-14 19Z',
+  car:'M3 15 7 6h18l4 9v10H3ZM7 15h18M7 20h3m12 0h3M6 25v4m20-4v4',
+  brief:'M3 10h26v19H3ZM11 10V4h10v6M3 18h26m-16-2v5h6v-5',
+  school:'M2 12l14-7 14 7-14 7ZM7 15v7q9 7 18 0v-7m4-2v10',
+  map:'M3 7l8-4 10 4 8-4v22l-8 4-10-4-8 4Zm8-4v22m10-18v22',
+  gear:'M16 3l4 4 6-1v6l4 4-4 4v6l-6-1-4 4-4-4-6 1v-6l-4-4 4-4V6l6 1Zm0 8a5 5 0 1 0 0 10 5 5 0 1 0 0-10Z',
+  paper:'M6 2h15l6 6v22H6Zm15 0v6h6M10 13h13m-13 5h13m-13 5h10',
+};
+const keys={
+  'Ana Sayfa':'home','Yaşam':'health','Kariyer':'brief','Şirketlerim':'office','Yatırımlar':'chart',
+  'Emlak':'home','Araçlar':'car','Eğitim & Ehliyet':'school','Seyahat':'plane','Türkiye Haritası':'map',
+  'Telefon':'phone','Ayarlar':'gear','Banka':'bank','Borsa':'chart','Market':'cart','Spor':'ball',
+  'Kulüpler':'cup','İhaleler':'gavel','Dünya':'globe','Fabrika':'factory','Holding':'office',
+  'Mesajlar':'mail','Bildirimler':'bell',
+};
+const spriteUrl=new URL('./assets/icons.svg',import.meta.url).href;
 function Icon({k}) {
-  const id=React.useId();
-  const colors=tones[k]||['#fff5ca','#e6b754','#98632b'];
-  const d=shapes[k]||shapes.home;
-  const solid=['heart','bolt','crown','gem','plane'].includes(k);
-  return e('svg',{viewBox:'0 0 32 32',className:'premiumicon','aria-hidden':true},
-    e('defs',null,e('linearGradient',{id,x1:0,y1:0,x2:.8,y2:1},
-      ...colors.map((color,i)=>e('stop',{key:color,offset:[0,.48,1][i],stopColor:color})))),
-    e('path',{d,fill:solid?colors[2]:'none',stroke:'#020915',strokeWidth:3.6,strokeLinejoin:'round',transform:'translate(0 1)'}),
-    e('path',{d,fill:solid?'url(#'+id+')':'none',stroke:solid?colors[0]:'url(#'+id+')',
-      strokeWidth:solid?1.25:2.2,strokeLinecap:'round',strokeLinejoin:'round'}));
+  const line=sidebarPaths[k];
+  if(line) return e('svg',{viewBox:'0 0 32 32',className:'premiumicon lineicon','aria-hidden':true},
+    e('path',{d:line,fill:'none',stroke:'#010711',strokeWidth:4,strokeLinejoin:'round',transform:'translate(0 1)'}),
+    e('path',{d:line,fill:'none',stroke:'currentColor',strokeWidth:2,strokeLinejoin:'round',strokeLinecap:'round'}));
+  return e('svg',{viewBox:'0 0 48 48',className:'premiumicon','aria-hidden':true},
+    e('use',{href:spriteUrl+'#'+k}));
 }
 const ico=k=>e(Icon,{k});
 
@@ -83,7 +91,9 @@ e('p',null,'Portföy: '+(s.portfolio?.[n]||0)),btn('Al',()=>q>0&&act(p*q,v=>({..
   const level=1+Math.floor(s.xp/20);
   const hasSport=(s.assets||[]).some(item=>item.page==='Spor'&&item.day===s.day);
   const properties=(s.assets||[]).filter(item=>item.page==='Emlak').length;
-  const openButton=(name,icon)=>e('button',{className:'hud-action','aria-label':name,onClick:()=>P(name)},ico(icon));
+  const openButton=(name,icon)=>e('button',{className:'hud-action','aria-label':name,onClick:()=>P(name)},
+    ico(icon),name==='Bildirimler'&&s.messages.length>0&&
+      e('span',{className:'notification-count','aria-hidden':true},s.messages.length>99?'99+':s.messages.length));
   const side=e('aside',{className:'sidebar glass'},
     e('div',{className:'brand'},ico('crown'),e('div',null,e('div',{className:'logo'},'LIFE: EMPIRE'),e('div',{className:'sub'},'EE TECHNOLOGY'))),
     e('div',{className:'profile glass'},
@@ -95,20 +105,20 @@ e('p',null,'Portföy: '+(s.portfolio?.[n]||0)),btn('Al',()=>q>0&&act(p*q,v=>({..
   const hud=e('header',{className:'hud'},
     e('div',{className:'vitals'},vital('Sağlık','health','heart'),vital('Tokluk','hunger','food'),
       vital('Mutluluk','happy','sun'),vital('Enerji','energy','bolt')),
-    e('div',{className:'wallet'},e('b',{className:'chip'},fmt(s.cash)),
+    e('div',{className:'wallet'},e('b',{className:'chip cash'},e('span',{'aria-hidden':true},'₺'),Math.round(s.cash).toLocaleString('tr-TR')),
       e('b',{className:'chip'},ico('gem'),s.diamonds),e('span',{className:'chip vip'},ico('crown'),'VIP 0'),
       openButton('Bildirimler','bell'),openButton('Mesajlar','mail')));
   const home=e(React.Fragment,null,
     e('h1',{className:'scene-title'},s.city||'İstanbul',e('small',null,'Gün '+s.day)),
     e('div',{className:'dashboard-side'},
-      e('section',{className:'dashboard-panel glass'},e('h2',null,ico('cup'),'Günün Hedefleri'),
+      e('section',{className:'dashboard-panel glass'},e('h2',null,ico('target'),'Günün Hedefleri'),
         e(Goal,{title:'Vardiyanı tamamla',done:s.lastShift===s.day}),
         e(Goal,{title:'Spor yap',done:hasSport}),
         e(Goal,{title:'İlk yatırımını yap',done:s.sites.some(Boolean)})),
-      e('section',{className:'dashboard-panel glass'},e('h2',null,ico('map'),'Türkiye İmparatorluğum'),
+      e('section',{className:'dashboard-panel glass'},e('h2',null,ico('turkey'),'Türkiye İmparatorluğum'),
         businesses.slice(0,3).map((item,i)=>
           e('button',{className:'objective',key:item.name,onClick:()=>P('Yatırımlar')},
-            ico(keys[item.name]),e('span',null,item.title),e('b',null,s.sites[i]+' / 81'),e('span',{'aria-hidden':true},'›'))))),
+            ico(item.name==='Market'?'store':keys[item.name]),e('span',null,item.name==='Holding'?'Holding Ofisi':item.title),e('b',null,s.sites[i]+' / 81'),e('span',{'aria-hidden':true},'›'))))),
     e('div',{className:'dashboard-bottom'},
       e('button',{className:'market-link glass',onClick:()=>P('Borsa')},ico('chart'),
         e('span',null,e('strong',null,'Borsa'),e('small',null,'Portföy ve piyasa hareketleri')),e('span',{'aria-hidden':true},'›')),
@@ -130,6 +140,6 @@ e('p',null,'Portföy: '+(s.portfolio?.[n]||0)),btn('Al',()=>q>0&&act(p*q,v=>({..
     e('main',{className:'scene'+(isHome?'':' module-open')},isHome?home:module),
     toast&&e('div',{className:'toast glass',role:'status'},toast),
     e('nav',{className:'dock glass','aria-label':'Kısayollar'},dock.map(name=>
-      e('button',{key:name,className:page===name?'selected':'',onClick:()=>P(name)},ico(keys[name]),name==='Türkiye Haritası'?'Harita':name))));
+      e('button',{key:name,className:page===name?'selected':'',onClick:()=>P(name)},ico(name==='Türkiye Haritası'?'pin':keys[name]),name==='Türkiye Haritası'?'Harita':name))));
 }
 createRoot(document.getElementById('root')).render(e(App));
