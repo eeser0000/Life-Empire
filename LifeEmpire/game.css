@@ -584,3 +584,34 @@ html { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
   .market-columns { grid-template-columns:minmax(8rem,1fr) minmax(0,1.6fr); }
   .market-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+.exp-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap:.4rem; width:100%; }
+.exp-stat { display:grid; gap:.22rem; padding:.55rem .62rem; background:var(--surface); border:1px solid var(--edge); border-radius:.65rem; min-width:0; }
+.exp-stat strong { color:var(--gold); overflow-wrap:anywhere; }
+.exp-stat small { font-size:.78em; }
+.exp-card { max-width:none; display:flex; flex-direction:column; gap:.3rem; }
+.exp-card .photo { height:clamp(4rem,14vh,8rem); border-radius:.48rem; }
+.exp-card button { align-self:start; }
+.exp-buttons { display:flex; gap:.35rem; flex-wrap:wrap; align-items:center; min-width:0; }
+.exp-buttons input { width:8rem; }
+.exp-buttons select { max-width:100%; }
+select { color:var(--text); background:#0c263d; border:1px solid var(--edge); border-radius:.55rem; padding:.48rem; font:inherit; }
+.exp-quiz { display:grid; gap:.35rem; }
+.exp-quiz button { width:100%; text-align:left; }
+.exp-league { width:100%; max-width:none; }
+.exp-league .photo { height:clamp(3rem,10vh,6.5rem); border-radius:.5rem; margin-bottom:.4rem; }
+.exp-table { width:100%; overflow:auto; border:1px solid var(--edge); border-radius:.6rem; }
+.exp-table table { border-collapse:collapse; width:100%; background:#081c31d6; font-size:.82em; white-space:nowrap; }
+.exp-table td,.exp-table th { text-align:left; padding:.45rem .55rem; border-bottom:1px solid #d1e6ff26; }
+.exp-table th,.exp-table .owned { color:var(--gold); }
+.fullscreen-toggle { font-size:1.12rem; line-height:1; }
+.province-map .muted { fill:#384f6b; }
+.province-list button:disabled { opacity:.65; }
+@media (max-width:600px) and (orientation:portrait) {
+  .exp-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .exp-card button { align-self:stretch; }
+  .fullscreen-toggle { font-size:1rem; }
+}
+@media (max-width:900px) and (orientation:landscape) {
+  .wallet .fullscreen-toggle { padding-inline:.24rem; }
+}

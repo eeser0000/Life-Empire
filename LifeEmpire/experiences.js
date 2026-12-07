@@ -15,6 +15,8 @@ export const meals = [
   { name:'Izgara somon', cost:360, hunger:47, happy:8, photo:5 },
   { name:'Meyveli yoğurt', cost:95, hunger:17, happy:5, photo:6 },
   { name:'Kıymalı pide', cost:195, hunger:33, happy:7, photo:7 },
+  { name:'Izgara tavuk salatası', cost:185, hunger:30, happy:6, photo:'extra-40' },
+  { name:'Sucuklu tost', cost:125, hunger:24, happy:5, photo:'extra-41' },
 ];
 
 export const sports = [
@@ -25,6 +27,9 @@ export const sports = [
   { name:'Bisiklet', cost:110, energy:16, health:7, xp:4, photo:14 },
   { name:'Futbol', cost:100, energy:25, health:10, xp:6, photo:15 },
   { name:'Basketbol', cost:100, energy:22, health:9, xp:5, photo:16 },
+  { name:'Duvar tırmanışı', cost:210, energy:28, health:10, xp:7, photo:'extra-37' },
+  { name:'Boks', cost:190, energy:25, health:10, xp:6, photo:'extra-38' },
+  { name:'Tenis', cost:150, energy:19, health:8, xp:5, photo:'extra-39' },
 ];
 
 export const starThresholds = [10, 30, 70, 130, 220];
@@ -35,7 +40,12 @@ export function starProgress(xp) {
 
 export function priceAt(name, day) {
   const seed = [...name].reduce((sum,char) => sum*31+char.codePointAt(0),0)>>>0;
-  return Math.round((130+seed%800)*(1+Math.sin(day*.19+seed%55)*.14+Math.cos(day*.07+seed%23)*.10));
+  const base=130+seed%800;
+  const volatile=name.startsWith('LE Coin');
+  const variation=Math.sin(day*.19+seed%55)*(volatile?.24:.12)
+    +Math.cos(day*.07+seed%23)*(volatile?.17:.08)
+    +Math.sin(day*1.14+seed%89)*(volatile?.08:.025);
+  return Math.round(base*(1+variation));
 }
 
 export function quoteFor(name, day, period) {

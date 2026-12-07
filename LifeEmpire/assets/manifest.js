@@ -11,6 +11,8 @@ export function asset(group, key) {
 }
 
 export const phoneModels = [
-  { name: 'Nova A1', price: 3500, color: '#416887' },
-  { name: 'Empire Pro', price: 18000, color: '#bba77d' },
+  {name:'Nova A1',price:3500,description:'Mavi gövde · temel model'},
+  {name:'Empire Pro',price:18000,description:'Altın metal gövde · premium model'},
+  {name:'Atlas Green X',price:26500,description:'Zümrüt yeşili · cam gövde'},
+  {name:'Luna Fold S',price:43500,description:'Gümüş metal · katlanabilir ekran'},
 ];
