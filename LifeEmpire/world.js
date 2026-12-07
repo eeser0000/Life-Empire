@@ -1,4 +1,5 @@
-import {economy,priceAt} from './cycle.js';
+import {coaches} from './clubs.js?v=clubs2';
+import {economy,priceAt} from './cycle.js?v=clubs2';
 export const ledgerKeys=['spent','investment','vacation','flight','sea','earned'];
 export const roles=[
  {id:'worker',name:'Çalışan',wage:6600,effect:'+%12 üretim'},
@@ -84,9 +85,9 @@ export function worldDay(s){
    gain+=Object.values(s.campaigns||{}).filter(campaign=>campaign.until>=s.day)
      .reduce((sum,campaign)=>sum+campaign.income,0);
    for(const [sport,club] of Object.entries(s.clubs||{})){
-     const gate=(club.stadium||1)*380;
      const sponsor=club.sponsor&&club.sponsor.until>=s.day?club.sponsor.income:0;
-     gain+=gate+sponsor;
+     gain+=sponsor;
+     charge+=(coaches[club.coach]?.wage||0)*3;
      if(sponsor)messages.push('Kulüp sponsor geliri · '+sponsor+' ₺ ('+sport+')');
    }
  }

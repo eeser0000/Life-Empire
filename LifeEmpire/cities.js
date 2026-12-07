@@ -8,7 +8,7 @@ export function cityStyle(name){
   if(tile<0)continue;
   return {
    backgroundImage:'url('+new URL('./assets/cities/view-'+index+'-'+tile+'.webp',import.meta.url).href+')',
-   backgroundSize:'cover',backgroundPosition:'center',
+   backgroundSize:'contain',backgroundPosition:'center top',
   };
  }
  return null;

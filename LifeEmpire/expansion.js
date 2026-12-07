@@ -1,14 +1,14 @@
 import {businessStages,research,enterprise} from './future.js';
 import {hardPrice} from './balance.js';
 import React from 'https://esm.sh/react@18.3.1';
-import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip} from './economy.js';
-import {projects as worldProjects,tripModes,tally} from './world.js';
-import {bundles,vipThresholds} from './finance.js';
+import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip,playerWage} from './economy.js?v=clubs2';
+import {projects as worldProjects,tripModes,tally} from './world.js?v=clubs2';
+import {bundles,vipThresholds} from './finance.js?v=clubs2';
 import {growthProjects,tiers,inventoryRemaining} from './growth.js';
-import {economy,priceAt,wageAt,jobGate,holdingGate,isHolding} from './cycle.js';
+import {economy,priceAt,wageAt,jobGate,holdingGate,isHolding} from './cycle.js?v=clubs2';
 import {musicTracks} from './audio.js';
-import {Bank} from './bank.js';
-import {Companies,ProjectLedger,ClubOperations} from './world-ui.js';
+import {Bank} from './bank.js?v=clubs2';
+import {Companies,ProjectLedger,ClubOperations,ClubCrest} from './world-ui.js?v=clubs2';
 const e=React.createElement;
 const number=n=>Math.round(n).toLocaleString('tr-TR');
 const cash=n=>number(n)+' ₺';
@@ -50,26 +50,28 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
     const selected=s.job??0, market=economy(s.day);
     const shift=careers[selected]||careers[0];
     const offer=s.offer&&careers[s.offer.job];
-    const salary=wageAt(s.day,shift[2]);
+    const salary=playerWage(s,shift);
+    const owner=isHolding(s);
     return [
-      metrics(['Görev',shift[0]],['Bugünkü ücret',cash(salary)],['Tamamlanan vardiya',number(s.shifts||0)],
+      metrics(['Görev',owner?'Holding Patronu':s.resigned?'İş arıyor':shift[0]],['Bugünkü ücret',owner||s.resigned?'—':cash(salary)],['Tamamlanan vardiya',number(s.shifts||0)],
         ['Ekonomi',market.crisis?'Kriz':'Normal'],['Yeni ücret güncellemesi',market.nextReview+'. gün']),
       offer&&!jobGate(s,offer)&&note('Yeni iş teklifi',offer[0]+' · '+cash(wageAt(s.day,offer[2]))+' / vardiya',
-        button('Teklifi kabul et',()=>set(v=>({...v,job:v.offer.job,offer:null})))),
-      note('Vardiya',s.lastShift===s.day?'Bugünkü vardiya tamamlandı.':
+        button('Teklifi kabul et',()=>set(v=>({...v,job:v.offer.job,offer:null,resigned:false})))),
+      !owner&&!s.resigned&&note('Vardiya',s.lastShift===s.day?'Bugünkü vardiya tamamlandı.':
         s.energy<Math.ceil(shift[3]*.65)?'Enerji yetersiz. Dinlenerek enerji kazan.':market.crisis?
         'Kriz nedeniyle ücret teklifi %18 daha düşük.':'Otomatik vardiya yeni gün başında çalışır.',
       e('div',{className:'exp-buttons'},
         button(s.autoShift===false?'Otomatiği aç':'Otomatiği kapat',()=>set(v=>({...v,autoShift:v.autoShift===false}))),
         button('Bugün çalış',()=>set(workShift),s.lastShift===s.day||s.energy<Math.ceil(shift[3]*.65)))),
-      e('div',{className:'finTabs',key:'job-filters'},['Uygun işler','Tüm meslekler'].map(name=>e('button',{key:name,className:careerFilter===name?'selected':'',onClick:()=>CareerFilter(name)},name))),
-      grid(careers.map((job,i)=>({job,i})).filter(({job,i})=>careerFilter==='Tüm meslekler'||i===selected||!jobGate(s,job)).sort((a,b)=>a.job[2]-b.job[2]).map(({job,i})=>{
+      !owner&&!s.resigned&&Boolean(s.companies?.length)&&note('İstifa','Şirket yönetimine odaklan. Sonradan yeniden bir meslek seçebilirsin.',button('İstifa et',()=>C({description:'Maaşlı görevinden ayrılacaksın.',confirmLabel:'İstifayı onayla',run:()=>{set(v=>({...v,resigned:true,offer:null}));C(null)}}))),
+      !owner&&e('div',{className:'finTabs',key:'job-filters'},['Uygun işler','Tüm meslekler'].map(name=>e('button',{key:name,className:careerFilter===name?'selected':'',onClick:()=>CareerFilter(name)},name))),
+      !owner&&grid(careers.map((job,i)=>({job,i})).filter(({job,i})=>careerFilter==='Tüm meslekler'||i===selected||!jobGate(s,job)).sort((a,b)=>a.job[2]-b.job[2]).map(({job,i})=>{
         const [name,xp,base,energy,visual,experience]=job;
         const gate=jobGate(s,job);
         return e(Card,{key:name,title:name,tile:typeof visual==='number'?'career-'+visual:visual,cost:wageAt(s.day,base),costLabel:' / vardiya',
           description:xp+' XP · '+experience+' vardiya deneyimi · '+energy+' enerji'+(job[6]?' · belge gerekli':''),
-          button:i===selected?'Aktif görev':gate||'Göreve geç',disabled:i===selected||Boolean(gate),
-          action:()=>set(v=>({...v,job:i,offer:null}))});
+          button:i===selected&&!s.resigned?'Aktif görev':gate||'Göreve geç',disabled:(i===selected&&!s.resigned)||Boolean(gate),
+          action:()=>set(v=>({...v,job:i,offer:null,resigned:false}))});
       })),
     ];
   }
@@ -82,12 +84,12 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
         const cost=priceAt(s.day,base*(housing?1.6:1.55));
         const owned=assets.find(item=>item.page===page&&item.name===name);
         return e('div',{key:name,className:'property-wrapper'},
-          itemPhoto(Card,name,housing?photo(tile):'product-'+tile,cost,
-            housing?cash(priceAt(s.day,rent*30))+' / ay kira':tile===5?'Şehir içi ekonomik ulaşım':'Kişisel araç · yurt içi seyahat indirimi',
+          itemPhoto(Card,name,typeof tile==='string'?tile:housing?photo(tile):'product-'+tile,cost,
+            housing?cash(owned?.monthlyRent??priceAt(s.day,rent*30))+' / ay kira':tile===5?'Şehir içi ekonomik ulaşım':'Kişisel araç · yurt içi seyahat indirimi',
             owned?'Sahipsin':'Satın al',()=>buy(name,cost,{rent,...(housing?{rented:false}:{})}),Boolean(owned)),
           owned&&(housing?e('div',{className:'exp-buttons'},
             button(owned.rented!==false?'Kirayı sonlandır':'Daireyi kiraya ver',()=>set(v=>({...v,assets:v.assets.map(a=>
-              a.page===page&&a.name===name?{...a,rented:a.rented===false}:a)}))),
+              a.page===page&&a.name===name?{...a,rented:a.rented===false,rentStarted:v.day,monthlyRent:priceAt(v.day,a.rent*30)}:a)}))),
             button(owned.insured?'Konut sigortalı':'Konut sigortası · 2.400 ₺',
               ()=>act(2400,v=>({...v,assets:v.assets.map(a=>a.page===page&&a.name===name?{...a,insured:true}:a)})),owned.insured)):
             button('Aracı kullan',()=>{
@@ -139,7 +141,8 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
     const routes=destinations.map(([city,country,km,base,tile])=>{
       const domestic=country==='Türkiye';
       const multiplier=domestic&&hasVehicle&&mode==='road'?.85:!domestic?1-vipLevel(s)*.02:1;
-      const cost=priceAt(s.day,base*multiplier*method.ratio);
+      const countryRate=domestic?1:({'Birleşik Krallık':1.34,'Japonya':1.29,'ABD':1.42,'BAE':1.26}[country]||1.16);
+      const cost=priceAt(s.day,(base*.62+km*(domestic?1.15:2.45))*countryRate*multiplier*method.ratio);
       const blocked=!domestic&&!passportValid(s)?'Geçerli pasaport gerekli':
         mode==='sea'&&!['Tekirdağ','Bursa','İzmir','Trabzon','Antalya','Amsterdam','Dubai','Çanakkale','İzmit'].includes(city)?'Deniz rotası yok':'';
       const visaRequired=!domestic&&(s.visas?.[country]||0)<=s.day;
@@ -150,21 +153,22 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
     rows.sort((a,b)=>sort==='price'?a.cost-b.cost:sort==='name'?a.city.localeCompare(b.city,'tr'):a.km-b.km);
     const selected=rows.find(item=>item.city===route);
     const booked=s.lastTravel===s.day;
-    const employed=Boolean(s.shifts&&(s.unemployedUntil||0)<=s.day);
+    const employed=Boolean(!isHolding(s)&&!s.resigned&&s.shifts&&(s.unemployedUntil||0)<=s.day);
     const needsLeave=employed&&(s.leaveUntil||0)<s.day;
     const income=employed?wageAt(s.day,(careers[s.job??0]||careers[0])[2]):0;
     function applyVisa(item){
-      const minimum=priceAt(s.day,2200);
-      if(income<minimum){
+      const minimum=priceAt(s.day,Math.max(1800,Math.round(item.cost/5)));
+      if(Math.max(income,isHolding(s)?s.lastIncome||0:0)<minimum){
         C({description:'Oyun içi vize başvurusu reddedildi. Günlük ücretin en az '+cash(minimum)+' olmalı.',
           confirmLabel:'Anladım',run:()=>C(null)});
         return;
       }
-      act(priceAt(s.day,6800),v=>({...v,visas:{...v.visas,[item.country]:v.day+45}}));
+      const fee=priceAt(s.day,Math.max(4500,Math.round(item.cost*.28)));
+      act(fee,v=>({...v,visas:{...v.visas,[item.country]:v.day+60}}));
     }
     function book(item){
       if(needsLeave){
-        C({description:item.city+' seyahati için işverenden izin gerekiyor. 14 oyun gününde 4 seyahat iş sözleşmeni sona erdirir.',
+        C({title:'Seyahat izni',art:'club-12',description:item.city+' seyahati için işverenden izin gerekiyor. 14 oyun gününde 4 seyahat iş sözleşmeni sona erdirir.',
           confirmLabel:'Bir günlük izin iste',run:()=>{set(v=>({...v,leaveUntil:v.day}));C(null)}});
         return;
       }
@@ -222,10 +226,10 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
           e('span',null,'0'+(i+1)),e('strong',null,name),
           e('small',null,i<=stage?'Kazanıldı':cash(priceAt(s.day,cost))+' · '+xp+' XP · '+shifts+' vardiya')))),
       holdingPane==='Şirketler'&&e(Companies,{key:'companies-panel',s,set,act,T,photoCity}),
-      holdingPane==='Genel Bakış'&&note(stage<0?'İşletme kurulmadı':group,
+      holdingPane==='Genel Bakış'&&e('div',{className:'holding-dashboard',key:'holding-dashboard'},e(Photo,{tile:'club-15'}),note(stage<0?'İşletme kurulmadı':group,
         reason||'Mahalle işletmesi → kurumsal şirket → plaza → holding',
         stage<0?button('Şirket kurma ekranı',()=>HoldingPane('Şirketler')):next?button(next[0]+' seviyesine geç · '+cash(priceAt(s.day,next[1])),
-          ()=>act(priceAt(s.day,next[1]),v=>({...v,businessStage:stage+1,holding:stage===2,xp:v.xp+12})),Boolean(reason)):null),
+          ()=>act(priceAt(s.day,next[1]),v=>({...v,businessStage:stage+1,holding:stage===2,xp:v.xp+12})),Boolean(reason)):null)),
       holdingPane==='Ar-Ge'&&(!holding?title('Holding yetkisi gerekli','Ar-Ge, Holding aşamasından sonra açılır.'):
         grid(research.map(([id,name,cost,days,benefit])=>itemPhoto(Card,name,'future-2',priceAt(s.day,cost),
           benefit+' · '+days+' oyun günü',s.research?.[id]?s.research[id]<=s.day?'Tamamlandı':'Araştırılıyor':'Araştır',
@@ -259,7 +263,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
     ];
   }
   if(page==='Ayarlar'){
-    return [note('Kısayollar','Oyuncu hesabı, başarımlar ve açık ihaleler.',e('div',{className:'exp-buttons'},...['Oyuncu Profili','Başarımlar','İhaleler','Oyuna Destek'].map(name=>button(name,()=>open(name))))),
+    return [note('Kısayollar','Oyuncu hesabı, başarımlar ve açık ihaleler.',e('div',{className:'exp-buttons'},...['Kayıt ve Hesap','Oyuncu Profili','Başarımlar','İhaleler','Oyuna Destek'].map(name=>button(name,()=>open(name))))),
       note('Profil portresi','İlerleme, seçtiğin portre serisinin görünümünü değiştirir.',
         e('div',{className:'exp-buttons'},button('Erkek portresi',()=>set(v=>({...v,portrait:'male'})),s.portrait!=='female'),
           button('Kadın portresi',()=>set(v=>({...v,portrait:'female'})),s.portrait==='female'))),
@@ -343,7 +347,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
       e('div',{className:'finTabs',key:'club-tabs'},['Lig','Fikstür','Kadro & Tesis','Sponsor','Sezon Arşivi'].map(name=>
         e('button',{key:name,className:clubPane===name?'selected':'',onClick:()=>ClubPane(name)},name))),
       metrics(['Lig',leagueLabel[sport]],['Sezon',club?.season||1],['Hafta',(club?.round||0)+' / '+clubRounds(sport)]),
-      clubPane==='Lig'&&e('article',{className:'modulecard exp-league',key:'teams'},e(Photo,{tile:sport==='football'?15:16}),
+      clubPane==='Lig'&&e('article',{className:'modulecard exp-league',key:'teams'},e(ClubCrest,{sport,index:club?.team??team,name:league[club?.team??team][0]}),
         e('h3',null,club?league[club.team][0]:'Takım satın al'),
         club?e('div',null,e('p',null,'Takım değeri: '+cash(priceAt(s.day,teamValue(sport,teamStrength(sport,club.team,club))))),
           e('p',null,club.last?'Son sezon: '+club.last.place+'. sıra · '+cash(club.last.award):'Her 4 oyun gününde bir lig haftası oynanır.'),
@@ -355,13 +359,13 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
         note('Taktik çalışması','+1 takım gücü · en fazla 6 kademe.',
           button('Antrenman düzenle · '+cash(priceAt(s.day,5500)),()=>act(priceAt(s.day,5500),v=>({...v,
             clubs:{...v.clubs,[sport]:{...v.clubs[sport],tactics:(v.clubs[sport].tactics||0)+1}}})),(club.tactics||0)>=6)),
-        e(ClubOperations,{key:'operations',club,sport,s,act})):title('Kulüp gerekli','Lig sekmesinden bir takım satın al.')),
+        e(ClubOperations,{key:'operations',club,sport,s,act,set,Photo})):title('Kulüp gerekli','Lig sekmesinden bir takım satın al.')),
       clubPane==='Fikstür'&&e('div',{className:'photo-grid',key:'fixtures'},
         [Math.max(1,club?.round||1),Math.min(clubRounds(sport),(club?.round||0)+1)].filter((week,i,a)=>a.indexOf(week)===i).map(week=>
           e('article',{className:'modulecard',key:week},e('h3',null,week+'. hafta'),
             roundResults(sport,week,club?.season||1,club).map(({a,b,home,away})=>
-              e('div',{className:'fixture-row',key:a},e('span',null,league[a][0]),
-                e('b',null,week<=(club?.round||0)?home+' – '+away:'vs'),e('span',null,league[b][0])))))),
+              e('div',{className:'fixture-row',key:a},e('span',null,e(ClubCrest,{sport,index:a,name:league[a][0]}),league[a][0]),
+                e('b',null,week<=(club?.round||0)?home+' – '+away:'vs'),e('span',null,e(ClubCrest,{sport,index:b,name:league[b][0]}),league[b][0])))))),
       clubPane==='Sezon Arşivi'&&e('div',{className:'photo-grid',key:'history'},
         (club?.history||[]).length?club.history.map(item=>e('article',{className:'modulecard',key:item.season},
           e('h3',null,item.season+'. sezon'),e('p',null,item.place+'. sıra · '+cash(item.award)+' sezon ödülü'))):
@@ -376,7 +380,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
       clubPane==='Lig'&&e('div',{className:'exp-table',key:'table'},e('table',null,
         e('thead',null,e('tr',null,...['#','Takım','Değer','O','G','B','M','A','Y','P'].map(t=>e('th',{key:t},t)))),
         e('tbody',null,table.map((row,i)=>e('tr',{key:row.name,className:club?.team===row.i?'owned':''},
-          ...[i+1,row.name,cash(priceAt(s.day,teamValue(sport,teamStrength(sport,row.i,club)))),row.played,row.win,row.draw,row.loss,row.for,row.against,row.points].map((cell,j)=>e('td',{key:j},cell))))))),
+          ...[i+1,e('span',{className:'team-cell'},e(ClubCrest,{sport,index:row.i,name:row.name}),row.name),cash(priceAt(s.day,teamValue(sport,teamStrength(sport,row.i,club)))),row.played,row.win,row.draw,row.loss,row.for,row.against,row.points].map((cell,j)=>e('td',{key:j},cell))))))),
     ];
   }
 }

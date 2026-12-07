@@ -1,10 +1,11 @@
+import {playerProgress,coaches,matchIncome} from './clubs.js?v=clubs2';
 import {meals} from './experiences.js';
 import {mealEffects} from './balance.js';
 import {education,lifeEvents} from './future.js';
-import {jobCatalog,economy,priceAt,wageAt,nextOffer,jobGate} from './cycle.js';
+import {jobCatalog,economy,priceAt,wageAt,nextOffer,jobGate,isHolding} from './cycle.js?v=clubs2';
 import {hungerDay,mineDay,extraCourses} from './growth.js';
-import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor} from './finance.js';
-import {projectIncome,worldDay,tally} from './world.js';
+import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor} from './finance.js?v=clubs2';
+import {projectIncome,worldDay,tally} from './world.js?v=clubs2';
 export const dayMs=90_000;
 export const cap=(n,max=100)=>Math.min(max,Math.max(0,n));
 export const crest=['Çırak','Uzman','Yönetici','Bölge Müdürü','Holding Başkanı'];
@@ -22,13 +23,16 @@ export const studyPhotos=['driver','pilot','captain','truck','safety','lease','m
 export const vehicles=[
   ['Kuzey S1 Sedan',68000,0],['Atlas X4 SUV',125000,1],['Sarı Rota Taksi',82000,2],
   ['Voltara E2',164000,3],['Rüzgâr GT',255000,4],['Mavi Kurye Scooter',16000,5],
+  ['Poyraz E7',345000,'club-8'],['Kuzgun GT-R',620000,'club-9'],
+  ['Bora Tourer',290000,'club-10'],['Doruk Atlas 4×4',510000,'club-11'],
 ];
 export const properties=[
   ['Haliç Loft',95000,8,430],['Kıyı Bahçe Villa',485000,9,1850],
   ['Galata Teras Penthouse',320000,10,1300],['Levent Metro Plaza',235000,11,980],
   ['Kadıköy Stüdyo Daire',81000,8,390],['Üsküdar Aile Dairesi',175000,10,720],
   ['Maslak Ortak Ofis Katı',385000,11,1440],['Beykoz Bahçeli Ev',580000,9,2200],
-  ['Tuzla Depo Ofisi',260000,15,1000],['Karaköy Cadde Dükkânı',305000,11,1230],
+  ['Tuzla Depo Ofisi',260000,'club-4',1000],['Karaköy Cadde Dükkânı',305000,'club-6',1230],
+  ['Çengelköy Sahil Dubleksi',740000,'club-5',2850],['Acıbadem Rezidans',435000,'club-7',1760],
 ];
 export const facilities=[
   ['Boğaz Metrobüs Hattı',46000000,12,95,215000,'srcBus'],
@@ -96,21 +100,24 @@ export const leagues={football,basketball};
 export const leagueLabel={football:'Türkiye Süper Ligi · Kurgu',basketball:'Kuzey Amerika Basketbol Ligi · Kurgu'};
 export function teamValue(sport,strength){return strength**2*(sport==='football'?44:38)}
 export function clubRounds(sport){
-  return leagues[sport].length-1;
+  return 2*(leagues[sport].length-1);
 }
 export function teamStrength(sport,index,club){
   return leagues[sport][index][1]+(club?.team===index?(club.upgrades||0)*2+(club.tactics||0)
-    +Math.floor((club.players||[]).reduce((sum,p)=>sum+Math.max(1,p.power-68),0)/4):0);
+    +(coaches[club.coach]?.bonus||0)+Math.floor((club.players||[]).map(p=>playerProgress(p,club.season)).filter(p=>!p.retired).reduce((sum,p)=>sum+Math.max(0,p.power-68),0)/4):0);
 }
 export function roundResults(sport,week,season=1,club){
   const teams=leagues[sport],order=teams.map((_,i)=>i);
   if(week<1||week>clubRounds(sport))return [];
-  const n=week-1;
+  const firstLeg=teams.length-1;
+  const n=(week-1)%firstLeg;
   for(let i=0;i<n;i++)order.splice(1,0,order.pop());
   const played=club?.results?.[week];
   if(played)return played;
-  return order.slice(0,teams.length/2).map((a,i)=>{
-    const b=order[order.length-i-1];
+  return order.slice(0,teams.length/2).map((head,i)=>{
+    const tail=order[order.length-i-1];
+    const reverse=week>firstLeg;
+    const [a,b]=reverse?[tail,head]:[head,tail];
     const difference=teamStrength(sport,a,club)-teamStrength(sport,b,club)+Math.sin((a+3)*17+(b+1)*41+n*13+season*83)*23;
     const seed=Math.abs(Math.round(Math.sin((a+5)*37+(b+1)*73+week*17+season)*10000));
     let base,margin;
@@ -136,10 +143,11 @@ export function seasonTable(sport,round,season=1,club){
 export function vipLevel(s){return vipTier(s.vipPoints);}
 export function workShift(s,day=s.day){
   const job=careers[s.job??0]||careers[0];
-  if(jobGate(s,job)||s.lastShift===day||s.energy<Math.ceil(job[3]*.65)||(s.unemployedUntil||0)>day||(s.leaveUntil||0)>=day)return s;
-  const wage=wageAt(day,job[2]);
+  if(s.resigned||isHolding(s)||jobGate(s,job)||s.lastShift===day||s.energy<Math.ceil(job[3]*.65)||(s.unemployedUntil||0)>day||(s.leaveUntil||0)>=day)return s;
+  const wage=playerWage(s,job,day);
   return tally({...s,lastWage:wage,cash:s.cash+wage,energy:s.energy-Math.ceil(job[3]*.65),xp:s.xp+2*boostFactor(s),lastShift:day,shifts:(s.shifts||0)+1},'earned',wage);
 }
+export const playerWage=(s,job,day=s.day)=>Math.round(wageAt(day,job[2])*(1+Math.min(s.businessStage||0,3)*.0075));
 export const creditLimit=s=>balanceSheet(s).available;
 export function payLoan(s,id,full=false){
   const loan=(s.loans||[]).find(item=>item.id===id);
@@ -166,10 +174,26 @@ export function nextDay(s){
     *((v.research?.soil??Infinity)<=day&&['Tarım','Hayvancılık'].includes(project.category)?1.18:1)
     *((v.research?.logistics??Infinity)<=day&&['Hava','Deniz','Lojistik'].includes(project.category)?1.15:1))
     -(project.ready<=day&&!project.paused?priceAt(day,project.materials||0):0),0);
-  const income=production
-    +(v.assets||[]).filter(a=>a.page==='Emlak'&&a.rent&&a.rented!==false&&day%30===0).reduce((sum,a)=>sum+priceAt(day,a.rent*30),0)
+  let rentIncome=0;
+  const rentNews=[];
+  const assets=(v.assets||[]).map(a=>{
+    if(a.page!=='Emlak'||!a.rent||a.rented===false)return a;
+    const began=a.rentStarted??a.day??1;
+    const age=day-began;
+    const monthly=a.monthlyRent??priceAt(began,a.rent*30);
+    let revised=monthly;
+    if(age>0&&age%360===0){
+      const factor=economy(day).inflation/economy(day-360).inflation;
+      const objected=(began+day+a.name.length)%5===0;
+      revised=objected?monthly:Math.round(monthly*factor);
+      rentNews.push(a.name+' · '+(objected?'Kiracı itiraz etti, kira sabit kaldı.':'Yıllık kira güncellendi: '+revised+' ₺.'));
+    }
+    if(age>0&&age%30===0)rentIncome+=revised;
+    return {...a,rentStarted:began,monthlyRent:revised};
+  });
+  const income=production+rentIncome
     +v.sites.reduce((sum,count,i)=>sum+count*priceAt(day,[390,1850,1300][i]),0);
-  v={...v,projects:projects.map(item=>item.project)};
+  v={...v,assets,messages:[...rentNews,...v.messages].slice(0,50),projects:projects.map(item=>item.project)};
   v={...v,cash:Math.max(0,v.cash+income),liabilities:(v.liabilities||0)+Math.max(0,-(v.cash+income)),lastIncome:income,
     diamonds:v.diamonds+(day%7===0?2+Math.floor(vipLevel(v)/2):0)};
   v=tally(v,'earned',income);
@@ -181,14 +205,18 @@ export function nextDay(s){
       const club=v.clubs?.[sport];
       if(!club)continue;
       const round=club.round+1;
-      const settled={...club,results:{...club.results,[round]:roundResults(sport,round,club.season,club)}};
+      const results=roundResults(sport,round,club.season,club);
+      const gate=results.some(match=>match.a===club.team)?matchIncome(club,sport):null;
+      const proceeds=gate?gate.tickets+gate.store:0;
+      if(proceeds)v=tally({...v,cash:v.cash+proceeds},'earned',proceeds);
+      const settled={...club,lastGate:gate||club.lastGate,results:{...club.results,[round]:results}};
       if(round<clubRounds(sport)){
         v={...v,clubs:{...v.clubs,[sport]:{...settled,round}}};
       }else{
         const standings=seasonTable(sport,round,club.season,settled);
         const place=standings.findIndex(row=>row.i===club.team)+1;
         const award=priceAt(day,place===1?60000:place<=3?25000:11000);
-        v={...v,cash:v.cash+award,clubs:{...v.clubs,[sport]:{...club,round:0,results:{},season:club.season+1,last:{place,award},history:[{season:club.season,place,award},...(club.history||[])].slice(0,12)}},
+        v={...v,cash:v.cash+award,clubs:{...v.clubs,[sport]:{...settled,round:0,results:{},season:club.season+1,last:{place,award},history:[{season:club.season,place,award},...(club.history||[])].slice(0,12)}},
           messages:[leagueLabel[sport]+' tamamlandı. Sıra: '+place,...v.messages].slice(0,50)};
       }
     }
@@ -197,7 +225,7 @@ export function nextDay(s){
   if(v.passportAt&&day>=v.passportAt){
     v={...v,passport:true,passportAt:null,passportExpiry:day+passportDuration,messages:['Pasaportun hazır.',...v.messages].slice(0,50)};
   }
-  const offer=nextOffer(v);
+  const offer=isHolding(v)?undefined:nextOffer(v);
   if(v.offer&&v.offer.job!==offer)v={...v,offer:null};
   if(!v.offer&&offer!=null){
     v={...v,offer:{job:offer,day,wage:wageAt(day,careers[offer][2])},

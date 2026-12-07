@@ -1,4 +1,4 @@
-import {achievementPoints} from './world.js';
+import {achievementPoints} from './world.js?v=clubs2';
 import {levelFor} from './future.js';
 import React from 'https://esm.sh/react@18.3.1';
 const e=React.createElement;
@@ -134,9 +134,9 @@ export function CommunityPage({page,community,openAccount,restore,s,addFriendBon
  if(status!=='online'&&page!=='Liderlik')return e('section',{className:'life-actions'},e('p',null,status==='checking'?'Bağlanıyor…':'Çevrimiçi sunucu bu yayında etkin değil.'));
  if(page==='Liderlik')return e('div',{className:'rank-room'},
   e('div',{className:'rank-heading'},e('span',{'aria-hidden':true},'♛'),e('div',null,e('h2',null,'Liderlik Sarayı'),e('p',null,status==='online'?'Canlı sıralama · İlk 100':'Kişisel istatistikler · Canlı sunucu kapalı'))),
-  e('div',{className:'finTabs'},[['xp','XP'],['vip','VIP'],['balance','Toplam para'],['happy','Mutluluk'],['achievements','Başarım'],['help','Yardımlaşma']].map(([id,label])=>
-    e('button',{key:id,className:rank===id?'selected':'',onClick:()=>Rank(id)},label))),
-  e('p',null,'Haftalık XP, VIP ve para sıralamasında her grubun ilk 100 oyuncusu elmas kazanır.'),
+  e('div',{className:'finTabs'},[['xp','XP','✦'],['vip','VIP','♛'],['balance','Toplam para','₺'],['happy','Mutluluk','♥'],['achievements','Başarım','★'],['help','Yardımlaşma','◇']].map(([id,label,icon])=>
+    e('button',{key:id,className:rank===id?'selected':'',onClick:()=>Rank(id)},e('span',{className:'rank-category-icon','aria-hidden':true},icon),label))),
+  e('p',null,'Her dalda haftalık ödüller · 1. sıra 300 elmas · 2. sıra 200 elmas · 3. sıra 120 elmas.'),
   rewards.some(reward=>!reward.claimed)&&e('button',{disabled:busy,onClick:()=>submit(async()=>{
     const saved=await api('save',{save:s,revision:me.revision});
     community.Me({...me,revision:saved.revision,save:s});

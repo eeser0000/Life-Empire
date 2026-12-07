@@ -1,19 +1,20 @@
 import {cityUnlockCost,levelFor,worldPhase} from './future.js';
-import {banks,quoteLoan} from './finance.js';
+import {banks,quoteLoan} from './finance.js?v=clubs2';
 import {economyNews,gainHappiness,mealEffects,tenderGate} from './balance.js';
 import React from 'https://esm.sh/react@18.3.1';import{createRoot}from'https://esm.sh/react-dom@18.3.1/client';import {asset,phoneModels} from './assets/manifest.js';const e=React.createElement;
-import {useCommunity,Accounts,CommunityPage} from './social.js';
-import {PlayerStats,Achievements} from './world-ui.js';
-import {leadership,tally} from './world.js';
-import {cityStyle} from './cities.js';
+import {useCommunity,Accounts,CommunityPage} from './social.js?v=clubs2';
+import {PlayerStats,Achievements} from './world-ui.js?v=clubs2';
+import {leadership,tally} from './world.js?v=clubs2';
+import {moneySlider} from './bank.js?v=clubs2';
+import {cityStyle} from './cities.js?v=clubs2';
 import {tap,music} from './audio.js';
 import {PhoneHome,VideoApp,SpotifyApp} from './phone.js';
-import {advanceClock,economy,priceAt} from './cycle.js';
-import {Intro} from './intro.js';
-import {boostFactor} from './finance.js';
+import {advanceClock,economy,priceAt} from './cycle.js?v=clubs2';
+import {Intro} from './intro.js?v=clubs2';
+import {boostFactor} from './finance.js?v=clubs2';
 import {bids} from './growth.js';
-import {Expansion} from './expansion.js';
-import {dayMs,nextDay,cap,vipLevel,assetName,passportValid} from './economy.js';
+import {Expansion} from './expansion.js?v=clubs2';
+import {dayMs,nextDay,cap,vipLevel,assetName,passportValid} from './economy.js?v=clubs2';
 import {provinces} from './assets/provinces.js';
 import {photos,meals,sports,starProgress,quoteFor} from './experiences.js';
 
@@ -95,7 +96,7 @@ function Goal({title,done}) {
     e('span',null,title),e('b',null,done?'1 / 1':'0 / 1'));
 }
 
-function App(){const[s,set]=React.useState({...initial,...saved,city:'İstanbul'}),[page,setPage]=React.useState('Ana Sayfa'),[tab,Tab]=React.useState('Hisseler'),[period,Period]=React.useState(30),[query,Q]=React.useState(''),[amount,A]=React.useState('1000'),[pending,C]=React.useState(null),[toast,T]=React.useState(''),[phoneMode,phoneSet]=React.useState(false),[phoneShop,shopSet]=React.useState(false),[selectedAsset,selectAsset]=React.useState(''),[menuOpen,menuSet]=React.useState(false);
+function App(){const[s,set]=React.useState({...initial,...saved,city:'İstanbul'}),[page,setPage]=React.useState('Ana Sayfa'),[tab,Tab]=React.useState('Hisseler'),[period,Period]=React.useState(30),[query,Q]=React.useState(''),[buyAmount,BuyAmount]=React.useState(0),[sellAmount,SellAmount]=React.useState(0),[pending,C]=React.useState(null),[toast,T]=React.useState(''),[phoneMode,phoneSet]=React.useState(false),[phoneShop,shopSet]=React.useState(false),[selectedAsset,selectAsset]=React.useState(''),[menuOpen,menuSet]=React.useState(false);
 const [isFullscreen,Full]=React.useState(Boolean(document.fullscreenElement));
 const [clock,Clock]=React.useState(Date.now());
 const community=useCommunity();
@@ -106,8 +107,11 @@ const [holdingFocus,FocusHolding]=React.useState('Genel Bakış');
 const [videoMuted,VideoMuted]=React.useState(false);
 const [dismissed,Dismiss]=React.useState({});
 const [playMs,PlayMs]=React.useState(0);
+const lastInput=React.useRef(saved?.lastInputAt??Date.now());
 const replay=React.useRef({cash:s.cash,bank:s.bank,day:s.day});
 React.useEffect(()=>{
+ const seen=()=>{if(!document.hidden)lastInput.current=Date.now()};
+ for(const type of ['pointerdown','keydown','scroll'])window.addEventListener(type,seen,{capture:true,passive:true});
  const timer=setInterval(()=>{if(!document.hidden&&matchMedia('(orientation:landscape)').matches)PlayMs(value=>value+1000)},1000);
  const silence=()=>{if(document.hidden){music(false);set(v=>v.music?{...v,music:false}:v)}};
  const leave=()=>{music(false);try{
@@ -116,7 +120,7 @@ React.useEffect(()=>{
  }catch{}};
  document.addEventListener('visibilitychange',silence);
  window.addEventListener('pagehide',leave);
- return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',silence);window.removeEventListener('pagehide',leave)};
+ return ()=>{for(const type of ['pointerdown','keydown','scroll'])window.removeEventListener(type,seen,true);clearInterval(timer);document.removeEventListener('visibilitychange',silence);window.removeEventListener('pagehide',leave)};
 },[]);
 React.useEffect(()=>{
  const previous=replay.current;replay.current={cash:s.cash,bank:s.bank,day:s.day};
@@ -183,7 +187,7 @@ React.useEffect(()=>{
     if(document.hidden)return;
     const now=Date.now();Clock(now);
     const resumed=offline||now-lastTick>15000;lastTick=now;
-    set(v=>advanceClock(v,now,resumed,nextDay));
+    set(v=>advanceClock(v,now,resumed,nextDay,lastInput.current));
   }
   const resume=()=>{if(!document.hidden)tick(true)};
   tick(true);
@@ -198,8 +202,8 @@ function P(n,insidePhone=false){
   FocusHolding(n==='Yatırımlar'?'Yatırımlar':n==='Şirketlerim'?'Şirketler':'Genel Bakış');n='Holding';
  }
  if(n!=='YouTube'&&n!=='Spotify')VideoMuted(false);
-  Q(''); C(null); selectAsset(''); shopSet(false); menuSet(false); phoneSet(n==='Telefon'||insidePhone); setPage(n);
-}React.useEffect(()=>{if(!toast)return;const t=setTimeout(()=>T(''),2800);return()=>clearTimeout(t)},[toast]);React.useEffect(()=>{const f=x=>{if(x.key==='Escape'){if(pending)C(null);else if(phoneMode&&page!=='Telefon')P('Telefon');else P('Ana Sayfa')}};window.addEventListener('keydown',f);return()=>window.removeEventListener('keydown',f)},[pending,phoneMode,page]);React.useEffect(()=>{try{localStorage.setItem('life-rebuild-v1',JSON.stringify(s))}catch{}},[s]);function act(cost,fn,after,eligible=()=>true){if(!Number.isFinite(cost)||cost<0||(!founder&&s.cash<cost)){T('Yetersiz bakiye veya geçersiz tutar');return}const run=()=>{set(v=>{
+  Q(''); C(null); selectAsset(''); BuyAmount(0); SellAmount(0); shopSet(false); menuSet(false); phoneSet(n==='Telefon'||insidePhone); setPage(n);
+}React.useEffect(()=>{if(!toast)return;const t=setTimeout(()=>T(''),2800);return()=>clearTimeout(t)},[toast]);React.useEffect(()=>{const f=x=>{if(x.key==='Escape'){if(pending)C(null);else if(phoneMode&&page!=='Telefon')P('Telefon');else P('Ana Sayfa')}};window.addEventListener('keydown',f);return()=>window.removeEventListener('keydown',f)},[pending,phoneMode,page]);React.useEffect(()=>{try{localStorage.setItem('life-rebuild-v1',JSON.stringify({...s,lastInputAt:lastInput.current}))}catch{}},[s]);function act(cost,fn,after,eligible=()=>true){if(!Number.isFinite(cost)||cost<0||(!founder&&s.cash<cost)){T('Yetersiz bakiye veya geçersiz tutar');return}const run=()=>{set(v=>{
  const debit=founder?0:cost;
  const changed=v.cash<debit||!eligible(v)?v:fn({...v,cash:v.cash-debit});
  const purchased=(changed.assets||[]).slice((v.assets||[]).length).find(item=>['Telefon','Araçlar','Emlak'].includes(item.page)&&!(v.assets||[]).some(prior=>prior.page===item.page&&prior.name===item.name));
@@ -346,8 +350,11 @@ if(['Kariyer','Banka','Holding','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat'
 }else if(page==='Borsa'){const groups={'Hisseler':Array.from({length:100},(_,i)=>['Teknoloji','Sanayi','Enerji','Lojistik','Gıda','İnşaat','Sağlık','Ulaşım','Perakende','Medya'][i%10]+' '+(1+Math.floor(i/10))),'Döviz & Altın':['Altın','Gümüş','Dolar','Euro'],'Fonlar':['Para piyasası','Karma fon','Tahvil fonu'],'Kripto':Array.from({length:180},(_,i)=>'LE Coin '+(i+1)),'Portföyüm':Object.keys(s.portfolio||{}).filter(key=>s.portfolio[key]>0)};const matching=(groups[tab]||groups.Hisseler).filter(n=>(assetName(n)+' '+n).toLocaleLowerCase('tr').includes(query.toLocaleLowerCase('tr')));
 const active=selectedAsset||matching[0];
 const data=active&&quoteFor(active,s.day,period);
-const quantity=Math.floor(Number(amount));
+const unit=data?.price||1;
+const buyMax=Math.floor((founder?Math.max(s.cash,1000000000):s.cash)/unit)*unit;
+const sellMax=(s.portfolio?.[active]||0)*unit;
 const trade=(name,buy)=>{
+  const quantity=Math.floor(Math.min(buy?buyAmount:sellAmount,buy?buyMax:sellMax)/unit);
   if(!Number.isSafeInteger(quantity)||quantity<=0){T('Geçerli bir adet gir');return}
   const total=quoteFor(name,s.day,period).price*quantity;
   if(!Number.isSafeInteger(total)){T('Geçerli bir işlem tutarı gir');return}
@@ -369,7 +376,7 @@ content=e('div',{className:'market-board'},
   e('div',{className:'market-columns'},
     e('div',{className:'market-list','aria-label':'Varlık listesi'},matching.length?matching.map(name=>{
       const row=quoteFor(name,s.day,period);
-      return e('button',{key:name,className:name===active?'selected':'',onClick:()=>selectAsset(name)},
+      return e('button',{key:name,className:name===active?'selected':'',onClick:()=>{selectAsset(name);BuyAmount(0);SellAmount(0)}},
         e('strong',null,assetName(name)),e(Chart,{data:row}),e('span',null,e('b',null,fmt(row.price)),movement(row.change)));
     }):e('p',null,'Varlık bulunamadı.')),
     data&&e('article',{className:'market-detail modulecard'},
@@ -386,8 +393,11 @@ content=e('div',{className:'market-board'},
           e('span',null,'Ort. maliyet: '+fmt(s.portfolioCost[active]/s.portfolio[active])),
         Boolean(s.portfolio?.[active])&&s.portfolioCost?.[active]!=null&&
           e('span',null,'Kâr / zarar: '+fmt(s.portfolio[active]*data.price-s.portfolioCost[active])),
-        e('input',{type:'number',min:1,step:1,value:amount,onChange:x=>A(x.target.value),'aria-label':'Adet'}),
-        btn('Al',()=>trade(active,true)),btn('Sat',()=>trade(active,false))))));
+        e('div',{className:'trade-sliders'},
+          e('div',null,moneySlider('Yatırılacak tutar',Math.floor(buyAmount/unit)*unit,buyMax,BuyAmount,unit),
+            e('button',{disabled:buyAmount<unit||buyMax<unit,onClick:()=>trade(active,true)},'Al')),
+          e('div',null,moneySlider('Çekilecek tutar',Math.floor(sellAmount/unit)*unit,sellMax,SellAmount,unit),
+            e('button',{disabled:sellAmount<unit||sellMax<unit,onClick:()=>trade(active,false)},'Sat')))))));
 }else if(page==='Dünya'){
   content=[e(PlayerStats,{key:'stats',s,vip:founder?'∞':vipLevel(s)}),
     e('section',{key:'world-actions',className:'world-actions'},[
@@ -399,6 +409,8 @@ content=e('div',{className:'market-board'},
       ['Başarımlar','Ödüller ve başarım puanın','cup'],
       ['Hediye','Arkadaşlarına oyun parası gönder','contactsApp'],
     ].map(([name,description,key])=>e('button',{key:name,onClick:()=>P(name)},ico(key),e('span',null,e('strong',null,name),e('small',null,description)))))];
+}else if(page==='Kayıt ve Hesap'){
+  content=e(Accounts,{community,s,restore});
 }else if(page==='Oyuncu Profili'){
   content=[e(PlayerStats,{key:'stats',s,vip:founder?'∞':vipLevel(s)}),
     e('section',{className:'life-actions',key:'profile'},e('p',null,'Kayıt bu cihazda otomatik tutulur.'),
@@ -481,12 +493,12 @@ else content=null;
     (page==='Türkiye Haritası'||page==='Borsa')&&e('input',{className:'citysearch',value:query,
       onChange:x=>{Q(x.target.value);selectAsset('')},placeholder:page==='Borsa'?'Varlık ara…':'İl ara…',
       'aria-label':page==='Borsa'?'Varlık ara':'İl ara'}),
-    !phoneMode&&!['Borsa','Türkiye Haritası'].includes(page)&&e('div',{className:'module-hero'},e(Photo,{tile:photos[page]??33}),
+    !phoneMode&&!['Borsa','Türkiye Haritası','Ekonomi Haberleri','Holding','Kayıt ve Hesap'].includes(page)&&e('div',{className:'module-hero'},e(Photo,{tile:photos[page]??33}),
        page==='Türkiye Haritası'&&e('span',null,'81 il · '+(s.city||'İstanbul'))),
     e('div',{className:'modulecontent','data-page':page},content),
     phoneMode&&e('button',{className:'phone-home-button',onClick:()=>P('Telefon'),'aria-label':'Telefon ana ekranına dön'},e('span')),
     pending&&e('div',{className:'confirmbox',role:'dialog','aria-modal':'true','aria-label':'İşlemi onayla'},
-      e('div',{className:'glass'},e('h2',null,'İşlemi onayla'),e('p',null,pending.description||fmt(pending.cost)+' harcanacak.'),
+      e('div',{className:'glass'},pending.art&&e(Photo,{tile:pending.art,className:'incident-photo'}),e('h2',null,pending.title||'İşlemi onayla'),e('p',null,pending.description||fmt(pending.cost)+' harcanacak.'),
         btn(pending.confirmLabel||'Onayla',pending.run),btn('Vazgeç',()=>C(null)))));
   const fresh=(s.incidents||[]).find(item=>!(s.readIncidents||[]).includes(item.id));
   const notice=!pending&&([

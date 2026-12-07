@@ -1,15 +1,15 @@
 import React from 'https://esm.sh/react@18.3.1';
-import {banks,balanceSheet,riskProfile,quoteLoan} from './finance.js';
-import {payLoan} from './economy.js';
+import {banks,balanceSheet,riskProfile,quoteLoan} from './finance.js?v=clubs2';
+import {payLoan} from './economy.js?v=clubs2';
 const e=React.createElement;
 const format=new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:0});
 const cash=n=>format.format(n);
 const percent=n=>new Intl.NumberFormat('tr-TR',{maximumFractionDigits:3}).format(n);
-function slider(label,value,max,onChange){
+export function moneySlider(label,value,max,onChange,step=1){
  const chosen=Math.min(value,max);
  return e('div',{className:'bank-slider'},
   e('div',{className:'bank-slider-head'},e('label',null,label),e('strong',null,cash(chosen))),
-  e('input',{type:'range',min:0,max,step:1,value:chosen,disabled:max<1,'aria-label':label,'aria-valuetext':cash(chosen),
+  e('input',{type:'range',min:0,max,step,value:chosen,disabled:max<1,'aria-label':label,'aria-valuetext':cash(chosen),
     style:{'--slider-fill':(max>0?chosen/max*100:0)+'%'},onChange:x=>onChange(Number(x.target.value))}),
   e('div',{className:'bank-slider-foot'},e('small',null,'0 ₺'),e('small',null,cash(max))));
 }
@@ -58,7 +58,7 @@ export function Bank({s,set,act,T,C}){
       e('b',null,item.name),e('span',null,'Aylık %'+percent(item.monthly)+' başlangıç'),
       e('small',null,'En az '+item.minScore+' puan · '+item.terms.at(-1)+' aya kadar')))),
    e('article',{className:'modulecard bank-panel'},e('h3',null,bank.name),
-    slider('Kredi tutarı',selectedAmount,sheet.available,Amount),
+    moneySlider('Kredi tutarı',selectedAmount,sheet.available,Amount),
     e('div',{className:'finTabs'},bank.terms.map(term=>e('button',{key:term,className:months===term?'selected':'',onClick:()=>Term(term)},term+' ay'))),
     e('div',{className:'exp-metrics'},metric('Aylık oyun faizi','%'+percent(q.percent)),metric('Taksit',cash(q.payment)),
       metric('Toplam geri ödeme',cash(q.total))),
@@ -70,12 +70,12 @@ export function Bank({s,set,act,T,C}){
     btn('Taksit öde',()=>set(v=>payLoan(v,l.id)),s.cash<Math.min(l.balance,l.installment)),
     btn('Krediyi kapat',()=>C({description:cash(l.balance)+' ödeyerek kredi kapanacak.',run:()=>{set(v=>payLoan(v,l.id,true));C(null)}}),s.cash<l.balance))))),
   tab==='Mevduat'&&e('article',{className:'modulecard bank-panel',key:'deposit'},e('h3',null,'Mevduat · '+cash(s.bank)),
-    slider('İşlem tutarı',deposit,cashCap,Deposit),
+    moneySlider('İşlem tutarı',deposit,cashCap,Deposit),
     btn('Yatır',()=>set(v=>deposit>v.cash?v:{...v,cash:v.cash-deposit,bank:v.bank+deposit}),deposit<1||deposit>s.cash),
     btn('Çek',()=>set(v=>deposit>v.bank?v:{...v,cash:v.cash+deposit,bank:v.bank-deposit}),deposit<1||deposit>s.bank)),
   tab==='Eksi Hesap'&&e('article',{className:'modulecard bank-panel',key:'advance'},e('h3',null,accountBank.name+' · Eksi hesap'),
     e('p',null,'Günlük oyun faizi %'+percent(accountBank.overdraft)+' · Kullanılabilir tutar '+cash(reserve)),
-    e('p',null,'Güncel borç '+cash(account?.balance||0)),slider('Eksi hesap tutarı',advance,reserve,Amount),
+    e('p',null,'Güncel borç '+cash(account?.balance||0)),moneySlider('Eksi hesap tutarı',advance,reserve,Amount),
     btn('Avans kullan',()=>C({description:cash(advance)+' avans kullanılacak.',run:()=>{
       set(v=>v.overdraft?.balance||advance>Math.floor(balanceSheet(v).available*.25)?v:
         {...v,cash:v.cash+advance,overdraft:{bank:bank.id,balance:advance}});

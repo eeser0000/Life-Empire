@@ -1,7 +1,7 @@
 import {worldPhase} from './future.js';
 export const cycleDays=180;
 export const dayDuration=90000;
-export const freeOfflineMs=60*60000;
+export const freeOfflineMs=20*60000;
 export const jobCatalog=[
  ['Atölye Operatörü',0,750,24,2,0,''],
  ['Kalite Teknisyeni',24,1250,26,3,6,''],
@@ -48,14 +48,16 @@ export function nextOffer(s){
    .filter(({job})=>job[2]>current[2]&&!jobGate(s,job))
    .sort((a,b)=>a.job[2]-b.job[2])[0]?.index;
 }
-export function advanceClock(s,now,offline,step){
+export function advanceClock(s,now,offline,step,idleSince){
+ const limit=(s.offlinePassUntil||0)>now?8*60*60000:freeOfflineMs;
+ const cutoff=Number.isFinite(idleSince)?idleSince+limit:now;
  if(now<s.nextDayAt)return s;
  let current=s;
  const overdue=Math.floor((now-s.nextDayAt)/dayDuration)+1;
- const maximum=offline?Math.floor(freeOfflineMs/dayDuration):4;
- const count=Math.max(0,Math.min(maximum,overdue));
+ const maximum=offline?Math.floor(limit/dayDuration):4;
+ const count=Math.max(0,Math.min(maximum,overdue,Math.floor((cutoff-s.nextDayAt)/dayDuration)+1));
  for(let n=0;n<count;n++)current=step(current);
- const nextDayAt=overdue>maximum?now+dayDuration:s.nextDayAt+count*dayDuration;
+ const nextDayAt=overdue>count?now+dayDuration:s.nextDayAt+count*dayDuration;
  return {...current,nextDayAt,...(offline?{lastOfflineDays:count}:{})};
 }
 export function holdingGate(s){

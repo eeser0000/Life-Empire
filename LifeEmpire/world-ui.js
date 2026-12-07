@@ -1,9 +1,10 @@
+import {venues,coaches,sponsors,playerProgress,matchIncome} from './clubs.js?v=clubs2';
 import {levelFor} from './future.js';
 import {businessFees} from './balance.js';
-import {economy,priceAt} from './cycle.js';
+import {economy,priceAt} from './cycle.js?v=clubs2';
 import React from 'https://esm.sh/react@18.3.1';
 import {inventoryRemaining} from './growth.js';
-import {leadership,achievements,achievementPoints,achievementXp,roles,monthlyPayroll,companyGross,projectIncome,upgradePrice,transfers,tally} from './world.js';
+import {leadership,achievements,achievementPoints,achievementXp,roles,monthlyPayroll,companyGross,projectIncome,upgradePrice,transfers,tally} from './world.js?v=clubs2';
 const e=React.createElement;
 const num=n=>Math.round(n).toLocaleString('tr-TR');
 const price=n=>num(n)+' ₺';
@@ -114,20 +115,50 @@ export function ProjectLedger({s,act,set}){
        pending>0||level>=5));
  }));
 }
-export function ClubOperations({club,sport,s,act}){
- const stadium=club.stadium||1;
+export function ClubCrest({sport,index,name}){
+ const hue=(index*137+(sport==='basketball'?43:4))%360;
+ const gold='hsl('+((hue+50)%360)+' 85% 76%)';
+ const paths=['M14 25l10-14 10 14-10 13z','M13 31l11-20 11 20z','M12 15h24L24 37z','M13 18l11 4 11-4-11 19z','M16 13l17 5 3 14-16 5-7-12z','M12 28l8-14 4 10 4-10 8 14-12 9z'];
+ const letters=name.split(' ').slice(0,2).map(word=>word[0]).join('');
+ return e('svg',{className:'club-crest',viewBox:'0 0 48 56',role:'img','aria-label':name+' arması'},
+   e('path',{d:'M4 4h40v28c0 8-9 16-20 21C13 48 4 40 4 32z',fill:'hsl('+hue+' 55% 24%)',stroke:gold,strokeWidth:2}),
+   e('path',{d:paths[index%paths.length],fill:'none',stroke:gold,strokeWidth:2}),
+   e('text',{x:24,y:29,textAnchor:'middle',fill:'#fff',fontSize:10,fontWeight:850},letters));
+}
+export function ClubOperations({club,sport,s,act,set,Photo}){
+ const [pane,Pane]=React.useState('Tesis');
  const update=(v,fields)=>({...v,clubs:{...v.clubs,[sport]:{...v.clubs[sport],...fields}}});
  const activeSponsor=club.sponsor?.until>=s.day;
- const stadiumCost=18000*stadium;
- return e('section',{key:'club-ops',className:'exp-league modulecard'},
-   e('h3',null,'Tesis ve transfer merkezi'),
-   e('p',null,(sport==='football'?'Stadyum':'Salon')+' seviyesi '+stadium+' · '+price(stadium*380)+' gişe geliri / 3 gün'),
-   click('Tesisi geliştir · '+price(stadiumCost),()=>act(stadiumCost,v=>update(v,{stadium:stadium+1})),stadium>=6),
-   e('p',null,activeSponsor?club.sponsor.name+' · '+price(club.sponsor.income)+' / 3 gün · '+(club.sponsor.until-s.day)+' gün kaldı':'Aktif sponsor yok'),
-   click('Forma sponsoru · 8.000 ₺',()=>act(8000,v=>update(v,{sponsor:{name:'Marmara Spor Sponsoru',income:1900+stadium*180,until:v.day+24}})),activeSponsor),
-   e('div',{className:'photo-grid'},transfers.filter(item=>item[1]===sport).map(([name,,role,power,value])=>{
-    const purchased=(club.players||[]).some(p=>p.name===name);
-    return e('article',{key:name,className:'modulecard'},e('h3',null,name),e('p',null,role+' · Güç '+power+' · '+price(value)),
-      click(purchased?'Kadroda':'Transfer et',()=>act(value,v=>update(v,{players:[...(v.clubs[sport].players||[]),{name,power,value}]})),purchased));
+ const owned=club.players||[];
+ const finance=matchIncome(club,sport);
+ const mutate=fields=>set(v=>update(v,fields));
+ const stadiumPicture=['club-13','club-14','club-3'];
+ return e('section',{className:'exp-league modulecard club-operations'},
+   e('div',{className:'finTabs'},['Tesis','Kadro','Teknik ekip','Gelirler'].map(name=>
+     e('button',{key:name,className:pane===name?'selected':'',onClick:()=>Pane(name)},name))),
+   pane==='Tesis'&&e('div',{className:'photo-grid'},venues.map((venue,index)=>{
+     const name=sport==='basketball'?venue.hall:venue.name;
+     const cost=priceAt(s.day,venue.cost);
+     return e('article',{key:name,className:'modulecard'},e(Photo,{tile:sport==='basketball'?stadiumPicture[index]:venue.tile,lazy:true}),
+       e('h3',null,name),e('p',null,num(Math.round(venue.capacity*(sport==='basketball'?.4:1)))+' seyirci · '+price(cost)),
+       click(club.venue===index?'Kulüp tesisi':'Tesisi inşa et',()=>act(cost,v=>update(v,{venue:index}),null,v=>v.clubs[sport].venue==null),club.venue!=null));
+   })),
+   pane==='Teknik ekip'&&e('div',{className:'photo-grid'},coaches.map((coach,index)=>e('article',{key:coach.name,className:'modulecard'},
+     e('h3',null,coach.name),e('p',null,'+'+coach.bonus+' takım gücü · '+price(coach.wage)+' / oyun günü'),
+     click(club.coach===index?'Görevde':sport==='football'?'Teknik direktör olarak ata':'Başantrenör olarak ata',()=>mutate({coach:index}),club.coach===index)))),
+   pane==='Gelirler'&&e('div',{className:'club-income'},
+     e('p',null,'Tahmini seyirci '+num(finance.attendance)+' · Bilet '+price(finance.tickets)+' · Mağaza '+price(finance.store)+' / ev maçı'),
+     e('label',null,'Bilet fiyatı · '+price(club.ticket??60),e('input',{type:'range',min:20,max:350,step:5,value:club.ticket??60,onChange:x=>mutate({ticket:Number(x.target.value)})})),
+     e('label',null,'Forma satış fiyatı · '+price(club.storePrice||0),e('input',{type:'range',min:0,max:400,step:10,value:club.storePrice||0,onChange:x=>mutate({storePrice:Number(x.target.value)})})),
+     e('h3',null,'Forma sponsorları'),
+     activeSponsor&&e('p',null,club.sponsor.name+' · '+(club.sponsor.until-s.day)+' gün kaldı'),
+     e('div',{className:'exp-buttons'},sponsors.map(sponsor=>click(sponsor.name+' · '+price(sponsor.income)+' / 3 gün · '+sponsor.days+' gün',
+       ()=>mutate({sponsor:{...sponsor,until:s.day+sponsor.days}}),activeSponsor)))),
+   pane==='Kadro'&&e('div',{className:'photo-grid'},transfers.filter(item=>item[1]===sport).map(([name,,role,power,value],i)=>{
+     const player=owned.find(p=>p.name===name);
+     const profile=playerProgress(player||{age:22+i*3,power,value,joinedSeason:club.season},club.season);
+     return e('article',{key:name,className:'modulecard'},e('h3',null,name),
+       e('p',null,role+' · '+profile.age+' yaş · Güç '+profile.power+' · '+price(profile.retired?0:profile.value)),
+       click(profile.retired?'Emekli':player?'Kadroda':'Transfer et',()=>act(value,v=>update(v,{players:[...(v.clubs[sport].players||[]),{name,power,value,age:22+i*3,joinedSeason:club.season}]}),null,v=>!v.clubs[sport].players?.some(p=>p.name===name)),Boolean(player)));
    })));
 }

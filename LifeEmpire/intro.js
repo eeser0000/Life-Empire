@@ -18,6 +18,6 @@ export function Intro(){
      [...'EE TECHNOLOGY'].map((char,i)=>e('span',{key:i,style:{'--piece':i,'--direction':i%2?1:-1}},char===' '?'\u00a0':char))),
    e('div',{className:'opening-montage','aria-hidden':true},[0,1,2,3].map(i=>
      e('img',{key:i,src:new URL('./assets/photos/future-'+i+'.jpg',import.meta.url).href,alt:'',style:{'--frame':i}}))),
-   e('div',{className:'opening-loading'},e('strong',null,'LIFE: EMPIRE'),
+   e('div',{className:'opening-loading'},e('strong',{className:'opening-title','aria-label':'Life Empire'},[...'LIFE: EMPIRE'].map((char,i)=>e('span',{key:i,style:{'--piece':i}},char===' '?'\u00a0':char))),
      e('small',null,'İstanbul yükleniyor'),e('div',{className:'opening-progress'})));
 }

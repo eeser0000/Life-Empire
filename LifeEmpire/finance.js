@@ -9,7 +9,7 @@ export const banks=[
 export const vipThresholds=[5,15,35,70,125,200,300,440,620,850];
 export const vipTier=points=>vipThresholds.filter(n=>(points||0)>=n).length;
 export const bundles=[
- {id:'offline30',name:'Çevrimdışı Kazanç',price:300,description:'Aylık · çevrimdışı çalışma süresini uzatan abonelik'},
+ {id:'offline30',name:'Çevrimdışı Kazanç',price:300,description:'Aylık · 20 dakikalık ücretsiz otomatik kazancı 8 saate çıkarır'},
  {id:'noads30',name:'Reklamsız Oyun',price:130,description:'Aylık · reklam gösterimlerini kaldırır'},
  {id:'diamond-s',name:'Elmas Kesesi',price:19.90,description:'35 elmas ve VIP ilerlemesi'},
  {id:'diamond-m',name:'Elmas Kasası',price:49.90,description:'110 elmas ve VIP ilerlemesi'},
