@@ -1,4 +1,40 @@
 import React from 'https://esm.sh/react@18.3.1';import{createRoot}from'https://esm.sh/react-dom@18.3.1/client';import {asset,phoneModels} from './assets/manifest.js';const e=React.createElement;
+import {provinces} from './assets/provinces.js';
+import {photos,meals,sports,starProgress,quoteFor} from './experiences.js';
+
+function Photo({tile,className=''}) {
+  return e('span',{className:'photo '+className,'aria-hidden':true},
+    e('span',{className:'photo-frame',style:{backgroundPosition:(tile%6)*20+'% '+Math.floor(tile/6)*20+'%'}}));
+}
+function Stars({xp}) {
+  const {count,next}=starProgress(xp);
+  return e('div',{className:'stars',title:next===null?'En yüksek derece':next+' XP → sonraki yıldız'},
+    e('span',{role:'img','aria-label':count+' / 5 yıldız'},'★'.repeat(count),e('i',{'aria-hidden':true},'★'.repeat(5-count))),
+    e('small',null,next===null?'5 yıldız':(next-xp)+' XP kaldı'));
+}
+function PhotoCard({title,tile,description,cost,button,action,disabled=false}) {
+  return e('article',{className:'modulecard photo-card'},
+    e(Photo,{tile}),e('div',{className:'photo-card-body'},e('h3',null,title),
+      description&&e('p',null,description),e('div',{className:'photo-card-action'},
+      e('b',{className:'moduleprice'},cost===0?'Ücretsiz':fmt(cost)),
+      e('button',{onClick:action,disabled},button))));
+}
+const percent=value=>new Intl.NumberFormat('tr-TR',{style:'percent',maximumFractionDigits:2,signDisplay:'exceptZero'}).format(value/100);
+function Chart({data,detail=false}) {
+  const id=React.useId();
+  const maxX=detail?480:120, maxY=detail?155:48;
+  const span=Math.max(1,data.high-data.low);
+  const vertices=data.samples.map((value,i)=>[i*maxX/(data.samples.length-1),5+(maxY-12)*(data.high-value)/span]);
+  const path=vertices.map(pair=>pair.join(',')).join(' ');
+  const color=data.change>=0?'#73f1bd':'#ff8a83';
+  return e('svg',{viewBox:'0 0 '+maxX+' '+maxY,className:detail?'market-chart':'spark',preserveAspectRatio:'none','aria-hidden':true},
+    e('defs',null,e('linearGradient',{id,x2:'0%',y2:'100%'},e('stop',{stopColor:color,stopOpacity:.35}),e('stop',{offset:'100%',stopColor:color,stopOpacity:0}))),
+    detail&&[.15,.4,.65,.9].map(y=>e('line',{key:y,x1:0,x2:maxX,y1:y*maxY,y2:y*maxY,stroke:'#90b7d04d'})),
+    e('polygon',{points:'0,'+maxY+' '+path+' '+maxX+','+maxY,fill:'url(#'+id+')'}),
+    e('polyline',{points:path,fill:'none',stroke:color,strokeWidth:2,vectorEffect:'non-scaling-stroke',strokeLinejoin:'round'}),
+    detail&&e('circle',{cx:maxX-2,cy:vertices.at(-1)[1],r:3.5,fill:color}));
+}
+
 const initial={cash:5000,diamonds:10,day:1,health:100,hunger:80,happy:65,energy:100,xp:0,sites:[0,0,0],messages:[],bank:0};let saved;try{saved=JSON.parse(localStorage.getItem('life-rebuild-v1'))}catch{}const menu=['Ana Sayfa','Yaşam','Kariyer','Şirketlerim','Yatırımlar','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat','Türkiye Haritası','Telefon','Ayarlar'];const dock=['Banka','Borsa','Market','Türkiye Haritası','Seyahat','Telefon','Spor','Kulüpler','İhaleler','Dünya'];const fmt=n=>Math.round(n).toLocaleString('tr-TR')+' ₺';
 const sidebarPaths={
   home:'M2 14 16 2l14 12h-4v15h-7V19h-6v10H6V14Z',
@@ -47,46 +83,133 @@ function Goal({title,done}) {
     e('span',null,title),e('b',null,done?'1 / 1':'0 / 1'));
 }
 
-function App(){const[s,set]=React.useState({...initial,...saved}),[page,setPage]=React.useState('Ana Sayfa'),[tab,Tab]=React.useState('Hisseler'),[period,Period]=React.useState(30),[query,Q]=React.useState(''),[amount,A]=React.useState('1000'),[pending,C]=React.useState(null),[toast,T]=React.useState('');function P(n){Q('');C(null);setPage(n)}React.useEffect(()=>{if(!toast)return;const t=setTimeout(()=>T(''),2800);return()=>clearTimeout(t)},[toast]);React.useEffect(()=>{const f=x=>{if(x.key==='Escape'){if(pending)C(null);else P('Ana Sayfa')}};window.addEventListener('keydown',f);return()=>window.removeEventListener('keydown',f)},[pending]);React.useEffect(()=>{try{localStorage.setItem('life-rebuild-v1',JSON.stringify(s))}catch{}},[s]);function act(cost,fn){if(!Number.isFinite(cost)||cost<0||s.cash<cost){T('Yetersiz bakiye veya geçersiz tutar');return}const run=()=>{set(v=>v.cash<cost?v:fn({...v,cash:v.cash-cost}));T('İşlem tamamlandı');C(null)};if(cost>=2500)C({cost,run});else run()}const btn=(label,fn)=>e('button',{key:label,onClick:fn},keys[label]?ico(keys[label]):null,label);
+function App(){const[s,set]=React.useState({...initial,...saved}),[page,setPage]=React.useState('Ana Sayfa'),[tab,Tab]=React.useState('Hisseler'),[period,Period]=React.useState(30),[query,Q]=React.useState(''),[amount,A]=React.useState('1000'),[pending,C]=React.useState(null),[toast,T]=React.useState(''),[phoneMode,phoneSet]=React.useState(false),[selectedAsset,selectAsset]=React.useState('');
+function P(n,insidePhone=false){
+  Q(''); C(null); selectAsset(''); phoneSet(n==='Telefon'||insidePhone); setPage(n);
+}React.useEffect(()=>{if(!toast)return;const t=setTimeout(()=>T(''),2800);return()=>clearTimeout(t)},[toast]);React.useEffect(()=>{const f=x=>{if(x.key==='Escape'){if(pending)C(null);else if(phoneMode&&page!=='Telefon')P('Telefon');else P('Ana Sayfa')}};window.addEventListener('keydown',f);return()=>window.removeEventListener('keydown',f)},[pending,phoneMode,page]);React.useEffect(()=>{try{localStorage.setItem('life-rebuild-v1',JSON.stringify(s))}catch{}},[s]);function act(cost,fn){if(!Number.isFinite(cost)||cost<0||s.cash<cost){T('Yetersiz bakiye veya geçersiz tutar');return}const run=()=>{set(v=>v.cash<cost?v:fn({...v,cash:v.cash-cost}));T('İşlem tamamlandı');C(null)};if(cost>=2500)C({cost,run});else run()}const btn=(label,fn)=>e('button',{key:label,onClick:fn},keys[label]?ico(keys[label]):null,label);
 const vital=(label,k,icon)=>e('div',{className:'vital',key:k},
   ico(icon),e('div',null,e('div',{className:'vital-caption'},label,e('b',null,s[k]+'%')),
   e('progress',{max:100,value:s[k],'aria-label':label})));
-let content;if(page==='Yaşam')content=[btn('Yemek · 120 ₺',()=>act(120,v=>({...v,hunger:Math.min(100,v.hunger+30)}))),btn('Dinlen',()=>act(0,v=>({...v,energy:100,day:v.day+1,hunger:Math.max(0,v.hunger-10)})))];else if(page==='Kariyer')content=btn(s.lastShift===s.day?'Bugünkü vardiya tamamlandı':s.energy<30?'Enerjin yetersiz':'Vardiya · +750 ₺',()=>set(v=>v.energy<30||v.lastShift===v.day?v:{...v,cash:v.cash+750,energy:v.energy-30,xp:v.xp+3,lastShift:v.day}));else if(page==='Banka'){const score=Math.max(0,Math.min(1000,s.creditScore??500)),loans=s.loans||[],debt=loans.reduce((a,l)=>a+l.balance,0),limit=Math.max(0,Math.floor((s.cash+s.bank)*.4-debt));content=[e('div',{className:'financeGrid'},e('article',{className:'modulecard'},e('h3',null,'Kredi puanı'),e('h2',null,score),e('progress',{max:1000,value:score}),e('p',null,'Toplam borç: '+fmt(debt))),e('article',{className:'modulecard'},e('h3',null,'Mevduat'),e('h2',null,fmt(s.bank)),e('input',{type:'number',min:1,value:amount,onChange:x=>A(x.target.value),'aria-label':'Tutar'}),btn('Yatır',()=>{const n=Math.floor(Number(amount));if(n>0)act(n,v=>({...v,bank:v.bank+n}));else T('Geçersiz tutar')}),btn('Çek',()=>{const n=Math.floor(Number(amount));if(n>0&&n<=s.bank)set(v=>({...v,bank:v.bank-n,cash:v.cash+n}));else T('Yetersiz mevduat')}))),e('div',{className:'financeGrid'},['Atlas Bank','Marmara Finans','Anadolu Bank','Nova Kredi'].map((n,i)=>e('article',{className:'modulecard',key:n},e('h3',null,n),e('p',null,'Kullanılabilir limit: '+fmt(limit)),[3,6,12].map(m=>btn(m+' ay · %'+(m+i*2),()=>{const q=Math.floor(Number(amount));if(!(q>0&&q<=limit&&score>=350)){T('Kredi koşulları sağlanmadı');return}const total=Math.ceil(q*(1+(m+i*2)/100));C({cost:0,description:fmt(q)+' kredi · toplam geri ödeme '+fmt(total),run:()=>{set(v=>({...v,cash:v.cash+q,loans:[...(v.loans||[]),{id:Date.now(),name:n,balance:total,installment:Math.ceil(total/m),due:v.day+30}],messages:['Kredi kullanıldı: '+n,...v.messages]}));C(null);T('Kredi hesabına geçti')}})}))))),e('h3',null,'Aktif krediler'),...loans.map(l=>e('article',{className:'modulecard',key:l.id},e('h3',null,l.name),e('p',null,fmt(l.balance)+' · Son ödeme: '+l.due+'. gün'),btn('Taksit öde · '+fmt(Math.min(l.balance,l.installment)),()=>act(Math.min(l.balance,l.installment),v=>({...v,creditScore:Math.min(1000,(v.creditScore??500)+6),loans:v.loans.map(x=>x.id===l.id?{...x,balance:x.balance-Math.min(x.balance,x.installment),due:x.due+30}:x).filter(x=>x.balance>0)})))))];}else if(page==='Bildirimler'||page==='Mesajlar')content=s.messages.length?s.messages.map((m,i)=>e('p',{key:i},m)):e('p',null,'Henüz kayıt yok.');else if(page==='Yatırımlar'||page==='Şirketlerim'){content=businesses.filter(item=>item.cost).map((item,i)=>
+let content;
+if(page==='Yaşam'||page==='Market'){
+  const dishes=meals.map(meal=>e(PhotoCard,{key:meal.name,title:meal.name,tile:meal.photo,cost:meal.cost,
+    description:'+%'+meal.hunger+' tokluk · +%'+meal.happy+' mutluluk',button:'Ye',
+    action:()=>act(meal.cost,v=>({...v,hunger:Math.min(100,v.hunger+meal.hunger),happy:Math.min(100,v.happy+meal.happy)}))}));
+  content=[
+    page==='Yaşam'&&e('section',{className:'life-actions',key:'rest'},e('div',null,e('h2',null,'Dinlen'),
+      e('p',null,'Enerjini doldur ve yeni güne geç.')),
+      btn('Yeni güne başla',()=>act(0,v=>({...v,energy:100,day:v.day+1,hunger:Math.max(0,v.hunger-10)})))),
+    e('h2',{className:'section-title',key:'meals'},'Yemek Menüsü'),
+    e('div',{className:'photo-grid',key:'dishes'},dishes),
+  ];
+}else if(page==='Kariyer'){
+  const worked=s.lastShift===s.day;
+  content=e('section',{className:'life-actions'},e('div',null,e('h2',null,'Günlük vardiya'),
+    e('p',null,'+750 ₺ · +3 XP · −%30 enerji')),
+    e('button',{disabled:worked||s.energy<30,onClick:()=>set(v=>v.energy<30||v.lastShift===v.day?v:
+      {...v,cash:v.cash+750,energy:v.energy-30,xp:v.xp+3,lastShift:v.day})},
+      worked?'Bugünkü vardiya tamamlandı':s.energy<30?'Enerjin yetersiz':'Vardiyaya başla'));
+}else if(page==='Spor'){
+  content=e('div',{className:'photo-grid'},sports.map(sport=>{
+    const done=(s.assets||[]).some(a=>a.page==='Spor'&&a.name===sport.name&&a.day===s.day);
+    return e(PhotoCard,{key:sport.name,title:sport.name,tile:sport.photo,cost:sport.cost,
+      description:'+%'+sport.health+' sağlık · +'+sport.xp+' XP · −%'+sport.energy+' enerji',
+      button:done?'Bugün tamamlandı':s.energy<sport.energy?'Enerji yetersiz':'Antrenman yap',
+      disabled:done||s.energy<sport.energy,
+      action:()=>act(sport.cost,v=>({...v,energy:v.energy-sport.energy,health:Math.min(100,v.health+sport.health),
+        happy:Math.min(100,v.happy+4),xp:v.xp+sport.xp,assets:[...(v.assets||[]),{name:sport.name,page,day:v.day}]}))});
+  }));
+}else if(page==='Banka'){const score=Math.max(0,Math.min(1000,s.creditScore??500)),loans=s.loans||[],debt=loans.reduce((a,l)=>a+l.balance,0),limit=Math.max(0,Math.floor((s.cash+s.bank)*.4-debt));content=[e('div',{className:'financeGrid'},e('article',{className:'modulecard'},e('h3',null,'Kredi puanı'),e('h2',null,score),e('progress',{max:1000,value:score}),e('p',null,'Toplam borç: '+fmt(debt))),e('article',{className:'modulecard'},e('h3',null,'Mevduat'),e('h2',null,fmt(s.bank)),e('input',{type:'number',min:1,value:amount,onChange:x=>A(x.target.value),'aria-label':'Tutar'}),btn('Yatır',()=>{const n=Math.floor(Number(amount));if(n>0)act(n,v=>({...v,bank:v.bank+n}));else T('Geçersiz tutar')}),btn('Çek',()=>{const n=Math.floor(Number(amount));if(n>0&&n<=s.bank)set(v=>({...v,bank:v.bank-n,cash:v.cash+n}));else T('Yetersiz mevduat')}))),e('div',{className:'financeGrid'},['Atlas Bank','Marmara Finans','Anadolu Bank','Nova Kredi'].map((n,i)=>e('article',{className:'modulecard',key:n},e('h3',null,n),e('p',null,'Kullanılabilir limit: '+fmt(limit)),[3,6,12].map(m=>btn(m+' ay · %'+(m+i*2),()=>{const q=Math.floor(Number(amount));if(!(q>0&&q<=limit&&score>=350)){T('Kredi koşulları sağlanmadı');return}const total=Math.ceil(q*(1+(m+i*2)/100));C({cost:0,description:fmt(q)+' kredi · toplam geri ödeme '+fmt(total),run:()=>{set(v=>({...v,cash:v.cash+q,loans:[...(v.loans||[]),{id:Date.now(),name:n,balance:total,installment:Math.ceil(total/m),due:v.day+30}],messages:['Kredi kullanıldı: '+n,...v.messages]}));C(null);T('Kredi hesabına geçti')}})}))))),e('h3',null,'Aktif krediler'),...loans.map(l=>e('article',{className:'modulecard',key:l.id},e('h3',null,l.name),e('p',null,fmt(l.balance)+' · Son ödeme: '+l.due+'. gün'),btn('Taksit öde · '+fmt(Math.min(l.balance,l.installment)),()=>act(Math.min(l.balance,l.installment),v=>({...v,creditScore:Math.min(1000,(v.creditScore??500)+6),loans:v.loans.map(x=>x.id===l.id?{...x,balance:x.balance-Math.min(x.balance,x.installment),due:x.due+30}:x).filter(x=>x.balance>0)})))))];}else if(page==='Bildirimler'||page==='Mesajlar')content=s.messages.length?s.messages.map((m,i)=>e('p',{key:i},m)):e('p',null,'Henüz kayıt yok.');else if(page==='Yatırımlar'||page==='Şirketlerim'){content=businesses.filter(item=>item.cost).map((item,i)=>
   e('article',{className:'modulecard',key:item.name},
     e('div',{className:'moduleart artwork',style:artworkStyle(item)}),
     e('h3',null,item.title),e('p',null,s.sites[i]+' '+item.unit.toLocaleLowerCase('tr')),
     btn('Yatırım yap · '+fmt(item.cost),()=>act(item.cost,v=>({...v,sites:v.sites.map((x,j)=>j===i?x+1:x)})))));
 }else if(page==='Telefon'){
   const owned=(s.assets||[]).filter(a=>a.page==='Telefon').at(-1);
+  const apps=['Banka','Borsa','Market','Türkiye Haritası','Seyahat','Spor','Mesajlar','Bildirimler','Ayarlar'];
   if(owned){
-    const apps=['Banka','Borsa','Market','Türkiye Haritası','Seyahat','Mesajlar','Bildirimler','Ayarlar'];
-    content=e('div',{className:'phonebody',style:{'--phone-tint':phoneModels.find(m=>m.name===owned.name)?.color}},
-      e('div',{className:'phonestatus'},'09:41',e('span',null,'5G ▰')),
-      e('h3',null,owned.name),
-      e('div',{className:'phonegrid'},apps.map(name=>
-        e('button',{key:name,onClick:()=>P(name)},e('span',null,ico(keys[name])),name))),
-      e('div',{className:'phonehome','aria-hidden':true}));
+    content=e('div',{className:'phone-launcher'},
+      e('div',{className:'phone-welcome'},e('small',null,s.city||'İstanbul'),e('h2',null,owned.name),
+        e('span',null,'Gün '+s.day),e(Stars,{xp:s.xp})),
+      e('div',{className:'phone-apps'},apps.map(name=>
+        e('button',{key:name,onClick:()=>P(name,true)},e(Photo,{tile:photos[name]}),
+          ico(keys[name]),e('b',null,name)))));
   } else {
-    content=phoneModels.map(model=>e('article',{className:'modulecard phoneoffer',key:model.name},
-      e('div',{className:'phonepreview',style:{'--phone-tint':model.color}},e('i')),
-      e('h3',null,model.name),e('p',{className:'moduleprice'},fmt(model.price)),
-      btn('Satın al',()=>act(model.price,v=>({...v,assets:[...(v.assets||[]),{name:model.name,page:'Telefon',day:v.day}]})))));
+    content=e('div',{className:'phone-store'},e('h2',null,'Telefon Mağazası'),
+      e('div',{className:'photo-grid'},phoneModels.map((model,i)=>e(PhotoCard,{
+        key:model.name,title:model.name,tile:i+8,cost:model.price,button:'Satın al',
+        description:i===0?'Mavi gövde':'Altın metal gövde',
+        action:()=>act(model.price,v=>({...v,assets:[...(v.assets||[]),{name:model.name,page:'Telefon',day:v.day}]}))
+      }))));
   }
-}else if(page==='Emlak'||page==='Araçlar'||page==='Market'||page==='Eğitim & Ehliyet'||page==='Seyahat'||page==='Spor'||page==='Kulüpler'||page==='İhaleler'){const catalog={'Emlak':[['Stüdyo daire',95000],['Villa',850000]],'Araçlar':[['Ekonomik otomobil',85000],['SUV',320000]],'Telefon':[['Nova A1',3500],['Empire Pro',18000]],'Market':[['Gıda paketi',350],['Sağlıklı yemek',200]],'Eğitim & Ehliyet':[['Mesleki eğitim',500],['Sürücü kursu',1500]],'Seyahat':[['Antalya',2500],['Paris',12000]],'Spor':[['Yürüyüş',0],['Fitness',150]],'Kulüpler':[['Amatör futbol kulübü',50000],['Basketbol kulübü',80000]],'İhaleler':[['Küçük bakım sözleşmesi',2500],['Tedarik sözleşmesi',10000]]};content=catalog[page].map(([n,c])=>e('article',{className:'modulecard',key:n},e('div',{className:page==='Emlak'?'moduleart artwork':'moduleart',style:page==='Emlak'?artworkStyle(businesses[3]):undefined},page==='Emlak'?null:ico(keys[page])),e('h3',null,n),e('p',{className:'moduleprice'},fmt(c)),btn('Seç',()=>act(c,v=>({...v,assets:[...(v.assets||[]),{name:n,page,day:v.day}],xp:v.xp+1,hunger:page==='Market'?Math.min(100,v.hunger+25):v.hunger,happy:page==='Seyahat'?Math.min(100,v.happy+20):v.happy,health:page==='Spor'?Math.min(100,v.health+5):v.health,messages:[n+' işlemi tamamlandı',...v.messages].slice(0,50)})))));}else if(page==='Türkiye Haritası'){content='Adana Adıyaman Afyonkarahisar Ağrı Amasya Ankara Antalya Artvin Aydın Balıkesir Bilecik Bingöl Bitlis Bolu Burdur Bursa Çanakkale Çankırı Çorum Denizli Diyarbakır Edirne Elazığ Erzincan Erzurum Eskişehir Gaziantep Giresun Gümüşhane Hakkari Hatay Isparta Mersin İstanbul İzmir Kars Kastamonu Kayseri Kırklareli Kırşehir Kocaeli Konya Kütahya Malatya Manisa Kahramanmaraş Mardin Muğla Muş Nevşehir Niğde Ordu Rize Sakarya Samsun Siirt Sinop Sivas Tekirdağ Tokat Trabzon Tunceli Şanlıurfa Uşak Van Yozgat Zonguldak Aksaray Bayburt Karaman Kırıkkale Batman Şırnak Bartın Ardahan Iğdır Yalova Karabük Kilis Osmaniye Düzce'.split(' ').filter(n=>n.toLocaleLowerCase('tr').includes(query.toLocaleLowerCase('tr'))).map(n=>btn(n,()=>act(n===(s.city||'İstanbul')?0:500,v=>({...v,city:n}))));}else if(page==='Borsa'){const groups={'Hisseler':Array.from({length:100},(_,i)=>['Teknoloji','Sanayi','Enerji','Lojistik','Gıda','İnşaat','Sağlık','Ulaşım','Perakende','Medya'][i%10]+' '+(1+Math.floor(i/10))),'Döviz & Altın':['Altın','Gümüş','Dolar','Euro'],'Fonlar':['Para piyasası','Karma fon','Tahvil fonu'],'Kripto':Array.from({length:180},(_,i)=>'LE Coin '+(i+1)),'Portföyüm':Object.keys(s.portfolio||{})};const price=(name,day=s.day)=>{
-  const seed=[...name].reduce((sum,char)=>sum*31+char.codePointAt(0),0)>>>0;
-  return Math.round((130+seed%800)*(1+Math.sin(day*.19+seed%55)*.14+Math.cos(day*.07+seed%23)*.10));
+}else if(['Emlak','Araçlar','Eğitim & Ehliyet','Seyahat','Kulüpler','İhaleler'].includes(page)){
+  const catalog={
+    'Emlak':[['Stüdyo daire',95000,25],['Villa',850000,25]],
+    'Araçlar':[['Ekonomik otomobil',85000,17],['SUV',320000,17]],
+    'Eğitim & Ehliyet':[['Mesleki eğitim',500,28],['Sürücü kursu',1500,29]],
+    'Seyahat':[['Antalya',2500,22],['Paris',12000,22]],
+    'Kulüpler':[['Amatör futbol kulübü',50000,15],['Basketbol kulübü',80000,16]],
+    'İhaleler':[['Küçük bakım sözleşmesi',2500,23],['Tedarik sözleşmesi',10000,23]],
+  };
+  content=e('div',{className:'photo-grid'},catalog[page].map(([name,cost,tile])=>e(PhotoCard,{
+    key:name,title:name,tile,cost,button:'Seç',
+    action:()=>act(cost,v=>({...v,assets:[...(v.assets||[]),{name,page,day:v.day}],xp:v.xp+1,
+      happy:page==='Seyahat'?Math.min(100,v.happy+20):v.happy,
+      messages:[name+' işlemi tamamlandı',...v.messages].slice(0,50)})),
+  })));
+}else if(page==='Türkiye Haritası'){
+  const current=s.city||'İstanbul';
+  const matches=provinces.filter(([,name])=>name.toLocaleLowerCase('tr').includes(query.toLocaleLowerCase('tr')));
+  const travel=name=>{
+    if(name!==current)act(500,v=>({...v,city:name}));
+  };
+  content=e('div',{className:'province-board'},
+    e('div',{className:'province-heading'},e('div',null,e('h2',null,'Türkiye · 81 il'),
+      e('p',null,'Mevcut konum: '+current)),e('small',null,'Şehir değişikliği · 500 ₺')),
+    e('svg',{viewBox:'0 0 880 370',className:'province-map','aria-hidden':true},
+      provinces.map(([code,name,path])=>e('path',{key:code,d:path,fillRule:'evenodd',
+        className:name===current?'current':matches.some(([id])=>id===code)?'available':'muted',
+        onClick:()=>travel(name)},e('title',null,name)))),
+    e('div',{className:'province-list'},matches.length?matches.map(([code,name])=>e('button',{
+      key:code,className:name===current?'selected':'','aria-current':name===current?'location':undefined,
+      onClick:()=>travel(name)},e('small',null,String(code).padStart(2,'0')),name)):e('p',null,'İl bulunamadı.')));
+}else if(page==='Borsa'){const groups={'Hisseler':Array.from({length:100},(_,i)=>['Teknoloji','Sanayi','Enerji','Lojistik','Gıda','İnşaat','Sağlık','Ulaşım','Perakende','Medya'][i%10]+' '+(1+Math.floor(i/10))),'Döviz & Altın':['Altın','Gümüş','Dolar','Euro'],'Fonlar':['Para piyasası','Karma fon','Tahvil fonu'],'Kripto':Array.from({length:180},(_,i)=>'LE Coin '+(i+1)),'Portföyüm':Object.keys(s.portfolio||{})};const matching=(groups[tab]||groups.Hisseler).filter(n=>n.toLocaleLowerCase('tr').includes(query.toLocaleLowerCase('tr')));
+const active=selectedAsset||matching[0];
+const data=active&&quoteFor(active,s.day,period);
+const quantity=Math.floor(Number(amount));
+const trade=(name,buy)=>{
+  if(!Number.isSafeInteger(quantity)||quantity<=0){T('Geçerli bir adet gir');return}
+  const total=quoteFor(name,s.day,period).price*quantity;
+  if(!Number.isSafeInteger(total)){T('Geçerli bir işlem tutarı gir');return}
+  if(buy)act(total,v=>({...v,portfolio:{...v.portfolio,[name]:(v.portfolio?.[name]||0)+quantity}}));
+  else if(quantity>(s.portfolio?.[name]||0))T('Yetersiz adet');
+  else set(v=>(v.portfolio?.[name]||0)<quantity?v:
+    {...v,cash:v.cash+total,portfolio:{...v.portfolio,[name]:v.portfolio[name]-quantity}});
 };
-content=[e('div',{className:'finTabs'},Object.keys(groups).map(n=>e('button',{className:tab===n?'selected':'',onClick:()=>Tab(n)},n))),e('div',{className:'finTabs'},[1,7,30,90].map(n=>e('button',{className:period===n?'selected':'',onClick:()=>Period(n)},n+'G')),e('input',{type:'number',min:1,value:amount,onChange:x=>A(x.target.value),'aria-label':'Adet'})),e('div',{className:'financeGrid'},(groups[tab]||groups.Hisseler).filter(n=>n.toLocaleLowerCase('tr').includes(query.toLocaleLowerCase('tr'))).map(n=>{const p=price(n),q=Math.floor(Number(amount)),samples=Array.from({length:25},(_,i)=>price(n,s.day-period*(1-i/24)));
-const low=Math.min(...samples), spread=Math.max(1,Math.max(...samples)-low);
-const points=samples.map((value,i)=>[i*5,42-(value-low)/spread*36].join(',')).join(' ');
-const change=(p/samples[0]-1)*100;
-const changeLabel=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:'exceptZero'}).format(change)+'%';
-return e('article',{className:'modulecard financeCard',key:n},
-  e('h3',null,n),
-  e('svg',{viewBox:'0 0 120 48',className:'spark',preserveAspectRatio:'none','aria-hidden':true},
-    e('polyline',{points,fill:'none',stroke:change>=0?'#70e6bb':'#ff817b',strokeWidth:2,vectorEffect:'non-scaling-stroke'})),
-  e('div',{className:'quote'},e('b',null,fmt(p)),e('small',{className:change>=0?'gain':'loss'},changeLabel)),
-e('p',null,'Portföy: '+(s.portfolio?.[n]||0)),btn('Al',()=>q>0&&act(p*q,v=>({...v,portfolio:{...v.portfolio,[n]:(v.portfolio?.[n]||0)+q}}))),btn('Sat',()=>{if(q>0&&q<=(s.portfolio?.[n]||0))set(v=>({...v,cash:v.cash+p*q,portfolio:{...v.portfolio,[n]:v.portfolio[n]-q}}));else T('Yetersiz adet')}))}))];}else if(page==='Dünya')content=e('div',null,e('p',null,'Kişisel varlıklar: '+(s.assets||[]).length),e('p',null,'Toplam deneyim: '+s.xp),e('p',null,'Çevrimiçi sıralama henüz bağlı değil.'));else if(page==='Ayarlar')content=btn('Animasyonları aç / kapat',()=>set(v=>({...v,reduceMotion:!v.reduceMotion})));else content=null;
+const movement=value=>e('span',{className:value>=0?'gain':'loss'},percent(value));
+content=e('div',{className:'market-board'},
+  e('div',{className:'finTabs'},Object.keys(groups).map(name=>e('button',{
+    key:name,className:tab===name?'selected':'',onClick:()=>{Tab(name);selectAsset('')},
+  },name))),
+  e('div',{className:'market-columns'},
+    e('div',{className:'market-list','aria-label':'Varlık listesi'},matching.length?matching.map(name=>{
+      const row=quoteFor(name,s.day,period);
+      return e('button',{key:name,className:name===active?'selected':'',onClick:()=>selectAsset(name)},
+        e('strong',null,name),e(Chart,{data:row}),e('span',null,e('b',null,fmt(row.price)),movement(row.change)));
+    }):e('p',null,'Varlık bulunamadı.')),
+    data&&e('article',{className:'market-detail modulecard'},
+      e('div',{className:'market-detail-top'},e('div',null,e('small',null,'Oyun piyasası'),e('h2',null,active),
+        e('strong',null,fmt(data.price),' ',movement(data.change))),
+        e('div',{className:'finTabs'},[1,7,30,90].map(n=>e('button',{key:n,className:period===n?'selected':'',onClick:()=>Period(n)},n+'G')))),
+      e('div',{className:'market-plot'},e(Chart,{data,detail:true}),e('div',{className:'market-axis'},
+        [data.high,(data.high+data.low)/2,data.low].map((n,i)=>e('small',{key:i},fmt(n))))),
+      e('div',{className:'market-stats'},
+        [['En yüksek',fmt(data.high)],['En düşük',fmt(data.low)],[period+' gün',movement(data.change)],['7 gün',movement(data.week)]]
+          .map(([label,value])=>e('div',{key:label},e('small',null,label),e('b',null,value)))),
+      e('div',{className:'market-trade'},e('span',null,'Portföy: '+(s.portfolio?.[active]||0)),
+        e('input',{type:'number',min:1,step:1,value:amount,onChange:x=>A(x.target.value),'aria-label':'Adet'}),
+        btn('Al',()=>trade(active,true)),btn('Sat',()=>trade(active,false))))));
+}else if(page==='Dünya')content=e('div',null,e('p',null,'Kişisel varlıklar: '+(s.assets||[]).length),e('p',null,'Toplam deneyim: '+s.xp),e('p',null,'Çevrimiçi sıralama henüz bağlı değil.'));else if(page==='Ayarlar')content=btn('Animasyonları aç / kapat',()=>set(v=>({...v,reduceMotion:!v.reduceMotion})));else content=null;
   const isHome=page==='Ana Sayfa';
   const level=1+Math.floor(s.xp/20);
   const hasSport=(s.assets||[]).some(item=>item.page==='Spor'&&item.day===s.day);
@@ -99,9 +222,9 @@ e('p',null,'Portföy: '+(s.portfolio?.[n]||0)),btn('Al',()=>q>0&&act(p*q,v=>({..
     e('div',{className:'profile glass'},
       e('img',{src:asset('characters','default'),alt:'',width:94,height:94}),
       e('div',null,e('strong',null,s.name||'Oyuncu'),e('p',null,'Seviye '+level),
-        e('small',null,(s.xp%20)+' / 20 XP'),e('progress',{max:20,value:s.xp%20,'aria-label':'Seviye deneyimi'}))),
+        e('small',null,(s.xp%20)+' / 20 XP'),e('progress',{max:20,value:s.xp%20,'aria-label':'Seviye deneyimi'}),e(Stars,{xp:s.xp}))),
     e('div',{className:'menu','aria-label':'Oyun menüsü'},menu.map(name=>
-      e('button',{key:name,className:page===name?'selected':'','aria-current':page===name?'page':undefined,onClick:()=>P(name)},ico(keys[name]),name))));
+      e('button',{key:name,className:page===name?'selected':'','aria-current':page===name?'page':undefined,onClick:()=>P(name)},e(Photo,{tile:photos[name],className:'navigation-photo'}),ico(keys[name]),name))));
   const hud=e('header',{className:'hud'},
     e('div',{className:'vitals'},vital('Sağlık','health','heart'),vital('Tokluk','hunger','food'),
       vital('Mutluluk','happy','sun'),vital('Enerji','energy','bolt')),
@@ -125,21 +248,29 @@ e('p',null,'Portföy: '+(s.portfolio?.[n]||0)),btn('Al',()=>q>0&&act(p*q,v=>({..
       e('div',{className:'invest glass'},businesses.map((item,i)=>
         e('button',{className:'artwork',key:item.name,style:artworkStyle(item),onClick:()=>P(i===3?'Emlak':'Yatırımlar')},
           e('strong',null,item.title),e('small',null,e('b',null,i===3?properties:s.sites[i]),' '+item.unit))))));
-  const module=isHome?null:e('section',{className:'overlay glass','aria-labelledby':'module-title'},
-    e('div',{className:'moduleheading'},ico(keys[page]||'paper'),e('h1',{id:'module-title'},page),
+  const module=isHome?null:e('section',{className:'overlay glass'+(phoneMode?' phone-screen':''),'aria-labelledby':'module-title'},
+    e('div',{className:'moduleheading'},
+      phoneMode&&page!=='Telefon'&&e('button',{className:'phone-back','aria-label':'Telefon ana ekranı',onClick:()=>P('Telefon')},'‹'),
+      ico(keys[page]||'paper'),e('h1',{id:'module-title'},page),
+      phoneMode&&e('span',{className:'phone-status-info'},'Gün '+s.day+' · '+fmt(s.cash)),
       e('button',{className:'close','aria-label':'Kapat',onClick:()=>P('Ana Sayfa')},'×')),
     (page==='Türkiye Haritası'||page==='Borsa')&&e('input',{className:'citysearch',value:query,
-      onChange:x=>Q(x.target.value),placeholder:page==='Borsa'?'Varlık ara…':'İl ara…',
+      onChange:x=>{Q(x.target.value);selectAsset('')},placeholder:page==='Borsa'?'Varlık ara…':'İl ara…',
       'aria-label':page==='Borsa'?'Varlık ara':'İl ara'}),
+    !phoneMode&&!['Borsa','Türkiye Haritası'].includes(page)&&e('div',{className:'module-hero'},e(Photo,{tile:photos[page]??33}),
+       page==='Türkiye Haritası'&&e('span',null,'81 il · '+(s.city||'İstanbul'))),
     e('div',{className:'modulecontent','data-page':page},content),
+    phoneMode&&e('button',{className:'phone-home-button',onClick:()=>P('Telefon'),'aria-label':'Telefon ana ekranına dön'},e('span')),
     pending&&e('div',{className:'confirmbox',role:'dialog','aria-modal':'true','aria-label':'İşlemi onayla'},
       e('div',{className:'glass'},e('h2',null,'İşlemi onayla'),e('p',null,pending.description||fmt(pending.cost)+' harcanacak.'),
         btn('Onayla',pending.run),btn('Vazgeç',()=>C(null)))));
+  if(phoneMode) return e('div',{className:'phone-shell'},module,
+    toast&&e('div',{className:'toast glass',role:'status'},toast));
   return e('div',{className:'game'+(s.reduceMotion?' reduce-motion':'')},
     e('div',{className:'backdrop','aria-hidden':true}),side,hud,
     e('main',{className:'scene'+(isHome?'':' module-open')},isHome?home:module),
     toast&&e('div',{className:'toast glass',role:'status'},toast),
     e('nav',{className:'dock glass','aria-label':'Kısayollar'},dock.map(name=>
-      e('button',{key:name,className:page===name?'selected':'',onClick:()=>P(name)},ico(name==='Türkiye Haritası'?'pin':keys[name]),name==='Türkiye Haritası'?'Harita':name))));
+      e('button',{key:name,className:page===name?'selected':'',onClick:()=>P(name)},e(Photo,{tile:photos[name],className:'navigation-photo'}),ico(name==='Türkiye Haritası'?'pin':keys[name]),name==='Türkiye Haritası'?'Harita':name))));
 }
 createRoot(document.getElementById('root')).render(e(App));

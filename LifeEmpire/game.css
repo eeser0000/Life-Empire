@@ -351,3 +351,107 @@ progress::-moz-progress-bar { background: linear-gradient(90deg,#06caac,#9bfab3)
 @media (prefers-reduced-transparency:reduce) {
   .sidebar,.overlay,.objective,.dock button,.menu button:not(.selected) { background: #12293e; }
 }
+
+/* Photorealistic card artwork. The 6 × 6 atlas shares one compressed download. */
+.photo { display:block; overflow:hidden; position:relative; background:#112a40; isolation:isolate; }
+.photo-frame {
+  display:block; position:absolute; width:100%; aspect-ratio:1; top:50%; left:0; transform:translateY(-50%);
+  background-image:url('./assets/experiences.webp'); background-size:600% 600%; background-repeat:no-repeat;
+}
+.photo::after { content:''; position:absolute; inset:0; background:linear-gradient(0deg,#0513228a,transparent 60%); pointer-events:none; }
+.module-hero { position:relative; height:clamp(2.5rem,8vh,5rem); flex:none; overflow:hidden; border:1px solid var(--edge); border-radius:.75rem; }
+.module-hero .photo { position:absolute; inset:0; }
+.module-hero > span:last-child:not(.photo) { position:absolute; bottom:.4rem; left:.55rem; font-weight:700; text-shadow:0 1px 4px #000; }
+.menu button,.dock button { position:relative; isolation:isolate; overflow:hidden; }
+.navigation-photo { position:absolute; inset:0; z-index:-1; opacity:.3; }
+.menu button .navigation-photo { left:30%; opacity:.27; mask-image:linear-gradient(90deg,transparent,#000); }
+.menu button.selected .navigation-photo,.dock button:hover .navigation-photo { opacity:.46; }
+.dock .navigation-photo::after { background:linear-gradient(0deg,#041021,transparent); }
+.menu button,.dock button { text-shadow:0 1px 3px #000,0 1px 4px #000; }
+.section-title { font-size:1.12rem; color:var(--gold); width:100%; }
+.photo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,12rem),1fr)); gap:.64rem; width:100%; }
+.photo-card { display:flex; flex-direction:column; overflow:hidden; max-width:none; min-width:0; padding:0; }
+.photo-card > .photo { height:clamp(5.2rem,16vh,9.6rem); border-bottom:1px solid #a2c9ee68; }
+.photo-card-body { padding:.65rem; flex:1; display:flex; flex-direction:column; }
+.photo-card-body h3 { margin:0; color:#fff0cb; }
+.photo-card-body p { color:var(--muted); font-size:.82em; margin:.25rem 0 .5rem; }
+.photo-card-action { margin-top:auto; display:flex; gap:.25rem; flex-wrap:wrap; justify-content:space-between; align-items:center; }
+.photo-card-action button { margin:.15rem 0 0; }
+button:disabled { opacity:.55; cursor:default; }
+.life-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; padding:.65rem .75rem; width:100%; background:#06182bd1; border:1px solid var(--edge); border-radius:.75rem; }
+.life-actions h2 { font-size:1.1em; color:var(--gold); }
+.life-actions p { margin-top:.14rem; color:var(--muted); }
+.stars { display:flex; flex-wrap:wrap; align-items:center; column-gap:.42rem; line-height:1.1; }
+.stars > span { color:#ffdb7b; letter-spacing:.06em; font-size:1.17em; text-shadow:0 0 5px #b97d43; }
+.stars i { color:#647c9c; text-shadow:none; font-style:normal; }
+.stars small { margin:0; font-size:.67em; }
+.phone-shell { min-height:100dvh; background:#061326; }
+.phone-screen.overlay {
+  height:100dvh; border:0; border-radius:0; padding:max(.75rem,env(safe-area-inset-top)) max(.8rem,env(safe-area-inset-right)) max(.45rem,env(safe-area-inset-bottom)) max(.8rem,env(safe-area-inset-left));
+  background:radial-gradient(ellipse at 77% 20%,#194e806b,transparent 65%),linear-gradient(150deg,#112a49,#070d20 72%,#193951);
+}
+.phone-screen .moduleheading { padding:.3rem .35rem .55rem; }
+.phone-screen .modulecontent { padding:.35rem .2rem .55rem; }
+.phone-status-info { font-size:.8em; margin-left:auto; color:var(--muted); }
+.phone-screen .close { margin-left:.15rem; }
+.phone-back { padding:.22rem .55rem; font-size:1.4em; }
+.phone-home-button { align-self:center; width:8.5rem; height:1.44rem; padding:0; background:none; box-shadow:none; border:0; }
+.phone-home-button span { display:block; margin:auto; width:72%; height:.24rem; background:#e4eefb; border-radius:2rem; }
+.phone-store,.phone-launcher { width:min(100%,59rem); margin:auto; }
+.phone-store h2 { margin-bottom:.7rem; }
+.phone-store .photo-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.phone-store .photo-card > .photo { height:clamp(7rem,35dvh,21rem); }
+.phone-welcome { display:grid; gap:.28rem; margin-bottom:1rem; justify-items:start; }
+.phone-welcome h2 { font-size:clamp(1.4rem,4vw,2.55rem); color:var(--gold); }
+.phone-apps { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr)); gap:.6rem; }
+.phone-apps button { display:grid; justify-items:center; align-content:center; min-height:5.5rem; gap:.35rem; text-shadow:0 1px 4px #000; position:relative; isolation:isolate; overflow:hidden; font-size:.8em; }
+.phone-apps .photo { position:absolute; inset:0; z-index:-1; opacity:.4; }
+.phone-apps .premiumicon { width:2em; height:2em; }
+.market-board,.province-board { width:100%; min-width:0; }
+.market-columns { margin-top:.56rem; display:grid; grid-template-columns:minmax(12rem,1fr) minmax(0,1.7fr); gap:.55rem; align-items:start; }
+.market-list { display:grid; gap:.28rem; max-height:clamp(9rem,56dvh,34rem); overflow:auto; padding:.05rem .2rem; }
+.market-list button { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(1.35rem,.8fr) auto; align-items:center; text-align:left; gap:.45rem; font-size:.85em; }
+.market-list button > span { display:grid; justify-items:end; white-space:nowrap; }
+.market-list .spark { height:1.65rem; border:0; margin:0; background:transparent; }
+.market-detail { max-width:none; }
+.market-detail-top { display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; justify-content:space-between; }
+.market-detail-top h2 { font-size:1.28em; margin:.12rem 0; }
+.market-detail-top .finTabs { width:auto; gap:.21rem; }
+.market-plot { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:stretch; padding:.35rem; gap:.35rem; background:#173952a8; border-radius:.55rem; margin:.55rem 0; }
+.market-chart { width:100%; height:clamp(5.4rem,22vh,12rem); display:block; overflow:visible; }
+.market-axis { display:flex; flex-direction:column; justify-content:space-between; font-size:.78em; }
+.market-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.28rem; }
+.market-stats div { padding:.35rem; display:grid; gap:.1rem; background:#214b67a6; border-radius:.45rem; font-size:.85em; }
+.market-trade { display:flex; align-items:center; flex-wrap:wrap; gap:.35rem; margin-top:.4rem; }
+.market-trade input { width:4.25rem; }
+.market-trade button { margin:0; }
+.province-board { background:radial-gradient(ellipse at top,#215887ca,#071627e8); border:1px solid var(--edge); border-radius:.8rem; padding:.62rem; }
+.province-heading { display:flex; align-items:center; justify-content:space-between; gap:.4rem; }
+.province-heading h2 { color:var(--gold); font-size:1.13em; }
+.province-heading p { color:var(--muted); margin:.16rem 0; }
+.province-map { display:block; width:100%; height:clamp(8rem,38dvh,25rem); margin:.4rem 0; }
+.province-map path { stroke:#243351; stroke-width:1.2; cursor:pointer; }
+.province-map .available { fill:#dfb76b; }
+.province-map .muted { fill:#3d5574; }
+.province-map .current,.province-map path:hover { fill:#fff0ad; stroke:#fff3d3; stroke-width:2; }
+.province-list { display:flex; overflow:auto; gap:.4rem; padding:.1rem .15rem .4rem; }
+.province-list button { flex:0 0 auto; white-space:nowrap; }
+.province-list small { margin-right:.35rem; }
+@media (max-width:650px) and (orientation:portrait) {
+  .market-columns { grid-template-columns:minmax(0,1fr); }
+  .market-list { max-height:9.4rem; }
+  .market-detail { grid-row:1; }
+  .photo-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .phone-apps { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-height:460px) and (orientation:landscape) {
+  .module-hero { height:2rem; }
+  .phone-welcome { margin-bottom:.45rem; }
+  .phone-apps button { min-height:3.8rem; }
+  .phone-screen.overlay { gap:.27rem; }
+}
+.phone-store .photo-frame {
+  width:min(100%,clamp(7rem,35dvh,21rem)); left:50%; transform:translate(-50%,-50%);
+}
+.phone-store .photo { background:radial-gradient(ellipse at center,#233d63,#0b192e); }
+.phone-store .photo::after { background:linear-gradient(0deg,#05132256,transparent 34%); }
