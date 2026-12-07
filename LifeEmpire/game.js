@@ -85,9 +85,9 @@ function Goal({title,done}) {
     e('span',null,title),e('b',null,done?'1 / 1':'0 / 1'));
 }
 
-function App(){const[s,set]=React.useState({...initial,...saved}),[page,setPage]=React.useState('Ana Sayfa'),[tab,Tab]=React.useState('Hisseler'),[period,Period]=React.useState(30),[query,Q]=React.useState(''),[amount,A]=React.useState('1000'),[pending,C]=React.useState(null),[toast,T]=React.useState(''),[phoneMode,phoneSet]=React.useState(false),[phoneShop,shopSet]=React.useState(false),[selectedAsset,selectAsset]=React.useState('');
+function App(){const[s,set]=React.useState({...initial,...saved}),[page,setPage]=React.useState('Ana Sayfa'),[tab,Tab]=React.useState('Hisseler'),[period,Period]=React.useState(30),[query,Q]=React.useState(''),[amount,A]=React.useState('1000'),[pending,C]=React.useState(null),[toast,T]=React.useState(''),[phoneMode,phoneSet]=React.useState(false),[phoneShop,shopSet]=React.useState(false),[selectedAsset,selectAsset]=React.useState(''),[menuOpen,menuSet]=React.useState(false);
 function P(n,insidePhone=false){
-  Q(''); C(null); selectAsset(''); shopSet(false); phoneSet(n==='Telefon'||insidePhone); setPage(n);
+  Q(''); C(null); selectAsset(''); shopSet(false); menuSet(false); phoneSet(n==='Telefon'||insidePhone); setPage(n);
 }React.useEffect(()=>{if(!toast)return;const t=setTimeout(()=>T(''),2800);return()=>clearTimeout(t)},[toast]);React.useEffect(()=>{const f=x=>{if(x.key==='Escape'){if(pending)C(null);else if(phoneMode&&page!=='Telefon')P('Telefon');else P('Ana Sayfa')}};window.addEventListener('keydown',f);return()=>window.removeEventListener('keydown',f)},[pending,phoneMode,page]);React.useEffect(()=>{try{localStorage.setItem('life-rebuild-v1',JSON.stringify(s))}catch{}},[s]);function act(cost,fn,after){if(!Number.isFinite(cost)||cost<0||s.cash<cost){T('Yetersiz bakiye veya geçersiz tutar');return}const run=()=>{set(v=>v.cash<cost?v:fn({...v,cash:v.cash-cost}));T('İşlem tamamlandı');C(null);after?.()};if(cost>=2500)C({cost,run});else run()}const btn=(label,fn)=>e('button',{key:label,onClick:fn},keys[label]?ico(keys[label]):null,label);
 const vital=(label,k,icon)=>e('div',{className:'vital',key:k},
   ico(icon),e('div',null,e('div',{className:'vital-caption'},label,e('b',null,s[k]+'%')),
@@ -241,7 +241,9 @@ content=e('div',{className:'market-board'},
       e('img',{src:asset('characters','default'),alt:'',width:94,height:94}),
       e('div',null,e('strong',null,s.name||'Oyuncu'),e('p',null,'Seviye '+level),
         e('small',null,(s.xp%20)+' / 20 XP'),e('progress',{max:20,value:s.xp%20,'aria-label':'Seviye deneyimi'}),e(Stars,{xp:s.xp}))),
-    e('div',{className:'menu','aria-label':'Oyun menüsü'},menu.map(name=>
+    e('button',{className:'compact-menu-toggle','aria-controls':'game-menu','aria-expanded':menuOpen,
+      onClick:()=>menuSet(open=>!open)},menuOpen?'Menüyü kapat':'Menü'),
+    e('div',{id:'game-menu',className:'menu'+(menuOpen?' is-open':''),'aria-label':'Oyun menüsü'},menu.map(name=>
       e('button',{key:name,className:page===name?'selected':'','aria-current':page===name?'page':undefined,onClick:()=>P(name)},e(Photo,{tile:photos[name],className:'navigation-photo'}),ico(keys[name]),name))));
   const hud=e('header',{className:'hud'},
     e('div',{className:'vitals'},vital('Sağlık','health','heart'),vital('Tokluk','hunger','food'),
