@@ -1,4 +1,7 @@
-import {jobCatalog,economy,priceAt,wageAt,nextOffer} from './cycle.js';
+import {meals} from './experiences.js';
+import {mealEffects} from './balance.js';
+import {education,lifeEvents} from './future.js';
+import {jobCatalog,economy,priceAt,wageAt,nextOffer,jobGate} from './cycle.js';
 import {hungerDay,mineDay,extraCourses} from './growth.js';
 import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor} from './finance.js';
 import {projectIncome,worldDay,tally} from './world.js';
@@ -15,7 +18,7 @@ export const properties=[
   ['Galata Teras Penthouse',320000,10,1300],['Levent Metro Plaza',235000,11,980],
 ];
 export const facilities=[
-  ['Boğaz Metrobüs Hattı',62000,12,5,670,''],
+  ['Boğaz Metrobüs Hattı',46000000,12,95,215000,'srcBus'],
   ['Marmara Uçak Hangarı',245000,13,10,3100,'pilot'],
   ['Ambarlı Kargo Limanı',185000,14,9,2280,'captain'],
   ['Halkalı Tren Garı',128000,15,7,1400,''],
@@ -28,6 +31,9 @@ export const courses=[
   {id:'captain',name:'Gemi Kaptanlığı Belgesi',cost:17500,days:6,photo:'extra-17',
     question:'Seyir planında hangisi değerlendirilir?',choices:['Yalnızca geminin rengi','Yalnızca yolcu sayısı','Hava, rota ve seyir tehlikeleri'],answer:2},
   ...extraCourses,
+  ...education.map(([id,name,cost,days])=>({id,name,cost,days,photo:id==='aid'?'future-4':29,
+    question:'Oyun içi eğitim kaydını tamamlamak için hangisini seçmelisin?',
+    choices:['Belgeyi atla','Eğitimi tamamla ve değerlendirmeye gir','Başkasının belgesini kullan'],answer:1})),
   {id:'business',name:'İşletme Yönetimi Sertifikası',cost:3200,days:3,photo:'26',
     question:'Gelir ve gider arasındaki fark hangi sonucu verir?',choices:['Net sonucu','Mesafeyi','Oyuncu seviyesini'],answer:0},
 ];
@@ -98,9 +104,9 @@ export function seasonTable(sport,round,season=1,club){
 export function vipLevel(s){return vipTier(s.vipPoints);}
 export function workShift(s,day=s.day){
   const job=careers[s.job??0]||careers[0];
-  if(s.lastShift===day||s.energy<job[3])return s;
+  if(jobGate(s,job)||s.lastShift===day||s.energy<Math.ceil(job[3]*.65)||(s.unemployedUntil||0)>day||(s.leaveUntil||0)>=day)return s;
   const wage=wageAt(day,job[2]);
-  return tally({...s,lastWage:wage,cash:s.cash+wage,energy:s.energy-job[3],xp:s.xp+3*boostFactor(s),lastShift:day,shifts:(s.shifts||0)+1},'earned',wage);
+  return tally({...s,lastWage:wage,cash:s.cash+wage,energy:s.energy-Math.ceil(job[3]*.65),xp:s.xp+2*boostFactor(s),lastShift:day,shifts:(s.shifts||0)+1},'earned',wage);
 }
 export const creditLimit=s=>balanceSheet(s).available;
 export function payLoan(s,id,full=false){
@@ -112,7 +118,7 @@ export function payLoan(s,id,full=false){
 }
 export function nextDay(s){
   const day=s.day+1;
-  let v={...s,day,energy:cap(s.energy+27),hunger:cap(s.hunger-9),happy:cap(s.happy-2)};
+  let v={...s,day,energy:cap(s.energy+27),hunger:cap(s.hunger-4),happy:cap(s.happy-1)};
   for(const loan of s.loans||[]){
     if(day<loan.due)continue;
     if(s.autoPay&&v.cash>=Math.min(loan.installment,loan.balance))v=payLoan(v,loan.id);
@@ -123,7 +129,10 @@ export function nextDay(s){
   }
   const projects=(v.projects||[]).map(p=>p.ready<=day?mineDay(p):{project:p,income:0});
   const market=economy(day);
-  const production=projects.reduce((sum,{project,income})=>sum+Math.round(priceAt(day,projectIncome({...project,income}))*market.demand)
+  const production=projects.reduce((sum,{project,income})=>sum+Math.round(priceAt(day,projectIncome({...project,income}))*market.demand
+    *((v.research?.automation??Infinity)<=day?1.12:1)
+    *((v.research?.soil??Infinity)<=day&&['Tarım','Hayvancılık'].includes(project.category)?1.18:1)
+    *((v.research?.logistics??Infinity)<=day&&['Hava','Deniz','Lojistik'].includes(project.category)?1.15:1))
     -(project.ready<=day&&!project.paused?priceAt(day,project.materials||0):0),0);
   const income=production
     +(v.assets||[]).filter(a=>a.page==='Emlak'&&a.rent&&a.rented!==false&&day%30===0).reduce((sum,a)=>sum+priceAt(day,a.rent*30),0)
@@ -167,7 +176,11 @@ export function nextDay(s){
       market.crisis?'Ekonomik kriz başladı. İş teklifleri ve satış gelirleri düştü.':'Kriz sona erdi. Ücret ve satışlar toparlanıyor.';
     v={...v,messages:[update,...v.messages].slice(0,50)};
   }
-  return hungerDay(dailyFinance(worldDay(v)));
+  if(v.autoMeal&&v.hunger<=38){
+    const meal=[...meals].sort((a,b)=>b.hunger-a.hunger).find(m=>priceAt(day,m.cost)<=Math.min(v.cash*.07,850));
+    if(meal){const cost=priceAt(day,meal.cost);v=tally(mealEffects({...v,cash:v.cash-cost},meal),'spent',cost)}
+  }
+  return lifeEvents(s,hungerDay(dailyFinance(worldDay(v))));
 }
 const stockNames=['Marmara Teknoloji','Kuzey Metal','Güneş Elektrik','Haliç Lojistik','Bereket Gıda','Atlas Yapı','Pera Sağlık','Rota Ulaşım','Kıyı Perakende','Mercek Medya'];
 const sectors=['Holding','Grup','Yatırım','Global','Ticaret','Endüstri','Çözümler','Varlık','Sistemleri','Girişim'];

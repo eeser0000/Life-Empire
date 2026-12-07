@@ -133,4 +133,7 @@
  <path d="M15 15h4m3 0h3m-10 7h4m3 0h3m-10 7h4m3 0h3m7-13h4m-4 7h4m-4 7h4" stroke="#4fb8f8" stroke-width="3"/>
  <path d="M17 36h8v7h-8Z" fill="#223954"/>
 </symbol>
+<symbol id="contactsApp" viewBox="0 0 48 48"><rect x="7" y="4" width="34" height="40" rx="9" fill="#3895ed"/><path d="M35 8v32" stroke="#9bd4ff" stroke-width="2"/><circle cx="21" cy="18" r="6" fill="#e8f7ff"/><path d="M10 34q0-10 11-10t11 10" fill="#e8f7ff"/></symbol>
+<symbol id="privateApp" viewBox="0 0 48 48"><path fill="#9868ec" d="M7 7h34q4 0 4 5v19q0 5-4 5H24l-10 8v-8H7q-4 0-4-5V12q0-5 4-5"/><path fill="none" stroke="#fff" stroke-width="3" d="M20 22v-3a4 4 0 0 1 8 0v3"/><rect x="18" y="21" width="12" height="9" rx="2" fill="#fff"/></symbol>
+<symbol id="chatBubble" viewBox="0 0 48 48"><path d="M24 3a20 20 0 0 0-17 30L4 44l11-3A20 20 0 1 0 24 3Z" fill="#31d181" stroke="#ddffeb" stroke-width="2"/><circle cx="15" cy="24" r="2.5" fill="#fff"/><circle cx="24" cy="24" r="2.5" fill="#fff"/><circle cx="33" cy="24" r="2.5" fill="#fff"/></symbol>
 </svg>

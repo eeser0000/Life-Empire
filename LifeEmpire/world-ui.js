@@ -1,3 +1,4 @@
+import {levelFor} from './future.js';
 import {businessFees} from './balance.js';
 import {economy,priceAt} from './cycle.js';
 import React from 'https://esm.sh/react@18.3.1';
@@ -11,7 +12,7 @@ const stats=items=>e('div',{className:'exp-metrics'},items.map(([label,value])=>
  e('div',{className:'exp-stat',key:label},e('small',null,label),e('strong',null,value))));
 export function PlayerStats({s,vip}){
  const l=s.ledger||{};
- return stats([['Seviye',1+Math.floor(s.xp/20)],['Liderlik',leadership(s.xp).name],['VIP',vip],
+ return stats([['Seviye',levelFor(s.xp).level],['Liderlik',leadership(s.xp).name],['VIP',vip],
    ['Toplam XP',num(s.xp)],['Toplam para',price(s.cash+s.bank)],['Toplam harcama',price(l.spent||0)],
    ['Kazanılan para',price(l.earned||0)],['Uçuş puanı',num(l.flight||0)],['Deniz puanı',num(l.sea||0)],
    ['Tatil harcaması',price(l.vacation??s.travel?.spent??0)],['Yatırım harcaması',price(l.investment||0)],
@@ -29,22 +30,26 @@ export function Achievements({s,set,T}){
     },claimed||!unlocked));
  }));
 }
-export function Companies({s,set,act,T}){
+export function Companies({s,set,act,T,photoCity='İstanbul'}){
  const [name,Name]=React.useState('');
  const companies=s.companies||[];
- const incorporation=priceAt(s.day,businessFees.company);
+ const officeCost=priceAt(s.day,95000);
+ const incorporation=priceAt(s.day,140000);
+ const selected=companies.find(c=>(c.city||'İstanbul')===photoCity);
+ const permitted=photoCity==='İstanbul'||s.unlockedCities?.includes(photoCity);
  function create(){
+  if(selected||!permitted){T('Bu ilde yeni şirket kurulamıyor');return}
   const valid=name.trim().slice(0,28);
   if(valid.length<3){T('En az 3 karakterli bir şirket adı gir');return}
   if(companies.some(c=>c.name.toLocaleLowerCase('tr')===valid.toLocaleLowerCase('tr'))){T('Bu şirket adı kullanılıyor');return}
-  act(incorporation,v=>({...v,companies:[...(v.companies||[]),{id:String(Date.now()),name:valid,staff:{},capital:incorporation}],xp:v.xp+10}),()=>Name(''));
+  act(incorporation,v=>({...v,businessStage:v.businessStage??0,companies:[...(v.companies||[]),{id:String(Date.now()),name:valid,city:photoCity,staff:{},capital:incorporation}],xp:v.xp+10}),()=>Name(''));
  }
  const change=(id,updater)=>set(v=>({...v,companies:v.companies.map(c=>c.id===id?updater(c):c)}));
  return [
-  e('section',{className:'life-actions',key:'new'},e('div',null,e('h2',null,'Şirket kur'),e('p',null,'Kuruluş bedeli '+price(incorporation)+'. Maaşlar günlük tahsil edilir.')),
+  e('section',{className:'life-actions',key:'new'},e('div',null,e('h2',null,photoCity+' · Şirket kur'),e('p',null,'Kuruluş bedeli '+price(incorporation)+'. Maaşlar günlük tahsil edilir.')),
     e('form',{className:'exp-buttons',onSubmit:x=>{x.preventDefault();create()}},
       e('input',{value:name,onChange:x=>Name(x.target.value),maxLength:28,placeholder:'Şirket adı','aria-label':'Şirket adı'}),
-      e('button',{type:'submit'},'Şirketi kur'))),
+      e('button',{type:'submit',disabled:Boolean(selected)||!permitted},selected?'İlde şirket mevcut':!permitted?'İl kilitli':'Şirketi kur'))),
   s.liabilities>0&&e('section',{className:'life-actions',key:'debt'},e('span',null,'Ödenmemiş gider: '+price(s.liabilities)),
     click('Gideri öde',()=>set(v=>{
       const payment=Math.min(v.liabilities,v.cash);
@@ -56,7 +61,8 @@ export function Companies({s,set,act,T}){
       ()=>act(priceAt(s.day,businessFees.brand),v=>({...v,brand:v.companies[0].name,xp:v.xp+4})),Boolean(s.brand))),
   e('div',{className:'photo-grid',key:'companies'},companies.map(c=>
     e('article',{className:'modulecard',key:c.id},
-      e('h3',null,c.name),e('p',null,price(priceAt(s.day,companyGross(c))*economy(s.day).demand)+' / gün brüt gelir'),
+      e('h3',null,c.name),e('p',null,(c.city||'İstanbul')+' · '+(c.office?'Ofis satın alındı':'Ofis bulunmuyor')),
+      click(c.office?'Ofis aktif':'Şirket ofisi satın al · '+price(officeCost),()=>act(officeCost,v=>({...v,companies:v.companies.map(x=>x.id===c.id?{...x,office:true,capital:(x.capital||0)+officeCost}:x)})),Boolean(c.office)),e('p',null,price(priceAt(s.day,companyGross(c))*economy(s.day).demand)+' / gün brüt gelir'),
       e('p',null,price(priceAt(s.day,monthlyPayroll(c)))+' / ay maaş · günlük otomatik ödeme'),
       e('p',null,price(c.lastMaterials??Math.ceil(companyGross(c)*.19))+' / gün mal gideri · '+price(c.insured?78:0)+' / gün sigorta primi'),c.lastIncident&&e('p',null,'Son olay: '+c.lastIncident),
       ...roles.map(role=>{
@@ -65,7 +71,7 @@ export function Companies({s,set,act,T}){
         return e('div',{className:'staff-row',key:role.id},e('div',null,e('b',null,role.name+' · '+count),
           e('small',null,price(role.wage)+' / ay · '+role.effect)),
           click('İşe al',()=>change(c.id,current=>({...current,
-            staff:{...current.staff,[role.id]:Math.min(max,(current.staff?.[role.id]||0)+1)}})),count>=max),
+            staff:{...current.staff,[role.id]:Math.min(max,(current.staff?.[role.id]||0)+1)}})),count>=max||(!c.office&&role.id!=='worker')),
           click('Çıkar',()=>change(c.id,current=>({...current,
             staff:{...current.staff,[role.id]:Math.max(0,(current.staff?.[role.id]||0)-1)}})),count===0));
       }),

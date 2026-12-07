@@ -1,3 +1,4 @@
+import {worldPhase} from './future.js';
 export const cycleDays=180;
 export const dayDuration=90000;
 export const freeOfflineMs=60*60000;
@@ -7,11 +8,11 @@ export const jobCatalog=[
  ['Vardiya Sorumlusu',95,2300,28,13,24,'safety'],
  ['Operasyon Müdürü',240,4200,30,14,55,'business'],
  ['Genel Müdür',545,7500,32,15,115,'business'],
- ['Mutfak Yardımcısı',0,540,18,0,0,''],
- ['Şehir Kuryesi',12,710,22,1,3,''],
- ['Otobüs Şoförü',44,1620,25,4,12,'driver'],
+ ['Mutfak Yardımcısı',0,540,18,0,0,'hygiene'],
+ ['Şehir Kuryesi',12,710,22,1,3,'motor'],
+ ['Otobüs Şoförü',44,1620,25,4,12,['driver','srcBus','psycho']],
  ['Elektrik Bakım Teknisyeni',60,1910,25,5,16,'safety'],
- ['Tır Şoförü',78,2060,28,6,20,'truck'],
+ ['Tır Şoförü',78,2060,28,6,20,['truck','srcTruck','psycho']],
  ['Yazılım Uzmanı',130,2750,23,7,30,'business'],
  ['Şantiye Şefi',175,3340,29,8,41,'safety'],
  ['Uçak Bakım Teknisyeni',218,3850,27,9,49,'safety'],
@@ -22,17 +23,19 @@ export const jobCatalog=[
 export function economy(day=1){
  const period=Math.max(0,Math.floor((day-1)/cycleDays));
  const phase=((day-1)%90+90)%90;
- const crisis=phase>=42&&phase<60;
+ const disruption=worldPhase(day);
+ const crisis=Boolean(disruption);
  const inflation=1.035**period;
- return {period,crisis,phase,inflation,wageMultiplier:1.032**period*(crisis?.82:1),
-   demand:crisis?.83:phase>=60&&phase<76?1.03:1,nextReview:(period+1)*cycleDays+1};
+ return {period,crisis,phase,inflation,wageMultiplier:1.032**period*(disruption?.wage??1),
+   demand:disruption?.demand??(phase>=60&&phase<76?1.03:1),nextReview:(period+1)*cycleDays+1};
 }
 export const priceAt=(day,base)=>Math.max(0,Math.round(base*economy(day).inflation));
 export const wageAt=(day,base)=>Math.max(0,Math.round(base*economy(day).wageMultiplier));
 export function jobGate(s,job){
  if(s.xp<job[1])return job[1]+' XP gerekli';
  if((s.shifts||0)<job[5])return job[5]+' vardiya deneyimi gerekli';
- if(job[6]&&!s.licenses?.[job[6]])return 'Meslek belgesi gerekli';
+ if([job[6]].flat().filter(Boolean).some(id=>!s.licenses?.[id]))return 'Meslek belgeleri gerekli';
+ if((s.unemployedUntil||0)>s.day)return 'İşe dönüş süresi dolmadı';
  return '';
 }
 export function nextOffer(s){
@@ -62,5 +65,5 @@ export function holdingGate(s){
  return '';
 }
 export function isHolding(s){
- return Boolean(s.holding)||(s.projects||[]).some(p=>p.tier===3&&p.ready<=s.day);
+ return s.businessStage>=3||Boolean(s.holding)||(s.projects||[]).some(p=>p.tier===3&&p.ready<=s.day);
 }

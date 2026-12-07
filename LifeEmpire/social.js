@@ -1,3 +1,4 @@
+import {levelFor} from './future.js';
 import React from 'https://esm.sh/react@18.3.1';
 const e=React.createElement;
 async function api(path,data){
@@ -132,7 +133,7 @@ export function CommunityPage({page,community,openAccount,restore,s,addFriendBon
  if(status!=='online'&&page!=='Liderlik')return e('section',{className:'life-actions'},e('p',null,status==='checking'?'Bağlanıyor…':'Çevrimiçi sunucu bu yayında etkin değil.'));
  if(page==='Liderlik')return e('div',{className:'rank-room'},
   e('div',{className:'rank-heading'},e('span',{'aria-hidden':true},'♛'),e('div',null,e('h2',null,'Liderlik Sarayı'),e('p',null,status==='online'?'Canlı sıralama · İlk 100':'Kişisel istatistikler · Canlı sunucu kapalı'))),
-  e('div',{className:'finTabs'},[['xp','XP'],['vip','VIP'],['balance','Toplam para']].map(([id,label])=>
+  e('div',{className:'finTabs'},[['xp','XP'],['vip','VIP'],['balance','Toplam para'],['happy','Mutluluk']].map(([id,label])=>
     e('button',{key:id,className:rank===id?'selected':'',onClick:()=>Rank(id)},label))),
   e('p',null,'Haftalık XP, VIP ve para sıralamasında her grubun ilk 100 oyuncusu elmas kazanır.'),
   rewards.some(reward=>!reward.claimed)&&e('button',{disabled:busy,onClick:()=>submit(async()=>{
@@ -147,10 +148,10 @@ export function CommunityPage({page,community,openAccount,restore,s,addFriendBon
   err&&e('p',{role:'status'},err),
   e('div',{className:'rank-list'},board.length?board.map((row,i)=>e('article',{className:'rank-row rank-'+(i+1),key:row.handle},
     e('b',null,i<3?['♛','◆','▲'][i]:'#'+(i+1)),
-    e('div',null,e('strong',null,row.name||'@'+row.handle),e('small',null,'Seviye '+(1+Math.floor(row.xp/20))+' · VIP '+row.vip)),
-    e('span',null,rank==='balance'?row.balance.toLocaleString('tr-TR')+' ₺':rank==='vip'?row.vip+' VIP':row.xp+' XP'),
+    e('div',null,e('strong',null,row.name||'@'+row.handle),e('small',null,'Seviye '+(levelFor(row.xp).level)+' · VIP '+row.vip)),
+    e('span',null,rank==='balance'?row.balance.toLocaleString('tr-TR')+' ₺':rank==='vip'?row.vip+' VIP':rank==='happy'?row.happy+'%':row.xp+' XP'),
     e('small',null,row.prize+' elmas'))):e('article',{className:'rank-row'},
-    e('b',null,'—'),e('strong',null,s.name||'Oyuncu'),e('span',null,s.xp+' XP'))));
+    e('b',null,'—'),e('strong',null,s.name||'Oyuncu'),e('span',null,rank==='happy'?s.happy+'%':s.xp+' XP'))));
  const friendRows=directory&&me.handle&&e('div',{className:'contact-list'},
    contacts.map(friend=>e('div',{key:friend.handle,className:'objective'},
       e('strong',null,'@'+friend.handle),

@@ -782,3 +782,27 @@ select { color:var(--text); background:#0c263d; border:1px solid var(--edge); bo
 .phone-screen .province-split { grid-template-columns:minmax(0,1fr); }
 .spotify-player { width:100%; min-height:150px; border:0; }
 [data-page="Mağaza"] .modulecard > .photo { height:5rem; border-radius:.55rem; }
+.setting-toggle { padding:.2rem; width:3.5rem; height:1.95rem; flex:0 0 auto; border-radius:2rem; background:#7a8291; border:1px solid #9da7b3; }
+.setting-toggle span { display:block; width:1.45rem; height:1.45rem; border-radius:50%; background:#fff; transition:transform .16s ease; }
+.setting-toggle[aria-checked=true] { background:#32a7e7; border-color:#6ed3ff; }
+.setting-toggle[aria-checked=true] span { transform:translateX(1.53rem); }
+.profile-vip { color:#ffde86; border-radius:.4rem; padding:0 .25rem; border:1px solid #bb8b4e; background:#3f2a17; }
+.founder-over-portrait { position:absolute; left:.4rem; top:.25rem; background:#293a63; border:1px solid #e3ba76; border-radius:.4rem; padding:.08rem .27rem; font-size:.65rem; color:#ffdc9d; z-index:1; }
+.device-app-icon[data-tone=contactsApp] { background:#206ed2; }
+.device-app-icon[data-tone=privateApp] { background:#5e3298; }
+.device-app-icon[data-tone=chatBubble] { background:#17694b; }
+.economy-news { width:100%; text-align:left; }
+.economy-news small { display:block; white-space:normal; }
+.news-edition { width:100%; display:grid; gap:.45rem; color:#172941; background:#eeece3; padding:.72rem; border-radius:.55rem; }
+.news-edition header { border-bottom:2px solid #92794c; padding-bottom:.32rem; }
+.news-edition article { padding:.45rem; border-bottom:1px solid #aab2b7; }
+.news-edition article p { margin:.3rem 0; }
+.news-edition button { color:#f7f9ff; }
+.incident-photo { height:clamp(3.6rem,22vh,9.5rem); margin-bottom:.4rem; border-radius:.6rem; }
+.opening-montage { position:absolute; inset:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); opacity:0; animation:opening-ready .65s 2.02s ease forwards; }
+.opening-montage img { width:100%; height:100%; object-fit:cover; filter:brightness(.52); opacity:0; animation:opening-piece .6s calc(2.1s + var(--frame)*.16s) both; }
+.opening .opening-loading { position:relative; z-index:1; text-shadow:0 2px 8px #000; }
+@media(prefers-reduced-motion:reduce){.opening-montage,.opening-montage img{animation:none;opacity:1}}
+.rank-1 { border-color:#f8d575; background:linear-gradient(100deg,#76501e,#20394e 80%); }
+.rank-2 { border-color:#c4d6ea; background:linear-gradient(100deg,#495f78,#20394e 80%); }
+.rank-3 { border-color:#d49769; background:linear-gradient(100deg,#654232,#20394e 80%); }

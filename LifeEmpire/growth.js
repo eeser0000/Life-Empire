@@ -27,13 +27,13 @@ export const extraCourses=[
    question:'Daire kiraya verilmeden önce hangi kayıt özellikle yararlıdır?',choices:['Kiracının sosyal medya şifresi','Binanın rastgele rengi','Kira şartları ve dairenin teslim durumu'],answer:2},
 ];
 export const bids=[
- {name:'Mahalle bakım sözleşmesi',type:'Yerel',cost:38000,days:7,reward:4900,xp:0},
- {name:'Depo tedarik sözleşmesi',type:'Ticari',cost:98000,days:10,reward:14500,xp:12},
- {name:'İETT hat işletme ihalesi',type:'Kamu',cost:210000,days:16,reward:38000,xp:24,iett:true},
- {name:'İstanbul okul lojistiği',type:'Kamu',cost:325000,days:20,reward:57000,xp:50,company:true},
- {name:'Marmara liman bakım ihalesi',type:'Kamu',cost:450000,days:24,reward:80000,xp:70,company:true},
- {name:'Berlin depo sözleşmesi',type:'Uluslararası',cost:720000,days:29,reward:138000,xp:95,passport:true,company:true},
- {name:'Dubai bölgesel taşımacılık ihalesi',type:'Uluslararası',cost:1100000,days:35,reward:240000,xp:145,passport:true,company:true},
+ {name:'Mahalle bakım sözleşmesi',type:'Yerel',cost:152000,days:7,reward:4900,xp:0},
+ {name:'Depo tedarik sözleşmesi',type:'Ticari',cost:392000,days:10,reward:14500,xp:12},
+ {name:'İETT hat işletme ihalesi',type:'Kamu',cost:840000,days:16,reward:38000,xp:24,iett:true},
+ {name:'İstanbul okul lojistiği',type:'Kamu',cost:1300000,days:20,reward:57000,xp:50,company:true},
+ {name:'Marmara liman bakım ihalesi',type:'Kamu',cost:1800000,days:24,reward:80000,xp:70,company:true},
+ {name:'Berlin depo sözleşmesi',type:'Uluslararası',cost:2880000,days:29,reward:138000,xp:95,passport:true,company:true},
+ {name:'Dubai bölgesel taşımacılık ihalesi',type:'Uluslararası',cost:4400000,days:35,reward:240000,xp:145,passport:true,company:true},
 ];
 export function hungerDay(s){
  const messages=[];
@@ -47,7 +47,7 @@ export function hungerDay(s){
   messages.push('Hareket zamanı · Fazla tokluk birikti. Spor yaparak azaltabilirsin.');
  }
  const fullness=Math.max(0,(s.fullness||0)-5);
- return {...v,fullness,health:s.hunger===0?Math.max(0,s.health-4):s.health,messages:[...messages,...s.messages].slice(0,50)};
+ return {...v,fullness,health:s.hunger===0?Math.max(0,s.health-2):s.health,messages:[...messages,...s.messages].slice(0,50)};
 }
 export const inventoryRemaining=p=>p.reserve==null?null:Math.max(0,p.remaining??p.reserve);
 export function mineDay(p){

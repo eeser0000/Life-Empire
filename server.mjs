@@ -28,6 +28,10 @@ db.exec(`
  CREATE TABLE IF NOT EXISTS rewards(period INTEGER NOT NULL, category TEXT NOT NULL, uid INTEGER NOT NULL,
   place INTEGER NOT NULL, diamonds INTEGER NOT NULL, claimed INTEGER DEFAULT 0, PRIMARY KEY(period,category,uid));
 `);
+if(!db.prepare('PRAGMA table_info(users)').all().some(column=>column.name==='happy')){
+ db.exec('ALTER TABLE users ADD COLUMN happy INTEGER NOT NULL DEFAULT 0');
+ db.exec("UPDATE users SET happy=MIN(100,MAX(0,COALESCE(json_extract(save,'$.happy'),0))) WHERE save IS NOT NULL");
+}
 const sql=(q,...args)=>db.prepare(q).get(...args);
 const rows=(q,...args)=>db.prepare(q).all(...args);
 const run=(q,...args)=>db.prepare(q).run(...args);
@@ -88,11 +92,11 @@ if(/^[-_a-z0-9]{3,20}$/.test(founderHandle)&&founderPassword?.length>=10){
   founderId=Number(run('INSERT INTO users(handle,salt,password) VALUES(?,?,?)',founderHandle,salt,password).lastInsertRowid);
  }
 }
-const leaderGroups={xp:'xp',vip:'vip',balance:'balance'};
+const leaderGroups={xp:'xp',vip:'vip',balance:'balance',happy:'happy'};
 const week=7*86400000;
 const gemsFor=position=>position===1?300:position===2?200:position===3?120:position<=10?55:position<=25?30:position<=50?16:8;
 function standings(metric){
- return rows('SELECT id,handle,name,xp,vip,balance FROM users WHERE revision>0 AND id<>? ORDER BY '+metric+' DESC,xp DESC,id LIMIT 100',founderId);
+ return rows('SELECT id,handle,name,xp,vip,balance,happy FROM users WHERE revision>0 AND id<>? ORDER BY '+metric+' DESC,xp DESC,id LIMIT 100',founderId);
 }
 function sweepSeason(){
  const period=Math.floor(Date.now()/week);
@@ -220,8 +224,8 @@ async function api(req,res,path,url){
   const s=data.save;
   const revision=integer(data.revision);
   const vip=vipTier(integer(s.vipPoints));
-  const result=run('UPDATE users SET save=?,revision=revision+1,xp=?,balance=?,vip=?,name=? WHERE id=? AND revision=?',
-    JSON.stringify(s),integer(s.xp,1e9),integer(s.cash+s.bank),vip,typeof s.name==='string'?s.name.slice(0,24):null,user,revision);
+  const result=run('UPDATE users SET save=?,revision=revision+1,xp=?,balance=?,vip=?,name=?,happy=? WHERE id=? AND revision=?',
+    JSON.stringify(s),integer(s.xp,1e9),integer(s.cash+s.bank),vip,typeof s.name==='string'?s.name.slice(0,24):null,integer(s.happy,100),user,revision);
   if(!result.changes)problem(409,'Başka cihazda daha yeni kayıt var. Yüklemek için tekrar giriş yap.');
   broadcast('rank');return send(res,200,{revision:revision+1});
  }

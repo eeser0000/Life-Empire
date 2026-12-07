@@ -1,5 +1,8 @@
 export const cityShelves=[["İstanbul","Ankara","İzmir","Bursa","Tekirdağ","Sakarya","Antalya","Trabzon","Edirne","Eskişehir","Gaziantep","Nevşehir","Konya","Van","Rize","Kars"],["Adana","Adıyaman","Afyonkarahisar","Ağrı","Amasya","Artvin","Aydın","Balıkesir","Bilecik","Bingöl","Bitlis","Bolu","Burdur","Çanakkale","Çankırı","Çorum"],["Denizli","Diyarbakır","Elazığ","Erzincan","Erzurum","Giresun","Gümüşhane","Hakkari","Hatay","Isparta","Mersin","Kastamonu","Kayseri","Kırklareli","Kırşehir","Kocaeli"],["Kütahya","Malatya","Manisa","Kahramanmaraş","Mardin","Muğla","Muş","Niğde","Ordu","Samsun","Siirt","Sinop","Sivas","Tokat","Tunceli","Şanlıurfa"],["Uşak","Yozgat","Zonguldak","Aksaray","Bayburt","Karaman","Kırıkkale","Batman","Şırnak","Bartın","Ardahan","Iğdır","Yalova","Karabük","Kilis","Osmaniye","Düzce"]];
 export function cityStyle(name){
+ const featured=['Balıkesir','Ankara','İzmir','Bursa'].indexOf(name);
+ if(featured>=0)return {backgroundImage:'url('+new URL('./assets/cities/future-'+featured+'.webp',import.meta.url).href+')',
+   backgroundSize:'cover',backgroundPosition:'center'};
  for(const [index,shelf] of cityShelves.entries()){
   const tile=shelf.indexOf(name);
   if(tile<0)continue;

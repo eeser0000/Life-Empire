@@ -5,7 +5,7 @@ export const gainHappiness=(s,n)=>({...s,happy:Math.min(100,s.happy+n)});
 export function mealEffects(s,meal){
  const fullness=Math.max(0,s.hunger+meal.hunger-100);
  const served=s.foodDay===s.day?s.foodCount||0:0;
- return {...s,foodDay:s.day,foodCount:served+1,
+ return {...s,overateAt:s.hunger>=100?s.day:s.overateAt,foodDay:s.day,foodCount:served+1,
   hunger:Math.min(100,s.hunger+meal.hunger),fullness:Math.min(100,(s.fullness||0)+fullness),
   happy:Math.max(0,Math.min(100,s.happy+(served===0&&s.hunger<=65?Math.min(5,meal.happy):0)-(fullness>20?2:0)))};
 }
