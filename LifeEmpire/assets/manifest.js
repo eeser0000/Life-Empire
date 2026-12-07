@@ -1,0 +1,1 @@
+export const assets={icons:{},backgrounds:{},panels:{},phones:{},characters:{},properties:{},vehicles:{},businesses:{},maps:{},effects:{},intro:{},sounds:{}};export function asset(group,key){return assets[group]?.[key]||null}export const phoneModels=[{name:'Nova A1',price:3500,color:'#345a78'},{name:'Empire Pro',price:18000,color:'#bba77d'}];
