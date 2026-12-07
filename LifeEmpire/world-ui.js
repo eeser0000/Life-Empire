@@ -1,3 +1,4 @@
+import {businessFees} from './balance.js';
 import {economy,priceAt} from './cycle.js';
 import React from 'https://esm.sh/react@18.3.1';
 import {inventoryRemaining} from './growth.js';
@@ -31,7 +32,7 @@ export function Achievements({s,set,T}){
 export function Companies({s,set,act,T}){
  const [name,Name]=React.useState('');
  const companies=s.companies||[];
- const incorporation=priceAt(s.day,18000);
+ const incorporation=priceAt(s.day,businessFees.company);
  function create(){
   const valid=name.trim().slice(0,28);
   if(valid.length<3){T('En az 3 karakterli bir şirket adı gir');return}
@@ -49,6 +50,10 @@ export function Companies({s,set,act,T}){
       const payment=Math.min(v.liabilities,v.cash);
       return tally({...v,liabilities:v.liabilities-payment,cash:v.cash-payment},'spent',payment);
     }),s.cash<=0)),
+  companies.length>0&&e('section',{className:'life-actions',key:'brand'},
+    e('div',null,e('h2',null,'Marka tescili'),e('p',null,s.brand?'Tescilli marka: '+s.brand:'İhaleler ve Holding başvurusu için gerekli.')),
+    click(s.brand?'Tescil tamamlandı':'İlk şirketin markasını tescille · '+price(priceAt(s.day,businessFees.brand)),
+      ()=>act(priceAt(s.day,businessFees.brand),v=>({...v,brand:v.companies[0].name,xp:v.xp+4})),Boolean(s.brand))),
   e('div',{className:'photo-grid',key:'companies'},companies.map(c=>
     e('article',{className:'modulecard',key:c.id},
       e('h3',null,c.name),e('p',null,price(priceAt(s.day,companyGross(c))*economy(s.day).demand)+' / gün brüt gelir'),

@@ -50,3 +50,21 @@ export function PhoneHome({s,owned,apps,ico,open,shop}){
     return app&&e('button',{key:name,onClick:()=>open(name,true),'aria-label':'Hızlı aç: '+name},name);
   })));
 }
+export function SpotifyApp({mute}){
+ const [value,Value]=React.useState(''),[embed,Embed]=React.useState('');
+ let source='';
+ try{
+   const u=new URL(value.trim());
+   if(u.origin==='https://open.spotify.com'&&/^\/(track|album|artist|playlist|episode|show)\/[a-zA-Z0-9]{12,32}\/?$/.test(u.pathname))
+     source=u.pathname.replace(/\/$/,'');
+ }catch{}
+ return e('article',{className:'video-app modulecard'},
+  e('h2',null,'Spotify'),
+  e('form',{className:'video-controls',onSubmit:x=>{x.preventDefault();if(source){mute();Embed(source)}}},
+   e('input',{type:'search','aria-label':'Spotify bağlantısı veya arama',placeholder:'Bağlantı yapıştır veya ara',value,onChange:x=>Value(x.target.value)}),
+   source&&e('button',{type:'submit'},'Telefonda aç'),
+   value.trim()&&e('a',{className:'action-link',target:'_blank',rel:'noopener noreferrer',
+     href:source?'https://open.spotify.com'+source:'https://open.spotify.com/search/'+encodeURIComponent(value.trim())},'Spotify’da aç')),
+  embed&&e('iframe',{className:'spotify-player',title:'Spotify oynatıcı',src:'https://open.spotify.com/embed'+embed,
+   allow:'autoplay; encrypted-media; clipboard-write; picture-in-picture',referrerPolicy:'strict-origin-when-cross-origin'}));
+}

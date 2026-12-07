@@ -52,7 +52,9 @@ export function advanceClock(s,now,offline,step){
  return {...current,nextDayAt,...(offline?{lastOfflineDays:count}:{})};
 }
 export function holdingGate(s){
- if(s.xp<180)return '180 XP gerekli';
+ if(s.xp<260)return '260 XP gerekli';
+ if((s.shifts||0)<85)return '85 vardiya deneyimi gerekli';
+ if(!s.brand)return 'Marka tescili gerekli';
  if(!(s.companies||[]).length)return 'Önce bir şirket kur';
  const active=(s.projects||[]).filter(p=>p.ready<=s.day);
  if(!active.some(p=>p.tier>=2||p.category==='Plaza'||/Plaza|İş Merkezleri/.test(p.name)))return 'Faaliyette bir kurumsal plaza gerekli';

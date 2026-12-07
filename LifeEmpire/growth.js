@@ -27,13 +27,13 @@ export const extraCourses=[
    question:'Daire kiraya verilmeden önce hangi kayıt özellikle yararlıdır?',choices:['Kiracının sosyal medya şifresi','Binanın rastgele rengi','Kira şartları ve dairenin teslim durumu'],answer:2},
 ];
 export const bids=[
- {name:'Mahalle bakım sözleşmesi',type:'Yerel',cost:2500,days:4,reward:520,xp:0},
- {name:'Depo tedarik sözleşmesi',type:'Ticari',cost:10000,days:6,reward:2100,xp:12},
- {name:'İETT hat işletme ihalesi',type:'Kamu',cost:24000,days:9,reward:6800,xp:24,iett:true},
- {name:'İstanbul okul lojistiği',type:'Kamu',cost:48000,days:14,reward:15800,xp:50,company:true},
- {name:'Marmara liman bakım ihalesi',type:'Kamu',cost:85000,days:16,reward:28000,xp:70,company:true},
- {name:'Berlin depo sözleşmesi',type:'Uluslararası',cost:135000,days:19,reward:44000,xp:95,passport:true,company:true},
- {name:'Dubai bölgesel taşımacılık ihalesi',type:'Uluslararası',cost:290000,days:26,reward:105000,xp:145,passport:true,company:true},
+ {name:'Mahalle bakım sözleşmesi',type:'Yerel',cost:38000,days:7,reward:4900,xp:0},
+ {name:'Depo tedarik sözleşmesi',type:'Ticari',cost:98000,days:10,reward:14500,xp:12},
+ {name:'İETT hat işletme ihalesi',type:'Kamu',cost:210000,days:16,reward:38000,xp:24,iett:true},
+ {name:'İstanbul okul lojistiği',type:'Kamu',cost:325000,days:20,reward:57000,xp:50,company:true},
+ {name:'Marmara liman bakım ihalesi',type:'Kamu',cost:450000,days:24,reward:80000,xp:70,company:true},
+ {name:'Berlin depo sözleşmesi',type:'Uluslararası',cost:720000,days:29,reward:138000,xp:95,passport:true,company:true},
+ {name:'Dubai bölgesel taşımacılık ihalesi',type:'Uluslararası',cost:1100000,days:35,reward:240000,xp:145,passport:true,company:true},
 ];
 export function hungerDay(s){
  const messages=[];

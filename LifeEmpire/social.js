@@ -65,9 +65,10 @@ export function Accounts({community,s,restore}){
     e('button',{type:'submit',value:'register',disabled:busy},'Hesap aç')),
    note&&e('p',{role:'status'},note));
 }
-export function CommunityPage({page,community,openAccount,restore,s}){
+export function CommunityPage({page,community,openAccount,restore,s,addFriendBonus}){
  const [messages,Messages]=React.useState([]),[contacts,Contacts]=React.useState([]),[draft,Draft]=React.useState('');
  const [handle,Handle]=React.useState(''),[peer,Peer]=React.useState(''),[err,ErrorText]=React.useState('');
+ const [giftAmount,GiftAmount]=React.useState(25),[gifts,Gifts]=React.useState({history:[],pending:0});
  const [rank,Rank]=React.useState('xp'),[board,Board]=React.useState([]),[busy,Busy]=React.useState(false),[rewards,Rewards]=React.useState([]);
  const {me,event,status,count}=community;
  const channel=page==='Küresel Sohbet'?'world':page==='Empire Akış'?'feed':'direct';
@@ -86,9 +87,16 @@ export function CommunityPage({page,community,openAccount,restore,s}){
          }
        }else if(directory&&me.handle){
          const value=await api('contacts');
-         if(alive)Contacts(value);
+         if(alive){
+           Contacts(value);
+           value.filter(friend=>friend.incoming&&friend.chosen).forEach(friend=>addFriendBonus?.(friend.handle));
+         }
+         if(page==='Hediye'){
+           const value=await api('gifts');
+           if(alive)Gifts(value);
+         }
        }
-       if(channel!=='direct'||(peer&&directory&&me.handle)){
+       if(page!=='Hediye'&&(channel!=='direct'||(peer&&directory&&me.handle))){
          const suffix=channel==='direct'?'?peer='+encodeURIComponent(peer):'';
          const value=await api(channel+suffix);
          if(alive)Messages(value.posts);
@@ -102,8 +110,28 @@ export function CommunityPage({page,community,openAccount,restore,s}){
    Busy(true);ErrorText('');
    try{await operation()}catch(error){ErrorText(error.message)}finally{Busy(false)}
  }
- if(status!=='online')return e('section',{className:'life-actions'},e('p',null,status==='checking'?'Bağlanıyor…':'Çevrimiçi sunucu bu yayında etkin değil.'));
- if(page==='Liderlik')return e('div',{className:'exp-table'},
+ if(page==='Hediye'&&status==='online'&&me.handle){
+  const friends=contacts.filter(friend=>friend.incoming&&friend.chosen);
+  async function sendGift(claim=false){
+   const saved=await api('save',{save:s,revision:me.revision});
+   community.Me({...me,revision:saved.revision,save:s});
+   const result=await api(claim?'gifts/claim':'gifts',{revision:saved.revision,peer,amount:giftAmount});
+   if(restore(result.save))community.Me({...me,revision:result.revision,save:result.save});
+   Gifts(await api('gifts'));
+  }
+  return e('div',{className:'community-panel'},
+    e('p',null,'Karşılıklı arkadaşlarına 10–100 ₺ oyun parası gönderebilirsin. Günlük sınır 250 ₺.'),
+    e('select',{'aria-label':'Hediye alıcısı',value:peer,onChange:x=>Peer(x.target.value)},e('option',{value:''},'Arkadaş seç'),
+      friends.map(friend=>e('option',{key:friend.handle,value:friend.handle},'@'+friend.handle))),
+    e('label',null,giftAmount+' ₺',e('input',{type:'range',min:10,max:100,value:giftAmount,onChange:x=>GiftAmount(Number(x.target.value)),'aria-label':'Hediye tutarı'})),
+    e('button',{disabled:busy||!peer,onClick:()=>submit(()=>sendGift())},'Oyun parası gönder'),
+    e('button',{disabled:busy||gifts.pending<=0,onClick:()=>submit(()=>sendGift(true))},'Hediyeleri al · '+gifts.pending+' ₺'),
+    ...gifts.history.map(item=>e('p',{key:item.id},(item.incoming?'@'+item.sender+' → sen':'Sen → @'+item.recipient)+' · '+item.amount+' ₺'+(item.incoming&&!item.claimed?' · Bekliyor':''))),
+    err&&e('p',{role:'status'},err));
+ }
+ if(status!=='online'&&page!=='Liderlik')return e('section',{className:'life-actions'},e('p',null,status==='checking'?'Bağlanıyor…':'Çevrimiçi sunucu bu yayında etkin değil.'));
+ if(page==='Liderlik')return e('div',{className:'rank-room'},
+  e('div',{className:'rank-heading'},e('span',{'aria-hidden':true},'♛'),e('div',null,e('h2',null,'Liderlik Sarayı'),e('p',null,status==='online'?'Canlı sıralama · İlk 100':'Kişisel istatistikler · Canlı sunucu kapalı'))),
   e('div',{className:'finTabs'},[['xp','XP'],['vip','VIP'],['balance','Toplam para']].map(([id,label])=>
     e('button',{key:id,className:rank===id?'selected':'',onClick:()=>Rank(id)},label))),
   e('p',null,'Haftalık XP, VIP ve para sıralamasında her grubun ilk 100 oyuncusu elmas kazanır.'),
@@ -117,8 +145,12 @@ export function CommunityPage({page,community,openAccount,restore,s}){
     }
   })},'Bekleyen elmas ödüllerini al'),
   err&&e('p',{role:'status'},err),
-  e('table',null,e('thead',null,e('tr',null,...['#','Oyuncu','Seviye','XP','VIP','Para','Elmas ödülü'].map(text=>e('th',{key:text},text)))),
-    e('tbody',null,board.map((row,i)=>e('tr',{key:row.handle},...[i+1,row.name||'@'+row.handle,1+Math.floor(row.xp/20),row.xp,row.vip,row.balance.toLocaleString('tr-TR')+' ₺',row.prize].map((value,j)=>e('td',{key:j},value)))))));
+  e('div',{className:'rank-list'},board.length?board.map((row,i)=>e('article',{className:'rank-row rank-'+(i+1),key:row.handle},
+    e('b',null,i<3?['♛','◆','▲'][i]:'#'+(i+1)),
+    e('div',null,e('strong',null,row.name||'@'+row.handle),e('small',null,'Seviye '+(1+Math.floor(row.xp/20))+' · VIP '+row.vip)),
+    e('span',null,rank==='balance'?row.balance.toLocaleString('tr-TR')+' ₺':rank==='vip'?row.vip+' VIP':row.xp+' XP'),
+    e('small',null,row.prize+' elmas'))):e('article',{className:'rank-row'},
+    e('b',null,'—'),e('strong',null,s.name||'Oyuncu'),e('span',null,s.xp+' XP'))));
  const friendRows=directory&&me.handle&&e('div',{className:'contact-list'},
    contacts.map(friend=>e('div',{key:friend.handle,className:'objective'},
       e('strong',null,'@'+friend.handle),

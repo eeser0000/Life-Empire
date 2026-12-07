@@ -2,9 +2,7 @@ import React from 'https://esm.sh/react@18.3.1';
 import {openingSound} from './audio.js';
 const e=React.createElement;
 export function Intro(){
- const [open,Open]=React.useState(()=>{
-  try{return !sessionStorage.getItem('life-intro-v3')}catch{return true}
- });
+ const [open,Open]=React.useState(true);
  const sounded=React.useRef(false);
  React.useEffect(()=>{
   if(!open)return;
@@ -12,7 +10,6 @@ export function Intro(){
   return ()=>clearTimeout(id);
  },[open]);
  function close(){
-  try{sessionStorage.setItem('life-intro-v3','seen')}catch{}
   Open(false);
  }
  if(!open)return null;

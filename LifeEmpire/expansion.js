@@ -1,3 +1,4 @@
+import {businessFees,hardPrice} from './balance.js';
 import React from 'https://esm.sh/react@18.3.1';
 import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap} from './economy.js';
 import {projects as worldProjects,tripModes,tally} from './world.js';
@@ -28,6 +29,7 @@ const settings=[
  ['quiet','Bildirim işaretini gizle','Üst paneldeki bildirim sayacını gizle.'],
 ];
 export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen,open,sound,founder,holdingFocus,audioSettings}){
+  const [careerFilter,CareerFilter]=React.useState('Uygun işler'),[shopCategory,ShopCategory]=React.useState('Oyun içi');
   const [filter,Filter]=React.useState('Tümü');
   const [sport,Sport]=React.useState('football');
   const [team,Team]=React.useState(0);
@@ -55,7 +57,8 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
       e('div',{className:'exp-buttons'},
         button(s.autoShift===false?'Otomatiği aç':'Otomatiği kapat',()=>set(v=>({...v,autoShift:v.autoShift===false}))),
         button('Bugün çalış',()=>set(workShift),s.lastShift===s.day||s.energy<shift[3]))),
-      grid(careers.map((job,i)=>({job,i})).sort((a,b)=>a.job[2]-b.job[2]).map(({job,i})=>{
+      e('div',{className:'finTabs',key:'job-filters'},['Uygun işler','Tüm meslekler'].map(name=>e('button',{key:name,className:careerFilter===name?'selected':'',onClick:()=>CareerFilter(name)},name))),
+      grid(careers.map((job,i)=>({job,i})).filter(({job,i})=>careerFilter==='Tüm meslekler'||i===selected||!jobGate(s,job)).sort((a,b)=>a.job[2]-b.job[2]).map(({job,i})=>{
         const [name,xp,base,energy,visual,experience]=job;
         const gate=jobGate(s,job);
         return e(Card,{key:name,title:name,tile:'career-'+visual,cost:wageAt(s.day,base),costLabel:' / vardiya',
@@ -71,7 +74,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
     return [
       title(housing?'İstanbul Emlak Portföyü':'İstanbul Araç Galerisi',housing?'Kiralar 30 oyun gününde bir kasaya eklenir.':'Araç sahibi olmak yurt içi seyahat fiyatını %15 düşürür.'),
       grid(catalog.map(([name,base,tile,rent])=>{
-        const cost=priceAt(s.day,base);
+        const cost=priceAt(s.day,base*(housing?1.6:1.55));
         const owned=assets.find(item=>item.page===page&&item.name===name);
         return e('div',{key:name,className:'property-wrapper'},
           itemPhoto(Card,name,housing?photo(tile):'product-'+tile,cost,
@@ -172,7 +175,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
       {name:'Levent Holding Merkezi',cost:250000,tile:'investment-8',category:'Plaza',days:10,income:2880,site:2},
     ];
     const projects=s.projects||[], active=projects.filter(p=>p.ready<=s.day), holding=isHolding(s), gate=holdingGate(s);
-    const qualification=priceAt(s.day,160000);
+    const qualification=priceAt(s.day,businessFees.holding);
     const group=holding?'Holding':active.some(p=>p.tier===2)?'Kurumsal Plaza':active.some(p=>p.tier===1)?'Fabrika ve Atölye':'Mahalle İşletmesi';
     const categories=['Tümü',...new Set(expanded.map(item=>item.category).filter(Boolean))];
     return [
@@ -190,14 +193,16 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
         e('button',{key:name,className:investmentCategory===name?'selected':'',onClick:()=>InvestmentCategory(name)},name))),
       holdingPane==='Yatırımlar'&&grid(expanded.filter(p=>investmentCategory==='Tümü'||p.category===investmentCategory).map(p=>{
         const own=projects.find(item=>item.name===p.name);
-        const restriction=(p.tier===3||p.foreign||p.company)&&!holding?'Holding gerekli':
+        const needsHolding=p.tier===1||p.tier===3||p.foreign||p.company||p.tender||Boolean(p.reserve)||/Fabrika|Üretim Tesisi|Hangar|Liman|Metrobüs|Filo|Tren Garı/.test(p.name);
+        const restriction=needsHolding&&!holding?'Holding gerekli':
+          !s.brand&&priceAt(s.day,p.cost)>=60000?'Marka tescili gerekli':
           p.tier&&s.xp<tiers[p.tier].xp?tiers[p.tier].xp+' XP gerekli':
           p.foreign&&!s.passport?'Pasaport gerekli':
           p.company&&!(s.companies||[]).length?'Önce şirket kur':
           p.tender&&!s.wonIett?'İETT ihalesini kazan':
           p.license&&!s.licenses?.[p.license]?'Belge gerekli':'';
         const allowed=!restriction;
-        const price=priceAt(s.day,p.cost*(1-vipLevel(s)*.02));
+        const price=priceAt(s.day,p.cost*hardPrice(p)*(1-vipLevel(s)*.02));
         return itemPhoto(Card,p.name,p.tile,price,
           own?(own.ready>s.day?'Kalan '+(own.ready-s.day)+' gün':'Faaliyette')+' · '+cash(priceAt(s.day,p.income))+' / gün':
           p.days+' gün inşaat · '+cash(priceAt(s.day,p.income))+' brüt / gün'
@@ -240,13 +245,20 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
       }});
     }
     const building=(s.projects||[]).filter(p=>p.ready>s.day).sort((a,b)=>a.ready-b.ready)[0];
-    const paid=e('div',{className:'photo-grid',key:'paid'},bundles.map(bundle=>e('article',{className:'modulecard',key:bundle.id},
-      e('h3',null,bundle.name),e('p',null,bundle.description),
-      e('p',null,new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'}).format(bundle.price)+(bundle.id==='offline30'||bundle.id==='noads30'?' / ay':'')),
-      button('Ödeme henüz açık değil',()=>{},true))));
-    if(page==='Oyuna Destek')return [title('Oyuna Destek','Paket kataloğu hazır. Ödeme bağlantısı henüz etkin değil.'),paid];
+    const categoryFor=id=>id.startsWith('diamond')||id==='cash'?'Para ve Elmas':id.startsWith('boost')?'Hızlandırma':
+      ['offline30','noads30'].includes(id)?'Abonelik':'Ayrıcalıklar';
+    const art={diamond:0,cash:1,badge:3,chat:3,boost:4,offline30:5,noads30:6};
+    const paid=(list)=>e('div',{className:'photo-grid',key:'paid'},list.map(bundle=>
+      e(Card,{key:bundle.id,title:bundle.name,tile:'store-'+(art[bundle.id]??art[bundle.id.split('-')[0]]??4),
+        cost:bundle.price,exactPrice:true,costLabel:['offline30','noads30'].includes(bundle.id)?' / ay':'',
+        description:bundle.description,button:'Ödeme henüz açık değil',disabled:true})));
+    const tabs=e('div',{className:'finTabs',key:'store-tabs'},['Oyun içi','Para ve Elmas','Hızlandırma','Abonelik','Ayrıcalıklar'].map(name=>
+      e('button',{key:name,className:shopCategory===name?'selected':'',onClick:()=>ShopCategory(name)},name)));
+    if(page==='Oyuna Destek')return [title('Oyuna Destek','Paket kataloğu hazır. Ödeme bağlantısı henüz etkin değil.'),paid(bundles)];
+    if(shopCategory!=='Oyun içi')return [tabs,paid(bundles.filter(b=>categoryFor(b.id)===shopCategory))];
     const boosts=[[10,2,4],[30,2,9],[60,2,16],[60,4,30]];
     return [
+      tabs,
       metrics(['Elmas',founder?'∞':s.diamonds],['VIP',founder?'∞':vip+' / 10'],['VIP puanı',s.vipPoints||0]),
       title('Elmas Mağazası','Her 7 oyun gününde 2 elmas kazanırsın. Harcanan her elmas 1 VIP puanı verir.'),
       grid([
@@ -262,14 +274,14 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
       ]),
       title('Gelişim paketleri',s.boost?.until>Date.now()?'Aktif XP çarpanı ×'+s.boost.factor:'Gelişim paketleri belirtilen süre boyunca işlem ve vardiya XP’sini çarpar.'),
       grid(boosts.map(([minutes,factor,price])=>e('article',{className:'modulecard',key:minutes+'-'+factor},
-        e('h3',null,minutes+' dakika ×'+factor+' XP'),
+        e(Photo,{tile:'store-4'}),e('h3',null,minutes+' dakika ×'+factor+' XP'),
         button(price+' elmas',()=>redeem(price,v=>({...v,boost:{until:Date.now()+minutes*60000,factor}})),
           s.boost?.until>Date.now())))),
       title('VIP 1–10','Her seviyede yurt dışı biletleri ve tesislerde %2 indirim. Her iki VIP seviyesinde haftalık elmas ödülüne +1 elmas.'),
       e('div',{className:'exp-metrics',key:'vip-ladder'},vipThresholds.map((points,i)=>e('div',{className:'exp-stat',key:points},
         e('small',null,'VIP '+(i+1)),e('strong',null,points+' puan')))),
       title('Gerçek para paketleri','Standart çevrimdışı çalışma en fazla 1 saat. Abonelik fiyatları katalogda, ödeme henüz kapalı.'),
-      paid,
+
     ];
   }
   if(page==='Banka')return e(Bank,{s,set,act,T,C});
@@ -277,7 +289,8 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
     const club=s.clubs?.[sport];
     const league=leagues[sport];
     const selected=league[team]||league[0];
-    const value=priceAt(s.day,teamValue(sport,selected[1]));
+    const qualifies=isHolding(s);
+    const value=priceAt(s.day,teamValue(sport,selected[1])*2.55);
     const upgrade=priceAt(s.day,14000*((club?.upgrades||0)+1));
     const table=seasonTable(sport,club?.round||0,club?.season||1,club);
     return [
@@ -293,8 +306,8 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
           e('p',null,club.last?'Son sezon: '+club.last.place+'. sıra · '+cash(club.last.award):'Her 4 oyun gününde bir lig haftası oynanır.'),
           button('Kadroyu geliştir · '+cash(upgrade),()=>act(upgrade,v=>({...v,clubs:{...v.clubs,[sport]:{...v.clubs[sport],upgrades:(v.clubs[sport].upgrades||0)+1}}})),(club.upgrades||0)>=8)):
         e('div',{className:'exp-buttons'},e('select',{'aria-label':'Takım seç',value:team,onChange:x=>Team(Number(x.target.value))},
-          league.map(([name,power],i)=>e('option',{key:name,value:i},name+' · '+cash(priceAt(s.day,teamValue(sport,power)))))),
-          button('Satın al · '+cash(value),()=>act(value,v=>({...v,clubs:{...v.clubs,[sport]:{team,round:0,season:1,upgrades:0}}}))))),
+          league.map(([name,power],i)=>e('option',{key:name,value:i},name+' · '+cash(priceAt(s.day,teamValue(sport,power)*2.55))))),
+          button(qualifies?'Satın al · '+cash(value):'Holding gerekli',()=>act(value,v=>({...v,clubs:{...v.clubs,[sport]:{team,round:0,season:1,upgrades:0}}})),!qualifies))),
       clubPane==='Kadro & Tesis'&&(club?e(React.Fragment,{key:'squad'},
         note('Taktik çalışması','+1 takım gücü · en fazla 6 kademe.',
           button('Antrenman düzenle · '+cash(priceAt(s.day,5500)),()=>act(priceAt(s.day,5500),v=>({...v,
@@ -312,9 +325,9 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
         e('p',null,'Henüz tamamlanan sezon yok.')),
       clubPane==='Sponsor'&&note('Kulüp sponsorluğu',
         s.campaigns?.[sport]?.until>=s.day?s.campaigns[sport].team+' · Reklam sözleşmesi '+s.campaigns[sport].until+'. güne kadar aktif.':
-        selected[0]+' · 24 gün reklam görünürlüğü ve 3 günde bir kampanya geliri. Alttaki takım listesinden kulüp seçebilirsin.',
-        button('Sponsor ol · 12.000 ₺',()=>act(12000,v=>({...v,campaigns:{...v.campaigns,[sport]:{team:selected[0],until:v.day+24,income:1850}}})),
-          s.campaigns?.[sport]?.until>=s.day)),
+        selected[0]+' · 42 gün reklam görünürlüğü ve 3 günde bir kampanya geliri. Alttaki takım listesinden kulüp seçebilirsin.',
+        button(qualifies?'Sponsor ol · '+cash(priceAt(s.day,67500)):'Holding gerekli',()=>act(priceAt(s.day,67500),v=>({...v,campaigns:{...v.campaigns,[sport]:{team:selected[0],until:v.day+42,income:5800}}})),
+          !qualifies||s.campaigns?.[sport]?.until>=s.day)),
       clubPane==='Sponsor'&&e('div',{className:'finTabs',key:'sponsor-team'},e('select',{'aria-label':'Sponsor olunacak takım',value:team,onChange:x=>Team(Number(x.target.value))},
         league.map(([name],i)=>e('option',{key:name,value:i},name)))),
       clubPane==='Lig'&&e('div',{className:'exp-table',key:'table'},e('table',null,

@@ -722,3 +722,63 @@ select { color:var(--text); background:#0c263d; border:1px solid var(--edge); bo
 @media(max-width:450px){.device-apps{grid-template-columns:repeat(4,minmax(0,1fr));}.device-home{padding:.48rem}.device-app{font-size:.73em}}
 @media(max-height:460px) and (orientation:landscape){.device-apps{grid-template-columns:repeat(6,minmax(0,1fr));}.device-app{min-height:3.95rem}.device-home{margin-top:0}}
 .offline-result { display:block; margin:.16rem .35rem; color:#def3ff; font-size:.73em; text-shadow:0 1px 2px #000; }
+.rotate-screen { display:none; }
+@media(orientation:portrait) {
+ #root > .game,#root > .phone-shell { display:none!important; }
+ .rotate-screen { display:grid; place-content:center; gap:.55rem; padding:1.25rem; position:fixed; inset:0; color:#fff0ca; text-align:center; background:radial-gradient(circle at 50% 40%,#213c57,#090f1c 62%); }
+ .rotate-screen strong { font-size:1.65rem; }
+}
+@media(orientation:landscape) {
+ .wallet .hud-action { min-width:2.25rem; }
+ .vital > .premiumicon { display:inline-block; width:clamp(1.15rem,2.5vw,2.2rem); height:auto; filter:saturate(1.22) drop-shadow(0 0 .35rem #70cfff66); }
+ .profile { position:relative; border-color:#7bbeebbd; background:radial-gradient(ellipse at 15% 0%,#316490bc,#0b1c2fe9 72%); }
+ .profile .profile-portrait { border:2px solid #edc472; box-shadow:0 0 .65rem #dcb47566; }
+ .profile-vip { display:inline-flex; align-items:center; gap:.16rem; color:#ffdc8a; font-size:.8em; }
+ .profile-vip .premiumicon { width:1.08em; height:1.08em; }
+ .profile progress { accent-color:#75d8ff; }
+ .hud-chat-label { display:none; }
+}
+@media(orientation:landscape) and (min-width:1060px) { .hud-chat-label { display:inline; font-size:.76em; } }
+@media(max-width:640px) and (orientation:landscape) {
+ .vital-caption { font-size:.65em; } .vital > .premiumicon { width:.9rem; }
+ .wallet .hud-action { min-width:1.65rem; } .profile-vip { display:none; }
+}
+.economy-news { display:flex; align-items:center; gap:.4rem; max-width:100%; padding:.3rem .48rem; margin:0 .2rem .24rem; font-size:.77em; }
+.economy-news p { margin:0; overflow-wrap:anywhere; }
+.economy-news > .premiumicon { flex-shrink:0; }
+.province-split { display:grid; grid-template-columns:minmax(0,1fr) minmax(7rem,31%); align-items:start; gap:.5rem; }
+.province-main { min-width:0; }
+.province-details { display:grid; gap:.32rem; min-width:0; padding:.45rem; border:1px solid var(--edge); border-radius:.65rem; background:#0a2341ca; }
+.province-details .city-preview { margin:0; }
+.rank-room,.rank-list { display:grid; gap:.5rem; width:100%; }
+.rank-heading { display:flex; align-items:center; gap:.65rem; padding:.65rem; background:linear-gradient(135deg,#305076,#14263b); border:1px solid #ddba75; border-radius:.72rem; }
+.rank-heading > span { font-size:2rem; color:#f0c773; }
+.rank-row { display:grid; grid-template-columns:2rem minmax(0,1fr) auto auto; gap:.5rem; align-items:center; padding:.48rem; background:#17334b; border:1px solid #88b1d059; border-radius:.55rem; }
+.rank-row div small { display:block; }
+.rank-1,.rank-2,.rank-3 { border-color:#e3bd76; background:linear-gradient(100deg,#665031,#20394e 80%); }
+.rank-row > b { color:#ffdc90; }
+.interrupt { position:fixed; z-index:50; inset:0; display:grid; place-items:center; background:#06101aba; padding:.75rem; }
+.interrupt > section { width:min(100%,25rem); padding:.85rem; }
+.interrupt p { margin:.4rem 0; }
+.interrupt button + button { margin-left:.4rem; }
+.phone-shell { display:grid; place-items:center; padding:max(.2rem,env(safe-area-inset-top)) max(.3rem,env(safe-area-inset-right)) max(.2rem,env(safe-area-inset-bottom)) max(.3rem,env(safe-area-inset-left)); background:radial-gradient(ellipse,#243f68,#040b14 75%); }
+.phone-shell .phone-screen.overlay { width:min(53dvh,94vw,30rem); height:min(96dvh,53rem); min-width:0; max-width:100%; border:.3rem solid #364b67; border-radius:1.32rem; padding:.35rem; gap:.27rem; overflow:hidden; box-shadow:0 0 0 1px #7e9cb7,0 0 2rem #02060a; }
+.phone-screen .moduleheading { padding:.2rem; gap:.23rem; }
+.phone-screen .moduleheading h1 { font-size:.85rem; }
+.phone-screen .moduleheading > .premiumicon,.phone-status-info { display:none; }
+.phone-screen .modulecontent { padding:.15rem; }
+.phone-screen .close { width:1.9rem;height:1.9rem; }
+.phone-screen .device-home { padding:.3rem; border-radius:.65rem; }
+.phone-screen .device-apps { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.16rem; }
+.phone-screen .device-app { min-height:3.2rem; font-size:.62rem; padding:.14rem 0; }
+.phone-screen .device-app-icon { width:1.85rem; height:1.85rem; border-radius:.45rem; }
+.phone-screen .device-app-icon .premiumicon { width:1.2rem; height:1.2rem; }
+.phone-screen .device-hero { padding:.28rem; }
+.phone-screen .device-hero button,.phone-screen .device-dock button { padding:.25rem; font-size:.63rem; }
+.phone-screen .device-status { font-size:.62rem; }
+.phone-screen .photo-grid,.phone-screen .phone-store .photo-grid,.phone-screen .market-columns { grid-template-columns:minmax(0,1fr); }
+.phone-screen .photo-card > .photo { height:5.6rem; }
+.phone-screen .citysearch,.phone-screen select,.phone-screen input { max-width:100%; }
+.phone-screen .province-split { grid-template-columns:minmax(0,1fr); }
+.spotify-player { width:100%; min-height:150px; border:0; }
+[data-page="Mağaza"] .modulecard > .photo { height:5rem; border-radius:.55rem; }

@@ -20,6 +20,9 @@ db.exec(`
  CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, uid INTEGER NOT NULL, expire INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS posts(id INTEGER PRIMARY KEY AUTOINCREMENT, author INTEGER NOT NULL, peer INTEGER, channel TEXT NOT NULL, text TEXT NOT NULL, at INTEGER NOT NULL);
  CREATE INDEX IF NOT EXISTS post_channel ON posts(channel,id);
+ CREATE TABLE IF NOT EXISTS gifts(id INTEGER PRIMARY KEY, giver INTEGER NOT NULL, receiver INTEGER NOT NULL, amount INTEGER NOT NULL, day INTEGER NOT NULL, claimed INTEGER NOT NULL DEFAULT 0);
+ CREATE INDEX IF NOT EXISTS gift_giver_day ON gifts(giver,day);
+ CREATE INDEX IF NOT EXISTS gift_receiver ON gifts(receiver,claimed);
  CREATE TABLE IF NOT EXISTS contacts(owner INTEGER NOT NULL, peer INTEGER NOT NULL, PRIMARY KEY(owner,peer));
  CREATE TABLE IF NOT EXISTS config(name TEXT PRIMARY KEY, value INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS rewards(period INTEGER NOT NULL, category TEXT NOT NULL, uid INTEGER NOT NULL,
@@ -65,7 +68,7 @@ function throttle(key,limit,windowMs){
 function broadcast(channel,people=[]){
  const count=channel==='world'?Number(sql("SELECT COALESCE(MAX(id),0) AS version,COUNT(*) AS count FROM posts WHERE channel='world'").count):null;
  for(const client of clients){
-  if(channel==='world'||channel==='feed'||people.includes(client.uid)){
+  if(channel==='world'||channel==='feed'||channel==='rank'||people.includes(client.uid)){
    if(client.res.writableLength>64000){client.res.end();continue}
    client.res.write('data: '+JSON.stringify({channel,count})+'\n\n');
   }
@@ -150,6 +153,14 @@ async function api(req,res,path,url){
    return send(res,200,{posts:publicPosts(posts),count:sql('SELECT COUNT(*) AS count FROM posts WHERE channel=?',channel).count});
   }
   if(!user)problem(401,'Önce giriş yap.');
+  if(path==='/api/gifts'){
+   const result=rows(`SELECT gifts.id,gifts.amount,gifts.day,gifts.claimed,gifts.receiver=? AS incoming,
+     sender.handle AS sender,recipient.handle AS recipient FROM gifts
+     JOIN users sender ON sender.id=gifts.giver JOIN users recipient ON recipient.id=gifts.receiver
+     WHERE gifts.giver=? OR gifts.receiver=? ORDER BY gifts.id DESC LIMIT 50`,user,user,user);
+   const pending=sql('SELECT COALESCE(SUM(amount),0) AS n FROM gifts WHERE receiver=? AND claimed=0',user).n;
+   return send(res,200,{history:result,pending});
+  }
   if(path==='/api/contacts'){
    return send(res,200,rows(`SELECT u.handle,c.owner=? AS outgoing,
       EXISTS(SELECT 1 FROM contacts AS reverse WHERE reverse.owner=u.id AND reverse.peer=?) AS incoming,
@@ -212,7 +223,41 @@ async function api(req,res,path,url){
   const result=run('UPDATE users SET save=?,revision=revision+1,xp=?,balance=?,vip=?,name=? WHERE id=? AND revision=?',
     JSON.stringify(s),integer(s.xp,1e9),integer(s.cash+s.bank),vip,typeof s.name==='string'?s.name.slice(0,24):null,user,revision);
   if(!result.changes)problem(409,'Başka cihazda daha yeni kayıt var. Yüklemek için tekrar giriş yap.');
-  return send(res,200,{revision:revision+1});
+  broadcast('rank');return send(res,200,{revision:revision+1});
+ }
+ if(path==='/api/gifts'||path==='/api/gifts/claim'){
+  if(user===founderId)problem(403,'Kurucu hesabı hediye sistemine dahil değildir.');
+  const giving=path==='/api/gifts';
+  const stamp=Math.floor(Date.now()/86400000);
+  const amount=data.amount;
+  const peer=giving?sql('SELECT id FROM users WHERE handle=?',handleName(data.peer))?.id:null;
+  if(giving&&(!peer||peer===user||peer===founderId||
+    !sql('SELECT 1 FROM contacts WHERE owner=? AND peer=?',user,peer)||
+    !sql('SELECT 1 FROM contacts WHERE owner=? AND peer=?',peer,user)))problem(403,'Karşılıklı arkadaşlık gerekli.');
+  if(giving&&(!Number.isInteger(amount)||amount<10||amount>100))problem(400,'Hediye 10–100 ₺ oyun parası olmalı.');
+  db.exec('BEGIN IMMEDIATE');
+  let next,delta,revision;
+  try{
+   const row=sql('SELECT save,revision FROM users WHERE id=?',user);
+   if(!row?.save||row.revision!==data.revision)problem(409,'Önce güncel bulut kaydını yükle.');
+   const save=JSON.parse(row.save);
+   if(giving){
+    const daily=sql('SELECT COALESCE(SUM(amount),0) AS n FROM gifts WHERE giver=? AND day=?',user,stamp).n;
+    if(amount+daily>250)problem(409,'Günlük hediye sınırı 250 ₺.');
+    if(save.cash<amount)problem(409,'Yetersiz oyun bakiyesi.');
+    run('INSERT INTO gifts(giver,receiver,amount,day) VALUES(?,?,?,?)',user,peer,amount,stamp);
+    delta=-amount;
+   }else{
+    delta=sql('SELECT COALESCE(SUM(amount),0) AS n FROM gifts WHERE receiver=? AND claimed=0',user).n;
+    if(!delta)problem(409,'Bekleyen hediye yok.');
+    run('UPDATE gifts SET claimed=1 WHERE receiver=? AND claimed=0',user);
+   }
+   next={...save,cash:save.cash+delta};revision=row.revision+1;
+   run('UPDATE users SET save=?,revision=?,balance=? WHERE id=?',JSON.stringify(next),revision,integer(next.cash+next.bank),user);
+   db.exec('COMMIT');
+  }catch(error){db.exec('ROLLBACK');throw error}
+  broadcast('gifts',[user,peer]);broadcast('rank');
+  return send(res,200,{save:next,revision,delta});
  }
  if(path==='/api/rewards'){
   db.exec('BEGIN IMMEDIATE');
