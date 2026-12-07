@@ -1,17 +1,18 @@
+import {starterWageMultiplier,starterProjectFactor,firstCompanyCost} from './pace.js?v=pace1';
 import {megaProjects,megaGate,startMega} from './mega.js?v=glass1';
 import {courseDiscount,cityDevelopment,cityIncomeBonus,fleetSpec,projectPrice} from './industry.js?v=industry1';
 import {executiveAssignment,completeAssignment,driveVehicle,kaskoPremium} from './executive.js?v=executive1';
 import {businessStages,research,enterprise} from './future.js?v=industry1';
 import {hardPrice} from './balance.js';
 import React from 'https://esm.sh/react@18.3.1';
-import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip,playerWage} from './economy.js?v=industry1';
+import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip,playerWage} from './economy.js?v=pace1';
 import {projects as worldProjects,tripModes,tally} from './world.js?v=industry1';
 import {bundles,vipThresholds} from './finance.js?v=glass1';
 import {growthProjects,tiers,inventoryRemaining} from './growth.js?v=industry1';
 import {economy,priceAt,wageAt,jobGate,holdingGate,isHolding,shiftEnergy,shiftHunger} from './cycle.js?v=executive1';
 import {musicTracks} from './audio.js?v=industry1';
 import {Bank} from './bank.js?v=executive1';
-import {Companies,ProjectLedger,ClubOperations,ClubCrest} from './world-ui.js?v=industry1';
+import {Companies,ProjectLedger,ClubOperations,ClubCrest} from './world-ui.js?v=pace1';
 const e=React.createElement;
 const number=n=>Math.round(n).toLocaleString('tr-TR');
 const cash=n=>number(n)+' ₺';
@@ -34,7 +35,7 @@ const settings=[
  ['reduceMotion','Hareketi azalt','Geçiş animasyonlarını azalt.'],
  ['quiet','Bildirim işaretini gizle','Üst paneldeki bildirim sayacını gizle.'],
 ];
-export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen,open,sound,founder,holdingFocus,audioSettings,photoCity}){
+export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen,open,sound,founder,holdingFocus,holdingCategory,audioSettings,photoCity}){
   const [careerFilter,CareerFilter]=React.useState('Uygun işler'),[shopCategory,ShopCategory]=React.useState('Oyun içi');
   const [settingsPane,SettingsPane]=React.useState('Hesap ve kayıt');
   const [filter,Filter]=React.useState('Tümü');
@@ -45,7 +46,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
   const [sort,Sort]=React.useState('near'),[route,Route]=React.useState(''),[clubPane,ClubPane]=React.useState('Lig');
   const routeDetails=React.useRef(null);
   React.useEffect(()=>{if(page==='Seyahat'&&route)routeDetails.current?.scrollIntoView?.({block:'nearest'});},[page,route]);
-  const [holdingPane,HoldingPane]=React.useState(holdingFocus||'Genel Bakış'),[investmentCategory,InvestmentCategory]=React.useState('Tümü');
+  const [holdingPane,HoldingPane]=React.useState(holdingFocus||'Genel Bakış'),[investmentCategory,InvestmentCategory]=React.useState(holdingCategory||'Tümü'),[onlyAvailable,OnlyAvailable]=React.useState(false);
   const assets=s.assets||[];
   const has=(p,name)=>assets.some(a=>a.page===p&&a.name===name);
   const buy=(name,cost,extra={})=>act(cost,v=>({...v,xp:v.xp+2,assets:[...(v.assets||[]),{name,page,day:v.day,cost,...extra}]}));
@@ -67,8 +68,9 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
           title:'İş ziyareti · '+mission.destination,art:'club-15',description:mission.energy+' enerji ve '+mission.hunger+' tokluk harcanacak.',
           confirmLabel:'Ziyareti tamamla',run:()=>{set(v=>completeAssignment(v,s.day));C(null)}
         }),s.executiveAt===s.day||s.energy<mission.energy||s.hunger<mission.hunger)),
-      offer&&!jobGate(s,offer)&&note('Yeni iş teklifi',offer[0]+' · '+cash(wageAt(s.day,offer[2]))+' / vardiya',
+      offer&&!jobGate(s,offer)&&note('Yeni iş teklifi',offer[0]+' · '+cash(playerWage(s,offer))+' / vardiya',
         button('Teklifi kabul et',()=>set(v=>({...v,job:v.offer.job,offer:null,resigned:false})))),
+      !owner&&starterWageMultiplier(s)>1&&note('Başlangıç vardiya desteği','İlk 18 vardiyada azalan ek ödeme. Şu an +%'+Math.round((starterWageMultiplier(s)-1)*100)+'.'),
       !owner&&!s.resigned&&note('Vardiya',s.lastShift===s.day?'Bugünkü vardiya tamamlandı.':
         lowSupplies?'Vardiya için '+shiftEnergy(shift)+' enerji ve '+shiftHunger(shift)+' tokluk gerekiyor.':market.crisis?
         'Kriz nedeniyle ücret teklifi %18 daha düşük.':'Otomatik vardiya yeni gün başında çalışır.',
@@ -78,9 +80,9 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
       !owner&&!s.resigned&&Boolean(s.companies?.length)&&note('İstifa','Şirket yönetimine odaklan. Sonradan yeniden bir meslek seçebilirsin.',button('İstifa et',()=>C({description:'Maaşlı görevinden ayrılacaksın.',confirmLabel:'İstifayı onayla',run:()=>{set(v=>({...v,resigned:true,offer:null}));C(null)}}))),
       !owner&&e('div',{className:'finTabs',key:'job-filters'},['Uygun işler','Tüm meslekler'].map(name=>e('button',{key:name,className:careerFilter===name?'selected':'',onClick:()=>CareerFilter(name)},name))),
       !owner&&grid(careers.map((job,i)=>({job,i})).filter(({job,i})=>careerFilter==='Tüm meslekler'||i===selected||!jobGate(s,job)).sort((a,b)=>a.job[2]-b.job[2]).map(({job,i})=>{
-        const [name,xp,base,,visual,experience]=job;
+        const [name,xp,,,visual,experience]=job;
         const gate=jobGate(s,job);
-        return e(Card,{key:name,title:name,tile:typeof visual==='number'?'career-'+visual:visual,cost:wageAt(s.day,base),costLabel:' / vardiya',
+        return e(Card,{key:name,title:name,tile:typeof visual==='number'?'career-'+visual:visual,cost:playerWage(s,job),costLabel:' / vardiya',
           description:xp+' XP · '+experience+' vardiya deneyimi · '+shiftEnergy(job)+' enerji · '+shiftHunger(job)+' tokluk'+(job[6]?' · '+[job[6]].flat().map(id=>courses.find(course=>course.id===id)?.name||id).join(', '):''),
           button:i===selected&&!s.resigned?'Aktif görev':gate||'Göreve geç',disabled:(i===selected&&!s.resigned)||Boolean(gate),
           action:()=>set(v=>jobGate(v,job)?v:{...v,job:i,offer:null,resigned:false})});
@@ -224,13 +226,25 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
     const reason=next&&(s.xp<next[2]?next[2]+' XP gerekli':(s.shifts||0)<next[3]?next[3]+' vardiya gerekli':
        stage===2?gate:stage>=0&&!s.brand?'Marka tescili gerekli':'');
     const categories=['Tümü',...new Set(expanded.map(item=>item.category).filter(Boolean))];
+    const investmentCost=p=>Math.round(projectPrice(s.day,p,hardPrice,vipLevel(s))*starterProjectFactor(s,p));
+    function investmentGate(p){
+      if((p.tier>=3||p.foreign||p.company||p.tender||fleetSpec(p)||/Hangar|Filo/.test(p.name))&&!holding)return 'Holding gerekli';
+      if(p.tier===2&&stage<2)return 'Plaza aşaması gerekli';
+      if(p.tier===1&&stage<1)return 'Kurumsal şirket gerekli';
+      if(p.cost>=60000&&!s.brand)return 'Marka tescili gerekli';
+      if(p.tier&&s.xp<tiers[p.tier].xp)return tiers[p.tier].xp+' XP gerekli';
+      if(p.foreign&&!passportValid(s))return 'Pasaport gerekli';
+      if(p.tender&&!s.wonIett)return 'İETT ihalesini kazan';
+      if(p.license&&!s.licenses?.[p.license])return 'Belge gerekli';
+      return '';
+    }
     return [
       e('div',{className:'finTabs',key:'holding-tabs'},['Genel Bakış','Şirketler','Yatırımlar','Mega Projeler','Portföy','Ar-Ge'].map(name=>
         e('button',{key:name,className:holdingPane===name?'selected':'',onClick:()=>HoldingPane(name)},name))),
       holdingPane==='Genel Bakış'&&e('ol',{className:'holding-roadmap',key:'roadmap'},businessStages.map(([name,cost,xp,shifts],i)=>
         e('li',{key:name,'data-stage':i===stage?'current':i<stage?'complete':'locked'},
           e('span',null,'0'+(i+1)),e('strong',null,name),
-          e('small',null,i<=stage?'Kazanıldı':cash(priceAt(s.day,cost))+' · '+xp+' XP · '+shifts+' vardiya')))),
+          e('small',null,i<=stage?'Kazanıldı':cash(priceAt(s.day,i===0?firstCompanyCost(s):cost))+' · '+xp+' XP · '+shifts+' vardiya')))),
       holdingPane==='Şirketler'&&e(Companies,{key:'companies-panel',s,set,act,T,photoCity}),
       holdingPane==='Genel Bakış'&&e('div',{className:'holding-dashboard',key:'holding-dashboard'},e(Photo,{tile:'club-15'}),note(stage<0?'İşletme kurulmadı':group,
         reason||'Mahalle işletmesi → kurumsal şirket → plaza → holding',
@@ -251,31 +265,23 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
           benefit+' · '+days+' oyun günü',s.research?.[id]?s.research[id]<=s.day?'Tamamlandı':'Araştırılıyor':'Araştır',
           ()=>act(priceAt(s.day,cost),v=>({...v,research:{...v.research,[id]:v.day+days}})),Boolean(s.research?.[id]))))),
       metrics(['Aktif tesis',projects.filter(p=>p.ready<=s.day).length],['İnşaat',projects.filter(p=>p.ready>s.day).length],['Şehir geliri bonusu','%'+Math.round((cityIncomeBonus(s,photoCity)-1)*100)],['Geliştirilen tesis',cityDevelopment(s,photoCity)]),
-      holdingPane==='Yatırımlar'&&note('Yatırım kademeleri',tiers.map(tier=>tier.name+' · '+tier.xp+' XP').join(' → ')),
+      holdingPane==='Yatırımlar'&&note('Yatırım kataloğu',photoCity+' · Kuruluş bedeline göre sıralı',button(onlyAvailable?'Tüm yatırımları göster':'Açık yatırımları göster',()=>OnlyAvailable(!onlyAvailable))),
       holdingPane==='Yatırımlar'&&title('Şehir Yatırımları','Tesisler tamamlanınca günlük gelir üretir. Hangar ve liman için ilgili eğitim belgesi gerekir.'),
       holdingPane==='Portföy'&&e(ProjectLedger,{key:'project-ledger',s,act,set,photoCity}),
       holdingPane==='Yatırımlar'&&e('div',{className:'finTabs',key:'investment-filter'},categories.map(name=>
         e('button',{key:name,className:investmentCategory===name?'selected':'',onClick:()=>InvestmentCategory(name)},name))),
-      holdingPane==='Yatırımlar'&&grid(expanded.filter(p=>investmentCategory==='Tümü'||p.category===investmentCategory).sort((a,b)=>projectPrice(s.day,a,hardPrice,vipLevel(s))-projectPrice(s.day,b,hardPrice,vipLevel(s))).map(p=>{
+      holdingPane==='Yatırımlar'&&grid(expanded.filter(p=>(investmentCategory==='Tümü'||p.category===investmentCategory)&&(!onlyAvailable||!investmentGate(p))).sort((a,b)=>investmentCost(a)-investmentCost(b)).map(p=>{
         const own=projects.find(item=>item.name===p.name);
-        const needsHolding=p.tier===1||p.tier===3||p.foreign||p.company||p.tender||Boolean(p.reserve)||/Fabrika|Üretim Tesisi|Hangar|Liman|Metrobüs|Filo|Tren Garı/.test(p.name);
-        const restriction=needsHolding&&!holding?'Holding gerekli':
-          !s.brand&&priceAt(s.day,p.cost)>=60000?'Marka tescili gerekli':
-          p.tier===2&&stage<2?'Plaza aşaması gerekli':
-          p.tier&&s.xp<tiers[p.tier].xp?tiers[p.tier].xp+' XP gerekli':
-          p.foreign&&!passportValid(s)?'Pasaport gerekli':
-          p.company&&!(s.companies||[]).length?'Önce şirket kur':
-          p.tender&&!s.wonIett?'İETT ihalesini kazan':
-          p.license&&!s.licenses?.[p.license]?'Belge gerekli':'';
+        const restriction=investmentGate(p);
         const allowed=!restriction;
-        const price=projectPrice(s.day,p,hardPrice,vipLevel(s));
+        const price=investmentCost(p);
         const fleet=fleetSpec(p);
         return itemPhoto(Card,p.name,p.tile,price,
           own?(own.ready>s.day?'Kalan '+(own.ready-s.day)+' gün':'Faaliyette')+' · '+cash(priceAt(s.day,p.income))+' / gün':
-          p.days+' gün inşaat · '+cash(priceAt(s.day,p.income))+' brüt / gün'+(fleet?' · '+fleet.label+' satın alınmadan gelir yok':'')
+          (starterProjectFactor(s,p)<1?Math.min(2,p.days):p.days)+' gün inşaat · '+cash(priceAt(s.day,p.income))+' brüt / gün'+(fleet?' · '+fleet.label+' satın alınmadan gelir yok':'')
           +(p.materials?' · '+cash(priceAt(s.day,p.materials))+' malzeme / gün':'')+(p.reserve?' · '+p.reserve+' ton rezerv':''),
           own?'Portföyünde':!allowed?restriction:'İnşa et',
-          ()=>act(price,v=>({...v,projects:[...(v.projects||[]),{name:p.name,city:photoCity,tile:p.tile,fleetType:p.fleetType,ready:v.day+p.days,income:p.income,site:p.site,cost:price,invested:price,level:1,category:p.category,tier:p.tier||0,materials:p.materials||0,...(p.reserve?{reserve:p.reserve,remaining:p.reserve,extraction:p.extraction}:{})}],xp:v.xp+5})),Boolean(own)||!allowed);
+          ()=>act(price,v=>({...v,projects:[...(v.projects||[]),{name:p.name,city:photoCity,tile:p.tile,fleetType:p.fleetType,ready:v.day+(starterProjectFactor(v,p)<1?Math.min(2,p.days):p.days),income:p.income,site:p.site,cost:price,invested:price,level:1,category:p.category,tier:p.tier||0,materials:p.materials||0,...(p.reserve?{reserve:p.reserve,remaining:p.reserve,extraction:p.extraction}:{})}],xp:v.xp+5})),Boolean(own)||!allowed);
       })),
     ];
   }
@@ -283,7 +289,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
     const tabs=['Hesap ve kayıt','Ses ve ekran','Oynanış'];
     return [e('nav',{className:'finTabs settings-tabs',key:'settings-tabs','aria-label':'Ayar kategorileri'},tabs.map(name=>
       e('button',{key:name,className:settingsPane===name?'selected':'','aria-pressed':settingsPane===name,onClick:()=>SettingsPane(name)},name))),
-      settingsPane==='Hesap ve kayıt'&&note('Hesap ve kaynaklar',null,e('div',{className:'exp-buttons'},...['Oyun Kaynakları','Kayıt ve Hesap','Hediye Kodu','Oyuncu Profili','Başarımlar','Oyuna Destek'].map(name=>button(name,()=>open(name))))),
+      settingsPane==='Hesap ve kayıt'&&note('Hesap ve kaynaklar',null,e('div',{className:'exp-buttons'},...['Kayıt ve Hesap','Hediye Kodu','Oyuncu Profili','Başarımlar','Oyuna Destek'].map(name=>button(name,()=>open(name))))),
       settingsPane==='Hesap ve kayıt'&&note('Profil portresi','İlerleme, seçtiğin portre serisinin görünümünü değiştirir.',
         e('div',{className:'exp-buttons'},button('Erkek portresi',()=>set(v=>({...v,portrait:'male'})),s.portrait!=='female'),
           button('Kadın portresi',()=>set(v=>({...v,portrait:'female'})),s.portrait==='female'))),

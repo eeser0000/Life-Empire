@@ -1,3 +1,4 @@
+import {firstCompanyCost} from './pace.js?v=pace1';
 import {fleetSpec,fleetCount,projectOperatingFactor,projectKey,purchaseFleet} from './industry.js?v=industry1';
 import {venues,coaches,sponsors,playerProgress,matchIncome} from './clubs.js?v=clubs2';
 import {levelFor} from './future.js?v=industry1';
@@ -11,7 +12,7 @@ const num=n=>Math.round(n).toLocaleString('tr-TR');
 const price=n=>num(n)+' ₺';
 const click=(label,onClick,disabled=false)=>e('button',{key:label,onClick,disabled},label);
 const stats=items=>e('div',{className:'exp-metrics'},items.map(([label,value])=>
- e('div',{className:'exp-stat',key:label},e('small',null,label),e('strong',null,value))));
+ e('div',{className:'exp-stat'+(label==='Liderlik'?' long-stat':''),key:label},e('small',null,label),e('strong',null,value))));
 export function PlayerStats({s,vip}){
  const l=s.ledger||{};
  return stats([['Seviye',levelFor(s.xp).level],['Liderlik',leadership(s.xp).name],['VIP',vip],
@@ -50,7 +51,7 @@ export function Companies({s,set,act,T,photoCity='İstanbul'}){
  const [name,Name]=React.useState('');
  const companies=s.companies||[];
  const officeCost=priceAt(s.day,95000);
- const incorporation=priceAt(s.day,140000);
+ const incorporation=priceAt(s.day,firstCompanyCost(s));
  const selected=companies.find(c=>(c.city||'İstanbul')===photoCity);
  const permitted=photoCity==='İstanbul'||s.unlockedCities?.includes(photoCity);
  function create(){
@@ -58,7 +59,7 @@ export function Companies({s,set,act,T,photoCity='İstanbul'}){
   const valid=name.trim().slice(0,28);
   if(valid.length<3){T('En az 3 karakterli bir şirket adı gir');return}
   if(companies.some(c=>c.name.toLocaleLowerCase('tr')===valid.toLocaleLowerCase('tr'))){T('Bu şirket adı kullanılıyor');return}
-  act(incorporation,v=>({...v,businessStage:v.businessStage??0,companies:[...(v.companies||[]),{id:String(Date.now()),name:valid,city:photoCity,staff:{},capital:incorporation}],xp:v.xp+10}),()=>Name(''));
+  act(incorporation,v=>({...v,businessStage:v.businessStage??0,companies:[...(v.companies||[]),{id:String(Date.now()),name:valid,city:photoCity,staff:{},capital:incorporation}],xp:v.xp+10}),()=>Name(''),v=>!(v.companies||[]).some(c=>(c.city||'İstanbul')===photoCity||c.name.toLocaleLowerCase('tr')===valid.toLocaleLowerCase('tr')));
  }
  const change=(id,updater)=>set(v=>({...v,companies:v.companies.map(c=>c.id===id?updater(c):c)}));
  return [
@@ -75,7 +76,7 @@ export function Companies({s,set,act,T,photoCity='İstanbul'}){
     e('div',null,e('h2',null,'Marka tescili'),e('p',null,s.brand?'Tescilli marka: '+s.brand:'İhaleler ve Holding başvurusu için gerekli.')),
     click(s.brand?'Tescil tamamlandı':'İlk şirketin markasını tescille · '+price(priceAt(s.day,businessFees.brand)),
       ()=>act(priceAt(s.day,businessFees.brand),v=>({...v,brand:v.companies[0].name,xp:v.xp+4})),Boolean(s.brand))),
-  e('div',{className:'photo-grid',key:'companies'},companies.map(c=>
+  e('div',{className:'photo-grid company-grid',key:'companies'},companies.filter(c=>(c.city||'İstanbul')===photoCity).map(c=>
     e('article',{className:'modulecard',key:c.id},
       e('h3',null,c.name),e('p',null,(c.city||'İstanbul')+' · '+(c.office?'Ofis satın alındı':'Ofis bulunmuyor')),
       click(c.office?'Ofis aktif':'Şirket ofisi satın al · '+price(officeCost),()=>act(officeCost,v=>({...v,companies:v.companies.map(x=>x.id===c.id?{...x,office:true,capital:(x.capital||0)+officeCost}:x)})),Boolean(c.office)),e('p',null,price(priceAt(s.day,companyGross(c))*economy(s.day).demand)+' / gün brüt gelir'),

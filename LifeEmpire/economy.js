@@ -1,4 +1,5 @@
 import {playerProgress,coaches,matchIncome} from './clubs.js?v=clubs2';
+import {starterWageMultiplier} from './pace.js?v=pace1';
 import {projectOperatingFactor,periodicTax} from './industry.js?v=industry1';
 import {meals} from './experiences.js';
 import {mealEffects} from './balance.js';
@@ -149,7 +150,7 @@ export function workShift(s,day=s.day){
   const paid=tally({...s,lastWage:wage,cash:s.cash+wage,energy:s.energy-shiftEnergy(job),hunger:s.hunger-shiftHunger(job),xp:s.xp+2*boostFactor(s),lastShift:day,shifts:(s.shifts||0)+1},'earned',wage);
   return collectDefault(paid,wage);
 }
-export const playerWage=(s,job,day=s.day)=>Math.round(wageAt(day,job[2])*(1+Math.min(s.businessStage||0,3)*.0075));
+export const playerWage=(s,job,day=s.day)=>Math.round(wageAt(day,job[2])*starterWageMultiplier(s,day)*(1+Math.min(s.businessStage||0,3)*.0075));
 export const creditLimit=s=>balanceSheet(s).available;
 export function payLoan(s,id,full=false){
   const loan=(s.loans||[]).find(item=>item.id===id);
@@ -230,8 +231,8 @@ export function nextDay(s){
   const offer=isHolding(v)?undefined:nextOffer(v);
   if(v.offer&&v.offer.job!==offer)v={...v,offer:null};
   if(!v.offer&&offer!=null){
-    v={...v,offer:{job:offer,day,wage:wageAt(day,careers[offer][2])},
-      messages:['Yeni iş teklifi: '+careers[offer][0]+' · '+wageAt(day,careers[offer][2]).toLocaleString('tr-TR')+' ₺',...v.messages].slice(0,50)};
+    v={...v,offer:{job:offer,day,wage:playerWage(v,careers[offer],day)},
+      messages:['Yeni iş teklifi: '+careers[offer][0]+' · '+playerWage(v,careers[offer],day).toLocaleString('tr-TR')+' ₺',...v.messages].slice(0,50)};
   }
   const previous=economy(s.day);
   if(previous.period!==market.period||previous.crisis!==market.crisis){

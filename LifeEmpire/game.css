@@ -985,3 +985,47 @@ select { color:var(--text); background:#0c263d; border:1px solid var(--edge); bo
  .news-insignia.photo { width:2.1rem; height:2.1rem; }
  .economy-news.glass { gap:.35rem; }
 }
+
+/* Keep complete words on screen, including in compact stats and device apps. */
+.world-glass .exp-metrics { grid-template-columns:repeat(auto-fit,minmax(min(100%,11.5rem),1fr)); }
+.world-glass .exp-stat strong { font-size:clamp(.88rem,1.45vw,1.28rem); line-height:1.25; }
+.world-glass .long-stat strong,.profile strong,.artwork strong,.device-app > span:last-child,.objective > span {
+ overflow-wrap:normal; word-break:normal; white-space:normal;
+}
+.world-glass .long-stat strong { font-size:clamp(.78rem,1.15vw,1.12rem); }
+.logo,.hud .chip { min-width:0; }
+.company-grid article { min-width:0; }
+.company-grid h3,.mega-card h3 { overflow-wrap:anywhere; }
+
+.economy-news.glass { background:linear-gradient(115deg,#699aca40,#0715279e 75%); border-color:#e8dbc29e; -webkit-backdrop-filter:blur(7px) saturate(140%); backdrop-filter:blur(7px) saturate(140%); box-shadow:inset 0 1px 0 #fff7dc70,0 5px 16px #001024aa; }
+.economy-news .news-insignia { border-color:#dbcdab9e; }
+.economy-news small { color:#edf7ff; }
+.finance-overlay.glass { background:linear-gradient(132deg,#102b448c,#030d1b76); -webkit-backdrop-filter:blur(5px) saturate(135%); backdrop-filter:blur(5px) saturate(135%); }
+.news-edition { background:transparent; border:0; }
+.news-edition header,.news-edition article,.news-strip span {
+ background:linear-gradient(145deg,#4d80a24f,#030c1ac4); border:1px solid #e2e6ef74;
+ box-shadow:inset 0 1px 0 #fff5e64d,0 3px 13px #04142770;
+}
+
+.investment-carousel { min-width:0; padding:.48rem .42rem .18rem; border:1px solid #d4ba7aa8; border-radius:.95rem; background:linear-gradient(120deg,#49769a48,#061320b8 65%); box-shadow:inset 0 1px 0 #fff3d68c,0 4px 12px #041527c0; }
+.carousel-track { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.28rem; }
+.carousel-track .carousel-cards { grid-template-columns:repeat(4,minmax(0,1fr)); border:0; background:none; padding:0; box-shadow:none; gap:.38rem; }
+.carousel-cards .artwork { background-size:cover; background-position:center; min-width:0; }
+.carousel-arrow { display:grid; place-items:center; width:clamp(1.36rem,3vw,2.2rem); min-height:2.1rem; padding:0; color:#ffdf9a; font-size:1.65rem; line-height:1; border:0; background:transparent; box-shadow:none; }
+.carousel-pages { display:flex; justify-content:center; gap:.12rem; margin:.03rem 0; }
+.carousel-pages button { width:1.6rem; height:1.15rem; display:grid; place-items:center; padding:0; border:0; background:none; box-shadow:none; }
+.carousel-pages button::after { content:''; width:.45rem; aspect-ratio:1; border:1px solid #c7ad78; border-radius:50%; background:#182a3b; }
+.carousel-pages button[aria-current]::after { background:#fff7df; box-shadow:0 0 .4rem #ffda8e90; }
+@media(max-width:640px){.carousel-track .carousel-cards{grid-template-columns:repeat(2,minmax(0,1fr));}.world-glass .exp-metrics{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+.phone-shell { --phone-height:min(calc(100dvh - max(.4rem,env(safe-area-inset-top)) - max(.4rem,env(safe-area-inset-bottom))), calc((100vw - 1rem) * 16 / 9), 53rem); }
+.phone-shell .phone-screen.overlay,.phone-shell.is-fullscreen .phone-screen.overlay {
+ width:calc(var(--phone-height) * 9 / 16); height:var(--phone-height);
+ max-width:none; max-height:none; flex:none; overflow:hidden;
+}
+.phone-shell .phone-screen .device-apps,.phone-shell.is-fullscreen .device-apps { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.phone-screen .modulecontent:has(.device-home) { display:block; padding:.2rem; }
+.phone-shell .phone-screen .device-home { width:100%; min-height:100%; max-width:none; margin:0; }
+.phone-screen .device-app > span:last-child { min-width:0; font-size:clamp(.52rem,1.45cqw,.68rem); }
+.phone-screen .device-app { padding-inline:.14rem; }
+.phone-screen .device-dock button { overflow-wrap:normal; }
