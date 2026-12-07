@@ -83,10 +83,10 @@ function Goal({title,done}) {
     e('span',null,title),e('b',null,done?'1 / 1':'0 / 1'));
 }
 
-function App(){const[s,set]=React.useState({...initial,...saved}),[page,setPage]=React.useState('Ana Sayfa'),[tab,Tab]=React.useState('Hisseler'),[period,Period]=React.useState(30),[query,Q]=React.useState(''),[amount,A]=React.useState('1000'),[pending,C]=React.useState(null),[toast,T]=React.useState(''),[phoneMode,phoneSet]=React.useState(false),[selectedAsset,selectAsset]=React.useState('');
+function App(){const[s,set]=React.useState({...initial,...saved}),[page,setPage]=React.useState('Ana Sayfa'),[tab,Tab]=React.useState('Hisseler'),[period,Period]=React.useState(30),[query,Q]=React.useState(''),[amount,A]=React.useState('1000'),[pending,C]=React.useState(null),[toast,T]=React.useState(''),[phoneMode,phoneSet]=React.useState(false),[phoneShop,shopSet]=React.useState(false),[selectedAsset,selectAsset]=React.useState('');
 function P(n,insidePhone=false){
-  Q(''); C(null); selectAsset(''); phoneSet(n==='Telefon'||insidePhone); setPage(n);
-}React.useEffect(()=>{if(!toast)return;const t=setTimeout(()=>T(''),2800);return()=>clearTimeout(t)},[toast]);React.useEffect(()=>{const f=x=>{if(x.key==='Escape'){if(pending)C(null);else if(phoneMode&&page!=='Telefon')P('Telefon');else P('Ana Sayfa')}};window.addEventListener('keydown',f);return()=>window.removeEventListener('keydown',f)},[pending,phoneMode,page]);React.useEffect(()=>{try{localStorage.setItem('life-rebuild-v1',JSON.stringify(s))}catch{}},[s]);function act(cost,fn){if(!Number.isFinite(cost)||cost<0||s.cash<cost){T('Yetersiz bakiye veya geçersiz tutar');return}const run=()=>{set(v=>v.cash<cost?v:fn({...v,cash:v.cash-cost}));T('İşlem tamamlandı');C(null)};if(cost>=2500)C({cost,run});else run()}const btn=(label,fn)=>e('button',{key:label,onClick:fn},keys[label]?ico(keys[label]):null,label);
+  Q(''); C(null); selectAsset(''); shopSet(false); phoneSet(n==='Telefon'||insidePhone); setPage(n);
+}React.useEffect(()=>{if(!toast)return;const t=setTimeout(()=>T(''),2800);return()=>clearTimeout(t)},[toast]);React.useEffect(()=>{const f=x=>{if(x.key==='Escape'){if(pending)C(null);else if(phoneMode&&page!=='Telefon')P('Telefon');else P('Ana Sayfa')}};window.addEventListener('keydown',f);return()=>window.removeEventListener('keydown',f)},[pending,phoneMode,page]);React.useEffect(()=>{try{localStorage.setItem('life-rebuild-v1',JSON.stringify(s))}catch{}},[s]);function act(cost,fn,after){if(!Number.isFinite(cost)||cost<0||s.cash<cost){T('Yetersiz bakiye veya geçersiz tutar');return}const run=()=>{set(v=>v.cash<cost?v:fn({...v,cash:v.cash-cost}));T('İşlem tamamlandı');C(null);after?.()};if(cost>=2500)C({cost,run});else run()}const btn=(label,fn)=>e('button',{key:label,onClick:fn},keys[label]?ico(keys[label]):null,label);
 const vital=(label,k,icon)=>e('div',{className:'vital',key:k},
   ico(icon),e('div',null,e('div',{className:'vital-caption'},label,e('b',null,s[k]+'%')),
   e('progress',{max:100,value:s[k],'aria-label':label})));
@@ -125,22 +125,38 @@ if(page==='Yaşam'||page==='Market'){
     e('h3',null,item.title),e('p',null,s.sites[i]+' '+item.unit.toLocaleLowerCase('tr')),
     btn('Yatırım yap · '+fmt(item.cost),()=>act(item.cost,v=>({...v,sites:v.sites.map((x,j)=>j===i?x+1:x)})))));
 }else if(page==='Telefon'){
-  const owned=(s.assets||[]).filter(a=>a.page==='Telefon').at(-1);
+  const devices=(s.assets||[]).filter(a=>a.page==='Telefon');
+  const owned=devices.find(device=>device.name===s.activePhone)||devices.at(-1);
   const apps=['Banka','Borsa','Market','Türkiye Haritası','Seyahat','Spor','Mesajlar','Bildirimler','Ayarlar'];
-  if(owned){
+  if(owned&&!phoneShop){
+    const modelIndex=phoneModels.findIndex(model=>model.name===owned.name);
     content=e('div',{className:'phone-launcher'},
-      e('div',{className:'phone-welcome'},e('small',null,s.city||'İstanbul'),e('h2',null,owned.name),
-        e('span',null,'Gün '+s.day),e(Stars,{xp:s.xp})),
+      e('div',{className:'phone-welcome'},
+        e(Photo,{tile:8+Math.max(0,modelIndex),className:'active-phone-photo'}),
+        e('div',null,e('small',null,s.city||'İstanbul'),e('h2',null,owned.name),
+          e('span',null,'Gün '+s.day),e(Stars,{xp:s.xp})),
+        e('button',{className:'open-store',onClick:()=>shopSet(true)},'Telefon Mağazası')),
       e('div',{className:'phone-apps'},apps.map(name=>
         e('button',{key:name,onClick:()=>P(name,true)},e(Photo,{tile:photos[name]}),
           ico(keys[name]),e('b',null,name)))));
   } else {
-    content=e('div',{className:'phone-store'},e('h2',null,'Telefon Mağazası'),
-      e('div',{className:'photo-grid'},phoneModels.map((model,i)=>e(PhotoCard,{
-        key:model.name,title:model.name,tile:i+8,cost:model.price,button:'Satın al',
-        description:i===0?'Mavi gövde':'Altın metal gövde',
-        action:()=>act(model.price,v=>({...v,assets:[...(v.assets||[]),{name:model.name,page:'Telefon',day:v.day}]}))
-      }))));
+    content=e('div',{className:'phone-store'},
+      e('div',{className:'phone-store-title'},e('h2',null,'Telefon Mağazası'),
+        owned&&e('button',{onClick:()=>shopSet(false)},'Telefonuma dön')),
+      e('div',{className:'photo-grid'},phoneModels.map((model,i)=>{
+        const purchased=devices.some(device=>device.name===model.name);
+        const active=owned?.name===model.name;
+        return e(PhotoCard,{key:model.name,title:model.name,tile:i+8,cost:model.price,disabled:active,
+          button:active?'Kullanılıyor':purchased?'Bu telefonu aç':'Satın al',
+          description:i===0?'Mavi gövde':'Altın metal gövde',
+          action:()=>{
+            if(purchased){set(v=>({...v,activePhone:model.name}));shopSet(false);return}
+            act(model.price,v=>({...v,activePhone:model.name,assets:[...(v.assets||[]),
+              {name:model.name,page:'Telefon',day:v.day}]}),()=>shopSet(false));
+          },
+        });
+      })));
+
   }
 }else if(['Emlak','Araçlar','Eğitim & Ehliyet','Seyahat','Kulüpler','İhaleler'].includes(page)){
   const catalog={

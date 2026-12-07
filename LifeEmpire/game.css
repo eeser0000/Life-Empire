@@ -455,3 +455,11 @@ button:disabled { opacity:.55; cursor:default; }
 }
 .phone-store .photo { background:radial-gradient(ellipse at center,#233d63,#0b192e); }
 .phone-store .photo::after { background:linear-gradient(0deg,#05132256,transparent 34%); }
+.phone-welcome { grid-template-columns:auto minmax(0,1fr) auto; gap:.8rem; align-items:center; }
+.active-phone-photo { width:clamp(4rem,11vh,7rem); aspect-ratio:1; border-radius:.75rem; border:1px solid var(--edge); }
+.phone-store-title { display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center; gap:.5rem; margin-bottom:.65rem; }
+.phone-store-title h2 { margin:0; }
+@media (max-width:480px) and (orientation:portrait) {
+  .phone-welcome { grid-template-columns:auto minmax(0,1fr); }
+  .open-store { grid-column:1/-1; }
+}
