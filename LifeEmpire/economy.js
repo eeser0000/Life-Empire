@@ -5,7 +5,7 @@ import {mealEffects} from './balance.js';
 import {education,lifeEvents} from './future.js?v=industry1';
 import {jobCatalog,economy,priceAt,wageAt,nextOffer,jobGate,isHolding,shiftEnergy,shiftHunger} from './cycle.js?v=executive1';
 import {hungerDay,mineDay,extraCourses} from './growth.js?v=industry1';
-import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor,collectDefault} from './finance.js?v=executive1';
+import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor,collectDefault} from './finance.js?v=glass1';
 import {projectIncome,worldDay,tally} from './world.js?v=industry1';
 export const dayMs=90_000;
 export const cap=(n,max=100)=>Math.min(max,Math.max(0,n));

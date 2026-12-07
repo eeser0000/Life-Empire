@@ -1,3 +1,4 @@
+import {megaProjects,megaGate,startMega} from './mega.js?v=glass1';
 import {courseDiscount,cityDevelopment,cityIncomeBonus,fleetSpec,projectPrice} from './industry.js?v=industry1';
 import {executiveAssignment,completeAssignment,driveVehicle,kaskoPremium} from './executive.js?v=executive1';
 import {businessStages,research,enterprise} from './future.js?v=industry1';
@@ -5,7 +6,7 @@ import {hardPrice} from './balance.js';
 import React from 'https://esm.sh/react@18.3.1';
 import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip,playerWage} from './economy.js?v=industry1';
 import {projects as worldProjects,tripModes,tally} from './world.js?v=industry1';
-import {bundles,vipThresholds} from './finance.js?v=executive1';
+import {bundles,vipThresholds} from './finance.js?v=glass1';
 import {growthProjects,tiers,inventoryRemaining} from './growth.js?v=industry1';
 import {economy,priceAt,wageAt,jobGate,holdingGate,isHolding,shiftEnergy,shiftHunger} from './cycle.js?v=executive1';
 import {musicTracks} from './audio.js?v=industry1';
@@ -35,6 +36,7 @@ const settings=[
 ];
 export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen,open,sound,founder,holdingFocus,audioSettings,photoCity}){
   const [careerFilter,CareerFilter]=React.useState('Uygun işler'),[shopCategory,ShopCategory]=React.useState('Oyun içi');
+  const [settingsPane,SettingsPane]=React.useState('Hesap ve kayıt');
   const [filter,Filter]=React.useState('Tümü');
   const [sport,Sport]=React.useState('football');
   const [team,Team]=React.useState(0);
@@ -223,7 +225,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
        stage===2?gate:stage>=0&&!s.brand?'Marka tescili gerekli':'');
     const categories=['Tümü',...new Set(expanded.map(item=>item.category).filter(Boolean))];
     return [
-      e('div',{className:'finTabs',key:'holding-tabs'},['Genel Bakış','Şirketler','Yatırımlar','Portföy','Ar-Ge'].map(name=>
+      e('div',{className:'finTabs',key:'holding-tabs'},['Genel Bakış','Şirketler','Yatırımlar','Mega Projeler','Portföy','Ar-Ge'].map(name=>
         e('button',{key:name,className:holdingPane===name?'selected':'',onClick:()=>HoldingPane(name)},name))),
       holdingPane==='Genel Bakış'&&e('ol',{className:'holding-roadmap',key:'roadmap'},businessStages.map(([name,cost,xp,shifts],i)=>
         e('li',{key:name,'data-stage':i===stage?'current':i<stage?'complete':'locked'},
@@ -234,6 +236,16 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
         reason||'Mahalle işletmesi → kurumsal şirket → plaza → holding',
         stage<0?button('Şirket kurma ekranı',()=>HoldingPane('Şirketler')):next?button(next[0]+' seviyesine geç · '+cash(priceAt(s.day,next[1])),
           ()=>act(priceAt(s.day,next[1]),v=>({...v,businessStage:stage+1,holding:stage===2,xp:v.xp+12})),Boolean(reason)):null)),
+      holdingPane==='Mega Projeler'&&grid(megaProjects.map(project=>{
+        const gate=megaGate(s,project,photoCity,founder);
+        return e('article',{className:'modulecard exp-card mega-card',key:project.name},
+          e(Photo,{tile:project.tile,lazy:true}),e('h3',null,project.name),
+          e('strong',null,number(project.diamonds)+' elmas'),
+          e('p',null,project.days+' oyun günü · '+cash(project.income-project.materials)+' tahmini günlük net gelir'),
+          e('p',null,project.development+' geliştirilmiş tesis · '+photoCity),
+          button(gate||'Yatırımı başlat',()=>C({title:project.name,art:project.tile,description:project.diamonds+' elmas karşılığında inşaat başlayacak.',confirmLabel:'İnşaatı başlat',
+            run:()=>{set(v=>startMega(v,project,photoCity,founder));C(null)}}),Boolean(gate)));
+      })),
       holdingPane==='Ar-Ge'&&(!holding?title('Holding yetkisi gerekli','Ar-Ge, Holding aşamasından sonra açılır.'):
         grid(research.map(([id,name,cost,days,benefit])=>itemPhoto(Card,name,'future-2',priceAt(s.day,cost),
           benefit+' · '+days+' oyun günü',s.research?.[id]?s.research[id]<=s.day?'Tamamlandı':'Araştırılıyor':'Araştır',
@@ -268,21 +280,24 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
     ];
   }
   if(page==='Ayarlar'){
-    return [note('Kısayollar','Oyuncu hesabı, başarımlar ve açık ihaleler.',e('div',{className:'exp-buttons'},...['Kayıt ve Hesap','Hediye Kodu','Oyuncu Profili','Başarımlar','İhaleler','Oyuna Destek'].map(name=>button(name,()=>open(name))))),
-      note('Profil portresi','İlerleme, seçtiğin portre serisinin görünümünü değiştirir.',
+    const tabs=['Hesap ve kayıt','Ses ve ekran','Oynanış'];
+    return [e('nav',{className:'finTabs settings-tabs',key:'settings-tabs','aria-label':'Ayar kategorileri'},tabs.map(name=>
+      e('button',{key:name,className:settingsPane===name?'selected':'','aria-pressed':settingsPane===name,onClick:()=>SettingsPane(name)},name))),
+      settingsPane==='Hesap ve kayıt'&&note('Hesap ve kaynaklar',null,e('div',{className:'exp-buttons'},...['Oyun Kaynakları','Kayıt ve Hesap','Hediye Kodu','Oyuncu Profili','Başarımlar','Oyuna Destek'].map(name=>button(name,()=>open(name))))),
+      settingsPane==='Hesap ve kayıt'&&note('Profil portresi','İlerleme, seçtiğin portre serisinin görünümünü değiştirir.',
         e('div',{className:'exp-buttons'},button('Erkek portresi',()=>set(v=>({...v,portrait:'male'})),s.portrait!=='female'),
           button('Kadın portresi',()=>set(v=>({...v,portrait:'female'})),s.portrait==='female'))),
-      note('Ses','Arka plan parçası, ses düzeyi ve dokunma efekti.',
+      settingsPane==='Ses ve ekran'&&note('Ses','Arka plan parçası, ses düzeyi ve dokunma efekti.',
         e('div',{className:'exp-buttons'},
           toggle('Arka plan müziği',s.music,()=>sound('music')),
           toggle('Dokunma sesi',s.effects!==false,()=>sound('effects')),
           e('select',{'aria-label':'Arka plan müziği',value:musicTracks.some(([id])=>id===s.musicTrack)?s.musicTrack:'kiyi',onChange:x=>audioSettings.track(x.target.value)},
             musicTracks.map(([id,label])=>e('option',{key:id,value:id},label))),
           e('input',{type:'range',min:0,max:100,value:s.musicVolume??45,'aria-label':'Müzik seviyesi',onChange:x=>audioSettings.volume(Number(x.target.value))}))),
-      note('Ekran',isFullscreen?'Tam ekran etkin':'Tarayıcının desteklediği modu aç.',button(isFullscreen?'Tam ekrandan çık':'Tam ekran',fullscreen)),
-      note('Oyuncu adı','Profil ve telefon ekranında kullanılır.',e('input',{maxLength:24,'aria-label':'Oyuncu adı',
+      settingsPane==='Ses ve ekran'&&note('Ekran',isFullscreen?'Tam ekran etkin':'Tarayıcının desteklediği modu aç.',button(isFullscreen?'Tam ekrandan çık':'Tam ekran',fullscreen)),
+      settingsPane==='Hesap ve kayıt'&&note('Oyuncu adı','Profil ve telefon ekranında kullanılır.',e('input',{maxLength:24,'aria-label':'Oyuncu adı',
         value:s.name??'',placeholder:'Oyuncu',onChange:x=>set(v=>({...v,name:x.target.value}))})),
-      ...settings.map(([id,name,description])=>{
+      ...(settingsPane==='Oynanış'?settings:[]).map(([id,name,description])=>{
         const on=id==='autoShift'?s.autoShift!==false:Boolean(s[id]);
         return note(name,description,toggle(name,on,()=>set(v=>({...v,[id]:!on}))));
       })];
