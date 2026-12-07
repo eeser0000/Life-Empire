@@ -1,5 +1,5 @@
 import React from 'https://esm.sh/react@18.3.1';
-import {openingSound} from './audio.js';
+import {openingSound} from './audio.js?v=industry1';
 const e=React.createElement;
 export function Intro(){
  const [open,Open]=React.useState(true);

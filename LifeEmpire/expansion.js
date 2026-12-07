@@ -1,15 +1,16 @@
+import {courseDiscount,cityDevelopment,cityIncomeBonus,fleetSpec,projectPrice} from './industry.js?v=industry1';
 import {executiveAssignment,completeAssignment,driveVehicle,kaskoPremium} from './executive.js?v=executive1';
-import {businessStages,research,enterprise} from './future.js';
+import {businessStages,research,enterprise} from './future.js?v=industry1';
 import {hardPrice} from './balance.js';
 import React from 'https://esm.sh/react@18.3.1';
-import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip,playerWage} from './economy.js?v=executive1';
-import {projects as worldProjects,tripModes,tally} from './world.js?v=clubs2';
+import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip,playerWage} from './economy.js?v=industry1';
+import {projects as worldProjects,tripModes,tally} from './world.js?v=industry1';
 import {bundles,vipThresholds} from './finance.js?v=executive1';
-import {growthProjects,tiers,inventoryRemaining} from './growth.js';
+import {growthProjects,tiers,inventoryRemaining} from './growth.js?v=industry1';
 import {economy,priceAt,wageAt,jobGate,holdingGate,isHolding,shiftEnergy,shiftHunger} from './cycle.js?v=executive1';
-import {musicTracks} from './audio.js';
+import {musicTracks} from './audio.js?v=industry1';
 import {Bank} from './bank.js?v=executive1';
-import {Companies,ProjectLedger,ClubOperations,ClubCrest} from './world-ui.js?v=clubs2';
+import {Companies,ProjectLedger,ClubOperations,ClubCrest} from './world-ui.js?v=industry1';
 const e=React.createElement;
 const number=n=>Math.round(n).toLocaleString('tr-TR');
 const cash=n=>number(n)+' ₺';
@@ -89,7 +90,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
     const catalog=housing?properties:vehicles;
     return [
       title(housing?'İstanbul Emlak Portföyü':'İstanbul Araç Galerisi',housing?'Kiralar 30 oyun gününde bir kasaya eklenir.':'Araç sahibi olmak yurt içi seyahat fiyatını %15 düşürür. 90 günlük kasko, kaza onarımının %85’ini karşılar.'),
-      grid(catalog.map(([name,base,tile,rent])=>{
+      grid([...catalog].sort((a,b)=>a[1]-b[1]).map(([name,base,tile,rent])=>{
         const cost=priceAt(s.day,base*(housing?1.6:1.55));
         const owned=assets.find(item=>item.page===page&&item.name===name);
         return e('div',{key:name,className:'property-wrapper'},
@@ -120,12 +121,12 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
         button(s.passportAt?'Başvuru alındı':(s.passport?'Pasaportu yenile':'Pasaport başvurusu')+' · '+cash(passportCost),
           ()=>act(passportCost,v=>({...v,passportAt:v.day+3})),!canRenew||Boolean(s.passportAt))),
       grid(courses.map(course=>{
-        const cost=priceAt(s.day,course.cost*(course.cost<30000?3.1:1.12));
+        const cost=priceAt(s.day,course.cost*(course.cost<30000?3.1:1.12)*courseDiscount(s,course.id));
         const enrolled=s.enrollments?.[course.id];
         const licensed=s.licenses?.[course.id];
         return e('article',{className:'modulecard exp-card',key:course.id},
           e(Photo,{tile:'study-'+studyPhotos.indexOf(course.id),lazy:true}),e('h3',null,course.name),
-          e('p',null,course.days+' gün · '+cash(cost)),
+          e('p',null,course.days+' gün · '+cash(cost)+(courseDiscount(s,course.id)<1?' · Taksi indirimi %50':'')),
           licensed?e('strong',{className:'gain'},'Belge alındı'):!enrolled?
           button('Eğitime kaydol',()=>act(cost,v=>({...v,enrollments:{...v.enrollments,[course.id]:v.day+course.days}}))):
           s.day<enrolled?e('p',null,'Eğitimin bitmesine '+(enrolled-s.day)+' gün kaldı'):
@@ -209,11 +210,11 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
       ...enterprise,
       ...worldProjects,
       ...facilities.map(([name,cost,tile,days,income,license])=>({name,cost,tile:name.includes('Metrobüs')?'investment-17':photo(tile),category:'Ulaşım',days,income,license})),
-      {name:'İstanbul Market Ağı',cost:75000,tile:'investment-0',category:'Küçük işletme',days:4,income:470,site:0},
-      {name:'Tuzla Üretim Tesisi',cost:350000,tile:'investment-2',category:'Fabrika',days:14,income:3950,site:1},
-      {name:'Levent Holding Merkezi',cost:250000,tile:'investment-8',category:'Plaza',days:10,income:2880,site:2},
+      {name:'İstanbul Market Ağı',cost:75000,tile:'asset-6',category:'Küçük işletme',days:4,income:470,site:0},
+      {name:'Tuzla Üretim Tesisi',cost:350000,tile:'future-1',category:'Fabrika',days:14,income:3950,site:1},
+      {name:'Levent Holding Merkezi',cost:250000,tile:'asset-7',category:'Plaza',days:10,income:2880,site:2},
     ];
-    const projects=s.projects||[], holding=isHolding(s), gate=holdingGate(s);
+    const projects=(s.projects||[]).filter(p=>(p.city||'İstanbul')===photoCity), holding=isHolding(s), gate=holdingGate(s);
 
     const stage=holding?3:(s.businessStage??((s.companies||[]).length?0:-1));
     const next=businessStages[stage+1];
@@ -237,13 +238,13 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
         grid(research.map(([id,name,cost,days,benefit])=>itemPhoto(Card,name,'future-2',priceAt(s.day,cost),
           benefit+' · '+days+' oyun günü',s.research?.[id]?s.research[id]<=s.day?'Tamamlandı':'Araştırılıyor':'Araştır',
           ()=>act(priceAt(s.day,cost),v=>({...v,research:{...v.research,[id]:v.day+days}})),Boolean(s.research?.[id]))))),
-      metrics(['Aktif tesis',projects.filter(p=>p.ready<=s.day).length],['İnşaat',projects.filter(p=>p.ready>s.day).length],['Son günlük işletme geliri',cash(s.lastIncome||0)]),
+      metrics(['Aktif tesis',projects.filter(p=>p.ready<=s.day).length],['İnşaat',projects.filter(p=>p.ready>s.day).length],['Şehir geliri bonusu','%'+Math.round((cityIncomeBonus(s,photoCity)-1)*100)],['Geliştirilen tesis',cityDevelopment(s,photoCity)]),
       holdingPane==='Yatırımlar'&&note('Yatırım kademeleri',tiers.map(tier=>tier.name+' · '+tier.xp+' XP').join(' → ')),
       holdingPane==='Yatırımlar'&&title('Şehir Yatırımları','Tesisler tamamlanınca günlük gelir üretir. Hangar ve liman için ilgili eğitim belgesi gerekir.'),
-      holdingPane==='Portföy'&&e(ProjectLedger,{key:'project-ledger',s,act,set}),
+      holdingPane==='Portföy'&&e(ProjectLedger,{key:'project-ledger',s,act,set,photoCity}),
       holdingPane==='Yatırımlar'&&e('div',{className:'finTabs',key:'investment-filter'},categories.map(name=>
         e('button',{key:name,className:investmentCategory===name?'selected':'',onClick:()=>InvestmentCategory(name)},name))),
-      holdingPane==='Yatırımlar'&&grid(expanded.filter(p=>investmentCategory==='Tümü'||p.category===investmentCategory).map(p=>{
+      holdingPane==='Yatırımlar'&&grid(expanded.filter(p=>investmentCategory==='Tümü'||p.category===investmentCategory).sort((a,b)=>projectPrice(s.day,a,hardPrice,vipLevel(s))-projectPrice(s.day,b,hardPrice,vipLevel(s))).map(p=>{
         const own=projects.find(item=>item.name===p.name);
         const needsHolding=p.tier===1||p.tier===3||p.foreign||p.company||p.tender||Boolean(p.reserve)||/Fabrika|Üretim Tesisi|Hangar|Liman|Metrobüs|Filo|Tren Garı/.test(p.name);
         const restriction=needsHolding&&!holding?'Holding gerekli':
@@ -255,18 +256,19 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
           p.tender&&!s.wonIett?'İETT ihalesini kazan':
           p.license&&!s.licenses?.[p.license]?'Belge gerekli':'';
         const allowed=!restriction;
-        const price=priceAt(s.day,(p.name.includes('Metrobüs')?p.cost:p.cost*(p.cost>100000?4.5:2))*hardPrice(p)*(1-vipLevel(s)*.02));
+        const price=projectPrice(s.day,p,hardPrice,vipLevel(s));
+        const fleet=fleetSpec(p);
         return itemPhoto(Card,p.name,p.tile,price,
           own?(own.ready>s.day?'Kalan '+(own.ready-s.day)+' gün':'Faaliyette')+' · '+cash(priceAt(s.day,p.income))+' / gün':
-          p.days+' gün inşaat · '+cash(priceAt(s.day,p.income))+' brüt / gün'
+          p.days+' gün inşaat · '+cash(priceAt(s.day,p.income))+' brüt / gün'+(fleet?' · '+fleet.label+' satın alınmadan gelir yok':'')
           +(p.materials?' · '+cash(priceAt(s.day,p.materials))+' malzeme / gün':'')+(p.reserve?' · '+p.reserve+' ton rezerv':''),
           own?'Portföyünde':!allowed?restriction:'İnşa et',
-          ()=>act(price,v=>({...v,projects:[...(v.projects||[]),{name:p.name,ready:v.day+p.days,income:p.income,site:p.site,cost:price,invested:price,level:1,category:p.category,tier:p.tier||0,materials:p.materials||0,...(p.reserve?{reserve:p.reserve,remaining:p.reserve,extraction:p.extraction}:{})}],xp:v.xp+5})),Boolean(own)||!allowed);
+          ()=>act(price,v=>({...v,projects:[...(v.projects||[]),{name:p.name,city:photoCity,tile:p.tile,fleetType:p.fleetType,ready:v.day+p.days,income:p.income,site:p.site,cost:price,invested:price,level:1,category:p.category,tier:p.tier||0,materials:p.materials||0,...(p.reserve?{reserve:p.reserve,remaining:p.reserve,extraction:p.extraction}:{})}],xp:v.xp+5})),Boolean(own)||!allowed);
       })),
     ];
   }
   if(page==='Ayarlar'){
-    return [note('Kısayollar','Oyuncu hesabı, başarımlar ve açık ihaleler.',e('div',{className:'exp-buttons'},...['Kayıt ve Hesap','Oyuncu Profili','Başarımlar','İhaleler','Oyuna Destek'].map(name=>button(name,()=>open(name))))),
+    return [note('Kısayollar','Oyuncu hesabı, başarımlar ve açık ihaleler.',e('div',{className:'exp-buttons'},...['Kayıt ve Hesap','Hediye Kodu','Oyuncu Profili','Başarımlar','İhaleler','Oyuna Destek'].map(name=>button(name,()=>open(name))))),
       note('Profil portresi','İlerleme, seçtiğin portre serisinin görünümünü değiştirir.',
         e('div',{className:'exp-buttons'},button('Erkek portresi',()=>set(v=>({...v,portrait:'male'})),s.portrait!=='female'),
           button('Kadın portresi',()=>set(v=>({...v,portrait:'female'})),s.portrait==='female'))),
@@ -274,7 +276,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
         e('div',{className:'exp-buttons'},
           toggle('Arka plan müziği',s.music,()=>sound('music')),
           toggle('Dokunma sesi',s.effects!==false,()=>sound('effects')),
-          e('select',{'aria-label':'Arka plan müziği',value:musicTracks.some(([id])=>id===s.musicTrack)?s.musicTrack:'bogaz',onChange:x=>audioSettings.track(x.target.value)},
+          e('select',{'aria-label':'Arka plan müziği',value:musicTracks.some(([id])=>id===s.musicTrack)?s.musicTrack:'kiyi',onChange:x=>audioSettings.track(x.target.value)},
             musicTracks.map(([id,label])=>e('option',{key:id,value:id},label))),
           e('input',{type:'range',min:0,max:100,value:s.musicVolume??45,'aria-label':'Müzik seviyesi',onChange:x=>audioSettings.volume(Number(x.target.value))}))),
       note('Ekran',isFullscreen?'Tam ekran etkin':'Tarayıcının desteklediği modu aç.',button(isFullscreen?'Tam ekrandan çık':'Tam ekran',fullscreen)),

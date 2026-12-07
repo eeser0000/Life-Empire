@@ -1,6 +1,6 @@
 let context, player;
 export const musicTracks=[
- ['bogaz','Boğaz Lo-Fi'],['gece','Gece Sürüşü'],['ufuk','Marmara Ufku'],
+ ['kiyi','Kıyı Işıkları'],['bogaz','Boğaz Lo-Fi'],['gece','Gece Sürüşü'],['ufuk','Marmara Ufku'],
 ];
 function engine(){
  if(context)return context;

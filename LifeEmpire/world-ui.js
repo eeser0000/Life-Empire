@@ -1,10 +1,11 @@
+import {fleetSpec,fleetCount,projectOperatingFactor,projectKey,purchaseFleet} from './industry.js?v=industry1';
 import {venues,coaches,sponsors,playerProgress,matchIncome} from './clubs.js?v=clubs2';
-import {levelFor} from './future.js';
+import {levelFor} from './future.js?v=industry1';
 import {businessFees} from './balance.js';
 import {economy,priceAt} from './cycle.js?v=executive1';
 import React from 'https://esm.sh/react@18.3.1';
-import {inventoryRemaining} from './growth.js';
-import {leadership,achievements,achievementPoints,achievementXp,roles,monthlyPayroll,companyGross,projectIncome,upgradePrice,transfers,tally} from './world.js?v=clubs2';
+import {inventoryRemaining} from './growth.js?v=industry1';
+import {leadership,achievements,achievementPoints,achievementXp,roles,monthlyPayroll,companyGross,projectIncome,upgradePrice,transfers,tally} from './world.js?v=industry1';
 const e=React.createElement;
 const num=n=>Math.round(n).toLocaleString('tr-TR');
 const price=n=>num(n)+' ₺';
@@ -96,22 +97,32 @@ export function Companies({s,set,act,T,photoCity='İstanbul'}){
         ()=>act(6800,v=>({...v,companies:v.companies.map(x=>x.id===c.id?{...x,insured:true}:x)})),c.insured)))),
  ];
 }
-export function ProjectLedger({s,act,set}){
- return e('div',{className:'photo-grid',key:'ledger'},(s.projects||[]).map(p=>{
+export function ProjectLedger({s,act,set,photoCity}){
+ return e('div',{className:'photo-grid',key:'ledger'},(s.projects||[]).filter(p=>(p.city||'İstanbul')===photoCity).slice().sort((a,b)=>(a.cost||0)-(b.cost||0)).map(p=>{
+   const spec=fleetSpec(p),key=projectKey(p),used=fleetCount(p);
    const level=p.level||1,upgrade=upgradePrice(p);
    const pending=Math.max(0,p.ready-s.day);
-   return e('article',{className:'modulecard',key:p.name},
+   return e('article',{className:'modulecard',key},
      e('h3',null,p.name+' · Seviye '+level),e('p',null,'Yatırılan: '+price(p.invested||p.cost||0)),
-     e('p',null,'Öngörülen 30 günlük net işletme geliri: '+price((p.paused?0:projectIncome(p)-(p.materials||0))
+     e('p',null,'Öngörülen 30 günlük net işletme geliri: '+price((p.paused?0:projectIncome(p)*projectOperatingFactor(s,p)-(p.materials||0))
        *Math.max(0,Math.min(30-pending,inventoryRemaining(p)==null?30:Math.ceil(inventoryRemaining(p)/(p.extraction||1)))))),
+     spec&&e('div',{className:'fleet-card'},e('p',null,spec.label+' filosu · '+used+' / '+spec.max+(used?'':' · Gelir için araç satın al')),
+       ...spec.units.map(([name,base])=>{
+         const cost=priceAt(s.day,base);
+         return click(name+' · '+(p.fleet?.[name]||0)+' adet · '+price(cost),
+           ()=>act(cost,v=>purchaseFleet(v,key,name),null,v=>{
+             const item=v.projects.find(x=>projectKey(x)===key);
+             return Boolean(item&&item.ready<=v.day&&fleetCount(item)<spec.max);
+           }),pending>0||used>=spec.max);
+       })),
      inventoryRemaining(p)!=null&&e('div',null,e('p',null,'Maden rezervi: '+num(inventoryRemaining(p))+' ton'),
-       click(p.paused?'Üretime dön':'Üretimi duraklat',()=>set(v=>({...v,projects:v.projects.map(x=>x.name===p.name?{...x,paused:!x.paused}:x)}))),
+       click(p.paused?'Üretime dön':'Üretimi duraklat',()=>set(v=>({...v,projects:v.projects.map(x=>projectKey(x)===key?{...x,paused:!x.paused}:x)}))),
        click('Rezerv araştırması · '+price(Math.ceil((p.cost||p.income*100)*.15)),
-         ()=>act(Math.ceil((p.cost||p.income*100)*.15),v=>({...v,projects:v.projects.map(x=>x.name===p.name?
+         ()=>act(Math.ceil((p.cost||p.income*100)*.15),v=>({...v,projects:v.projects.map(x=>projectKey(x)===key?
            {...x,remaining:inventoryRemaining(x)+Math.ceil(x.reserve*.5),ready:v.day+3,exploredAt:v.day}:x)})),
          pending>0||inventoryRemaining(p)>p.reserve*.5||p.exploredAt===s.day)),
      click(pending?'İnşaat sürüyor':level>=5?'Son seviye':'Geliştir · '+price(upgrade),()=>act(upgrade,v=>({...v,
-       projects:v.projects.map(x=>x.name===p.name?{...x,level:level+1,ready:v.day+2,invested:(x.invested||x.cost||0)+upgrade}:x)})),
+       projects:v.projects.map(x=>projectKey(x)===key?{...x,level:level+1,ready:v.day+2,invested:(x.invested||x.cost||0)+upgrade}:x)})),
        pending>0||level>=5));
  }));
 }

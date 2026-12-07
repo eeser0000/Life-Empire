@@ -38,7 +38,7 @@ export function PhoneHome({s,owned,apps,ico,open,shop}){
  const now=new Intl.DateTimeFormat('tr-TR',{hour:'2-digit',minute:'2-digit'}).format(new Date());
  return e('div',{className:'device-home'},
   e('div',{className:'device-status'},e('span',null,now),e('b',null,'LIFE Mobile'),e('span',null,'▂▃▅ · 100%')),
-  e('div',{className:'device-hero'},e('div',null,e('small',null,'İstanbul · Gün '+s.day),e('h2',null,owned.name)),
+  e('div',{className:'device-hero'},e('div',null,e('small',null,(s.city||'İstanbul')+' · Gün '+s.day),e('h2',null,owned.name)),
     e('button',{onClick:shop},'Cihaz mağazası')),
   e('input',{type:'search','aria-label':'Uygulama ara',placeholder:'Uygulama ara',value:filter,onChange:x=>Filter(x.target.value)}),
   e('div',{className:'device-apps'},rows.map(([label,page,key])=>e('button',{className:'device-app',key:label,onClick:()=>open(page,true)},

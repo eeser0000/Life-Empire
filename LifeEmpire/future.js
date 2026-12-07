@@ -30,9 +30,9 @@ export const research=[
  ['logistics','Rota optimizasyonu',19500000,40,'Hava ve deniz lojistiğine %15 katkı'],
 ];
 export const enterprise=[
- {name:'Trakya Akıllı Tarım Ağı',category:'Tarım',cost:4800000,days:24,income:74000,tile:'investment-11',tier:2},
- {name:'Marmara Süt ve Hayvancılık Tesisi',category:'Hayvancılık',cost:6500000,days:28,income:96000,tile:'investment-12',tier:2},
- {name:'Marmara Açık Deniz Terminali',category:'Deniz',cost:67000000,days:65,income:460000,tile:'investment-13',tier:3,license:'maritime'},
+ {name:'Trakya Akıllı Tarım Ağı',category:'Tarım',cost:4800000,days:24,income:74000,tile:'asset-2',tier:2},
+ {name:'Marmara Süt ve Hayvancılık Tesisi',category:'Hayvancılık',cost:6500000,days:28,income:96000,tile:'asset-3',tier:2},
+ {name:'Marmara Açık Deniz Terminali',category:'Deniz',cost:67000000,days:65,income:460000,tile:'asset-4',tier:3,fleetType:'ship',license:'maritime'},
  {name:'İstanbul Hava Kargo Merkezi',category:'Hava',cost:92000000,days:74,income:580000,tile:'investment-14',tier:3,license:'aviation'},
 ];
 export function worldPhase(day){

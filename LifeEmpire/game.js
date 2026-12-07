@@ -1,20 +1,21 @@
-import {cityUnlockCost,levelFor,worldPhase} from './future.js';
+import {cityUnlockCost,levelFor,worldPhase} from './future.js?v=industry1';
 import {banks,quoteLoan} from './finance.js?v=executive1';
 import {economyNews,gainHappiness,mealEffects,tenderGate} from './balance.js';
 import React from 'https://esm.sh/react@18.3.1';import{createRoot}from'https://esm.sh/react-dom@18.3.1/client';import {asset,phoneModels} from './assets/manifest.js';const e=React.createElement;
 import {useCommunity,Accounts,CommunityPage} from './social.js?v=executive1';
-import {PlayerStats,Achievements} from './world-ui.js?v=clubs2';
-import {leadership,tally} from './world.js?v=clubs2';
+import {PlayerStats,Achievements} from './world-ui.js?v=industry1';
+import {leadership,tally} from './world.js?v=industry1';
+import {activeCity,cityAllowed,cityDevelopment,cityIncomeBonus,passTender,redeemWelcome,welcomeCode} from './industry.js?v=industry1';
 import {moneySlider} from './bank.js?v=executive1';
-import {cityStyle} from './cities.js?v=executive1';
-import {tap,music} from './audio.js';
-import {PhoneHome,VideoApp,SpotifyApp} from './phone.js';
+import {cityStyle} from './cities.js?v=industry1';
+import {tap,music} from './audio.js?v=industry1';
+import {PhoneHome,VideoApp,SpotifyApp} from './phone.js?v=industry1';
 import {advanceClock,economy,priceAt} from './cycle.js?v=executive1';
 import {Intro} from './intro.js?v=executive1';
 import {boostFactor} from './finance.js?v=executive1';
-import {bids} from './growth.js';
-import {Expansion} from './expansion.js?v=executive1';
-import {dayMs,nextDay,cap,vipLevel,assetName,passportValid} from './economy.js?v=executive1';
+import {bids} from './growth.js?v=industry1';
+import {Expansion} from './expansion.js?v=industry1';
+import {dayMs,nextDay,cap,vipLevel,assetName,passportValid} from './economy.js?v=industry1';
 import {provinces} from './assets/provinces.js';
 import {photos,meals,sports,starProgress,quoteFor} from './experiences.js';
 
@@ -129,24 +130,26 @@ React.useEffect(()=>{
  set(v=>({...v,cashJournal:[{cash,bank,day:s.day,label:s.day!==previous.day?'Günlük hesap kapanışı':page},...(v.cashJournal||[])].slice(0,60)}));
 },[s.cash,s.bank,s.day,page]);
 const economyToday=economy(s.day);
-const [photoCity,PhotoCity]=React.useState(s.photoCity||'İstanbul');
+const city=activeCity(s);
+const [photoCity,PhotoCity]=React.useState(city),[giftCode,GiftCode]=React.useState('');
 const selectedCityStyle=cityStyle(photoCity);
+const activeCityStyle=cityStyle(city);
 const nameTier=[20,70,150].filter(n=>s.xp>=n).length;
 const avatar=new URL('./assets/avatars/'+(s.portrait==='female'?'female-':'rank-')+nameTier+'.jpg',import.meta.url).href;
 function capture(event){
  if(!event.target.closest('button:not(:disabled)'))return;
  if(s.effects!==false)tap();
- if(s.music&&!videoMuted)music(true,s.musicTrack==='local'?'bogaz':s.musicTrack||'bogaz',(s.musicVolume??45)/100);
+ if(s.music&&!videoMuted)music(true,s.musicTrack==='local'?'kiyi':s.musicTrack||'kiyi',(s.musicVolume??45)/100);
 }
 function sound(mode){
  if(mode==='music'){
-   music(!s.music,s.musicTrack==='local'?'bogaz':s.musicTrack||'bogaz',(s.musicVolume??45)/100);
+   music(!s.music,s.musicTrack==='local'?'kiyi':s.musicTrack||'kiyi',(s.musicVolume??45)/100);
    set(v=>({...v,music:!v.music}));
  }else set(v=>({...v,effects:v.effects===false}));
 }
 const audioSettings={
  track:id=>{music(s.music,id,(s.musicVolume??45)/100);set(v=>({...v,musicTrack:id}))},
- volume:value=>{music(s.music,s.musicTrack==='local'?'bogaz':s.musicTrack||'bogaz',value/100);set(v=>({...v,musicVolume:value}))},
+ volume:value=>{music(s.music,s.musicTrack==='local'?'kiyi':s.musicTrack||'kiyi',value/100);set(v=>({...v,musicVolume:value}))},
 };
 function restore(data){
  if(!data||typeof data!=='object'||!Number.isSafeInteger(data.day)||data.day<1||
@@ -158,7 +161,7 @@ function restore(data){
  }
  try{localStorage.setItem('life-previous-backup',JSON.stringify(s))}catch{}
  const restored={...initial,...data,city:'İstanbul',nextDayAt:Date.now()+dayMs};
- set(restored);PhotoCity(restored.photoCity||'İstanbul');music(false);
+ set(restored);PhotoCity(activeCity(restored));music(false);
  return true;
 }
 
@@ -220,7 +223,7 @@ const vital=(label,k,icon)=>e('div',{className:'vital',key:k},
   e('progress',{max:100,value:s[k],'aria-label':label})));
 let content;
 if(['Kariyer','Banka','Holding','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat','Ayarlar','Mağaza','Oyuna Destek','Kulüpler'].includes(page)){
-  content=e(Expansion,{key:page==='Holding'?page+holdingFocus:page,page,s,set,act,T,C,Card:PhotoCard,Photo,fullscreen,isFullscreen,open:P,sound,founder,holdingFocus,audioSettings,photoCity});
+  content=e(Expansion,{key:page==='Holding'?page+holdingFocus:page,page,s,set,act,T,C,Card:PhotoCard,Photo,fullscreen,isFullscreen,open:P,sound,founder,holdingFocus,audioSettings,photoCity:city});
 }else if(page==='Yaşam'||page==='Market'){
   const dishes=meals.map(meal=>e(PhotoCard,{key:meal.name,title:meal.name,tile:meal.photo,cost:priceAt(s.day,meal.cost),
     description:'+%'+meal.hunger+' tokluk · Acıkınca ilk öğün moral verir',button:'Ye',
@@ -270,7 +273,7 @@ if(['Kariyer','Banka','Holding','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat'
   }else if(owned&&!phoneShop){
     const modelIndex=phoneModels.findIndex(model=>model.name===owned.name);
     content=e('div',{className:'phone-launcher',style:{'--device-color':['#204b8a','#774e2e','#13594c','#474268'][Math.max(0,modelIndex)]}},
-      e(PhoneHome,{s,owned,apps,ico,open:P,shop:()=>shopSet(true)}));
+      e(PhoneHome,{s:{...s,city},owned,apps,ico,open:P,shop:()=>shopSet(true)}));
   } else {
     content=e('div',{className:'phone-store'},
       e('div',{className:'phone-store-title'},e('h2',null,'Telefon Mağazası'),
@@ -302,32 +305,33 @@ if(['Kariyer','Banka','Holding','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat'
 }else if(page==='YouTube'){content=e(VideoApp,{mute:()=>{VideoMuted(true);music(false)}});
 }else if(page==='İhaleler'){
   const won=s.tenders||[];
-  const categories=['Tümü','Yerel','Ticari','Kamu','Uluslararası'];
+  const categories=['Tümü','Yerel','Ticari','Kamu','Uluslararası','Premium'];
   content=[
     e('div',{className:'finTabs',key:'bid-types'},categories.map(type=>e('button',{key:type,className:type===bidType?'selected':'',onClick:()=>BidType(type)},type))),
-    e('div',{className:'photo-grid',key:'bids'},bids.filter(b=>bidType==='Tümü'||b.type===bidType).map(b=>{
+    e('div',{className:'photo-grid'+(bidType==='Premium'?' premium-bids':''),key:'bids'},bids.filter(b=>bidType==='Tümü'||b.type===bidType).sort((a,b)=>a.cost-b.cost).map(b=>{
       const {name,type,days,xp}=b;
-      const cost=priceAt(s.day,b.cost),reward=priceAt(s.day,b.reward);
-      const contract=won.find(item=>item.name===name);
+      const cost=priceAt(s.day,b.cost),reward=Math.round(priceAt(s.day,b.reward)*(b.premium?cityIncomeBonus(s,city):1));
+      const bidKey=b.premium?name+' · '+city:name;
+      const contract=won.find(item=>(item.key||item.name)===bidKey);
       const ready=contract&&s.day>=contract.due;
-      const gate=tenderGate(s,b)||(s.xp<xp?xp+' XP gerekli':b.company&&!(s.companies||[]).length?'Şirket gerekli':b.passport&&!passportValid(s)?'Pasaport gerekli':'');
-      const finished=(s.completedBids||[]).includes(name);
-      return e(PhotoCard,{key:name,title:name,tile:type==='Uluslararası'?22:23,cost,
-        description:type+' · '+days+' gün · '+fmt(reward)+' net sözleşme getirisi',
+      const gate=tenderGate(s,b)||passTender(s,b,city)||(s.xp<xp?xp+' XP gerekli':b.company&&!(s.companies||[]).length?'Şirket gerekli':b.passport&&!passportValid(s)?'Pasaport gerekli':'');
+      const finished=(s.completedBids||[]).includes(bidKey);
+      return e(PhotoCard,{key:name,title:name,tile:b.tile,cost,
+        description:type+' · '+days+' gün · '+fmt(reward)+' net sözleşme getirisi'+(b.premium?' · '+city:''),
         button:finished?'Tahsil edildi':ready?'Bedeli tahsil et':contract?'Devam ediyor':gate||'Teklif ver',
         disabled:finished||Boolean(contract&&!ready)||Boolean(gate&&!contract),
-        action:ready?()=>set(v=>v.tenders.some(t=>t.name===name&&t.due<=v.day)?
-          tally({...v,cash:v.cash+(contract.cost??cost)+(contract.reward??reward),wonIett:b.iett||v.wonIett,completedBids:[...(v.completedBids||[]),name],
-            tenders:v.tenders.filter(t=>t.name!==name),xp:v.xp+3*boostFactor(v)},'earned',contract.reward??reward):v):
-          ()=>act(cost,v=>({...v,tenders:[...(v.tenders||[]),{name,due:v.day+days,cost,reward}]}))});
+        action:ready?()=>set(v=>v.tenders.some(t=>(t.key||t.name)===bidKey&&t.due<=v.day)?
+          tally({...v,cash:v.cash+(contract.cost??cost)+(contract.reward??reward),wonIett:b.iett||v.wonIett,completedBids:[...(v.completedBids||[]),bidKey],
+            tenders:v.tenders.filter(t=>(t.key||t.name)!==bidKey),xp:v.xp+3*boostFactor(v)},'earned',contract.reward??reward):v):
+          ()=>act(cost,v=>({...v,tenders:[...(v.tenders||[]),{name,key:bidKey,due:v.day+days,cost,reward,city}]}),null,v=>!v.tenders?.some(t=>(t.key||t.name)===bidKey)&&!v.completedBids?.includes(bidKey)&&!passTender(v,b,city))});
     })),
   ];
 }else if(page==='Türkiye Haritası'){
-  const current='İstanbul';
-  const cityOpen=name=>name===current||s.unlockedCities?.includes(name);
+  const cityOpen=name=>cityAllowed(s,name);
   const matches=provinces.filter(([,name])=>name.toLocaleLowerCase('tr').includes(query.toLocaleLowerCase('tr')));
   const shows=name=>{
-    PhotoCity(name);set(v=>({...v,photoCity:name}));
+    PhotoCity(name);
+    if(cityOpen(name))set(v=>({...v,activeCity:name}));
   };
   content=e('div',{className:'province-board province-split'},
     e('div',{className:'province-main'},e('h2',null,'Türkiye · 81 il'),
@@ -340,10 +344,10 @@ if(['Kariyer','Banka','Holding','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat'
     e('aside',{className:'province-details'},
       selectedCityStyle&&e('div',{className:'city-preview',style:selectedCityStyle,'aria-label':photoCity+' görünümü'}),
       e('h3',null,photoCity),
-      e('p',null,cityOpen(photoCity)?'Şirket kurabilir ve yatırım yapabilirsin.':'Bu ilde şirket kurmak ve yatırım yapmak için erişimi aç.'),
-      cityOpen(photoCity)?btn('Şirket ve yatırım merkezi',()=>P('Şirketlerim')):
+      e('p',null,cityOpen(photoCity)?'Geliştirilen tesis: '+cityDevelopment(s,photoCity)+' · Gelir artışı %'+Math.round((cityIncomeBonus(s,photoCity)-1)*100):'Bu il önizlemede. Yatırım ve ana sayfa için önce erişimi aç.'),
+      cityOpen(photoCity)?btn('Şirket ve yatırım merkezi',()=>{set(v=>({...v,activeCity:photoCity}));P('Şirketlerim')}):
       e('div',{className:'city-unlock-options'},
-        e('button',{className:'city-cash',onClick:()=>act(cityUnlockCost,v=>({...v,unlockedCities:[...new Set([...(v.unlockedCities||[]),photoCity])]}),null,v=>!v.unlockedCities?.includes(photoCity))},
+        e('button',{className:'city-cash',onClick:()=>act(cityUnlockCost,v=>({...v,unlockedCities:[...new Set([...(v.unlockedCities||[]),photoCity])],activeCity:photoCity}),null,v=>!v.unlockedCities?.includes(photoCity))},
           e('small',null,'Oyun parası ile aç'),e('strong',null,fmt(cityUnlockCost))),
         e('button',{disabled:true},e('small',null,'Gerçek para ile aç'),e('strong',null,'6,80 TL')),
         e('small',null,'Gerçek ödeme bağlantısı bekleniyor.'))));
@@ -399,16 +403,18 @@ content=e('div',{className:'market-board'},
           e('div',null,moneySlider('Çekilecek tutar',Math.floor(sellAmount/unit)*unit,sellMax,SellAmount,unit),
             e('button',{disabled:sellAmount<unit||sellMax<unit,onClick:()=>trade(active,false)},'Sat')))))));
 }else if(page==='Dünya'){
-  content=[e(PlayerStats,{key:'stats',s,vip:founder?'∞':vipLevel(s)}),
-    e('section',{key:'world-actions',className:'world-actions'},[
-      ['Türkiye Haritası','Şehir izinleri ve yatırımlar','pin'],
-      ['Seyahat','Rotalar ve oyun içi vize','plane'],
-      ['Eğitim & Ehliyet','Belgeler ve pasaport','school'],
-      ['Kariyer','İş ilanları ve meslek şartları','brief'],
-      ['Emlak','Mülk alımı ve kira','home'],
-      ['Başarımlar','Ödüller ve başarım puanın','cup'],
-      ['Hediye','Arkadaşlarına oyun parası gönder','contactsApp'],
-    ].map(([name,description,key])=>e('button',{key:name,onClick:()=>P(name)},ico(key),e('span',null,e('strong',null,name),e('small',null,description)))))];
+  content=e('section',{className:'world-glass'},e(PlayerStats,{s,vip:founder?'∞':vipLevel(s)}));
+}else if(page==='Hediye Kodu'){
+  const claimed=s.redeemedCodes?.includes(welcomeCode);
+  content=e('section',{className:'modulecard gift-code'},e('h2',null,'Hediye kodunu kullan'),
+    e('p',null,'LIFE2026 · Bu kayıt için bir defalık 5 elmas'),
+    e('form',{className:'exp-buttons',onSubmit:event=>{
+      event.preventDefault();
+      if(giftCode.trim().toLocaleUpperCase('en-US')!==welcomeCode){T('Geçersiz hediye kodu');return}
+      if(claimed){T('Bu kod zaten kullanıldı');return}
+      set(v=>redeemWelcome(v,giftCode));GiftCode('');T('5 elmas kazandın');
+    }},e('input',{value:giftCode,maxLength:24,onChange:event=>GiftCode(event.target.value),'aria-label':'Hediye kodu',placeholder:'Kodu yaz'}),
+       e('button',{type:'submit',disabled:claimed},claimed?'Ödül alındı':'Kullan')));
 }else if(page==='Kayıt ve Hesap'){
   content=e(Accounts,{community,s,restore});
 }else if(page==='Oyuncu Profili'){
@@ -424,7 +430,9 @@ content=e('div',{className:'market-board'},
   const dailyMove=100*(quote.price/previous.price-1);
   const activeProjects=(s.projects||[]).filter(project=>project.ready<=s.day).length;
   content=e('div',{className:'news-edition'},
-    e('header',null,ico('newspaper'),e('h2',null,'LIFE Finans'),e('p',null,'Oyun içi ekonomi gazetesi · '+s.day+'. gün')),
+    e('header',null,ico('newspaper'),e('h2',null,'LIFE Finans'),e('p',null,city+' · '+s.day+'. oyun günü')),
+    e('div',{className:'news-strip'},e('span',null,'Şehir gelişimi '+cityDevelopment(s,city)+' tesis'),
+      e('span',null,'İşletme sonucu '+fmt(s.lastIncome||0)),e('span',null,'Son dönem vergisi '+fmt(s.lastTax||0))),
     e('article',null,e('h3',null,phase?phase.title:'Piyasa dengeleniyor'),e('p',null,phase?'Tüketim ve ücretler baskı altında.':'İşletme kapanışları yayımlandı.')),
     e('article',null,e('h3',null,'Borsa · '+assetName('Teknoloji 1')),e('p',null,fmt(quote.price)+' · ',
       e('strong',{className:dailyMove>=0?'gain':'loss'},(dailyMove>=0?'+':'')+dailyMove.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%')),
@@ -464,7 +472,7 @@ else content=null;
       openButton('Bildirimler','bell'),openButton('Liderlik','cup'),e('button',{className:'hud-action','aria-label':'Küresel Sohbet',onClick:()=>P('Küresel Sohbet')},ico('chatBubble'),e('span',{className:'hud-chat-label'},'Sohbet'),e('small',null,community.status==='online'?community.count:''))));
   const home=e(React.Fragment,null,
     e('div',{className:'home-intro'},
-      e('h1',{className:'scene-title'},photoCity,e('small',null,'Gün '+s.day+' · Sonraki gün '+seconds+' sn')),
+      e('h1',{className:'scene-title'},city,e('small',null,'Gün '+s.day+' · Sonraki gün '+seconds+' sn')),
       e('span',{className:'economy-tag'+(economyToday.crisis?' crisis':'')},worldPhase(s.day)?.title||'Ekonomi dengede'),
       s.lastOfflineDays>0&&e('small',{className:'offline-result'},'Son dönüş: '+s.lastOfflineDays+' oyun günü'),
       s.offer&&e('button',{className:'job-offer',onClick:()=>P('Kariyer')},'Yeni iş teklifi')),
@@ -486,6 +494,7 @@ else content=null;
           e('strong',null,item.title),e('small',null,e('b',null,i===3?properties:coverage[i]),' '+item.unit))))));
   const module=isHome?null:e('section',{className:'overlay glass'+(phoneMode?' phone-screen':''),'aria-labelledby':'module-title'},
     e('div',{className:'moduleheading'},
+      phoneMode&&e('button',{className:'phone-fullscreen','aria-label':isFullscreen?'Tam ekrandan çık':'Tam ekran',onClick:fullscreen},isFullscreen?'⤡':'⛶'),
       phoneMode&&page!=='Telefon'&&e('button',{className:'phone-back','aria-label':'Telefon ana ekranı',onClick:()=>P('Telefon')},'‹'),
       ico(keys[page]||'paper'),e('h1',{id:'module-title'},page),
       phoneMode&&e('span',{className:'phone-status-info'},'Gün '+s.day+' · '+fmt(s.cash)),
@@ -493,7 +502,7 @@ else content=null;
     (page==='Türkiye Haritası'||page==='Borsa')&&e('input',{className:'citysearch',value:query,
       onChange:x=>{Q(x.target.value);selectAsset('')},placeholder:page==='Borsa'?'Varlık ara…':'İl ara…',
       'aria-label':page==='Borsa'?'Varlık ara':'İl ara'}),
-    !phoneMode&&!['Borsa','Türkiye Haritası','Ekonomi Haberleri','Holding','Kayıt ve Hesap'].includes(page)&&e('div',{className:'module-hero'},e(Photo,{tile:photos[page]??33}),
+    !phoneMode&&!['Borsa','Türkiye Haritası','Ekonomi Haberleri','Holding','Kayıt ve Hesap','Dünya','Hediye Kodu','İhaleler'].includes(page)&&e('div',{className:'module-hero'},e(Photo,{tile:photos[page]??33}),
        page==='Türkiye Haritası'&&e('span',null,'81 il · '+(s.city||'İstanbul'))),
     e('div',{className:'modulecontent','data-page':page},content),
     phoneMode&&e('button',{className:'phone-home-button',onClick:()=>P('Telefon'),'aria-label':'Telefon ana ekranına dön'},e('span')),
@@ -515,10 +524,10 @@ else content=null;
     e('section',{className:'glass'},e(Photo,{tile:notice.art!=null?'future-'+notice.art:notice.id==='sport'?'extra-37':notice.id==='food'?3:'future-5',className:'incident-photo'}),e('h2',null,notice.title),e('p',null,notice.message),
       e('button',{onClick:()=>{Dismiss(v=>({...v,[notice.id]:s.day}));notice.run()}},notice.label),
       e('button',{onClick:()=>Dismiss(v=>({...v,[notice.id]:s.day}))},'Sonra')));
-  if(phoneMode) return e('div',{className:'phone-shell',onClickCapture:capture},module,fresh&&noticeCard,
+  if(phoneMode) return e('div',{className:'phone-shell'+(isFullscreen?' is-fullscreen':''),onClickCapture:capture},module,fresh&&noticeCard,
     toast&&e('div',{className:'toast glass',role:'status'},toast));
   return e('div',{className:'game'+(s.reduceMotion?' reduce-motion':''),onClickCapture:capture},
-    e('div',{className:'backdrop','aria-hidden':true},selectedCityStyle&&photoCity!=='İstanbul'&&e('div',{className:'city-background',style:selectedCityStyle})),side,hud,noticeCard,
+    e('div',{className:'backdrop','aria-hidden':true},activeCityStyle&&city!=='İstanbul'&&e('div',{className:'city-background',style:activeCityStyle})),side,hud,noticeCard,
     e('main',{className:'scene'+(isHome?'':' module-open')},isHome?home:module),
     toast&&e('div',{className:'toast glass',role:'status'},toast),
     e('nav',{className:'dock glass','aria-label':'Kısayollar'},dock.map(name=>

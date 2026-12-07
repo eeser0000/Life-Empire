@@ -894,3 +894,32 @@ select { color:var(--text); background:#0c263d; border:1px solid var(--edge); bo
 .rank-category-icon svg { width:1.3em; height:1.3em; vertical-align:middle; color:#84ebc8; }
 .bank-collection-rule { color:#d5e6f6; padding:.65rem .85rem; border:1px solid #76683a; border-radius:.7rem; background:#172333; }
 @media(prefers-reduced-motion:reduce){ .opening-panorama { opacity:1; animation:none; } }
+
+.world-glass { width:100%; padding:.75rem; border:1px solid #a5ddf876; border-radius:1.15rem; backdrop-filter:blur(14px); background:linear-gradient(145deg,#407a9f48,#07172ab3 75%); box-shadow:inset 0 1px 0 #b5ecff52,0 12px 32px #01091455; }
+.world-glass .exp-stat { border:1px solid #a7daee51; background:linear-gradient(160deg,#a5d3ef29,#0b2744b8); }
+.news-edition { gap:.7rem; background:#081624; }
+.news-edition header { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:.5rem; background:linear-gradient(120deg,#204868,#091827 77%); }
+.news-edition header p { grid-column:2; }
+.news-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.4rem; }
+.news-strip span { padding:.65rem .8rem; border-radius:.6rem; color:#d9edff; background:#17334b; font-variant-numeric:tabular-nums; }
+.fleet-card { display:grid; gap:.4rem; padding:.5rem; border:1px solid #6b98b876; border-radius:.7rem; }
+.gift-code { width:min(100%,38rem); margin:auto; }
+.gift-code input { min-width:0; width:min(100%,16rem); }
+.opening-word { -webkit-text-fill-color:transparent; background-clip:text; -webkit-background-clip:text; -webkit-text-stroke:.018em #e2fbffe0; text-shadow:none; filter:drop-shadow(0 .045em .03em #020d21); }
+.opening-word:first-child { background-image:linear-gradient(#fff 7%,#a9f5ff 27%,#3585be 48%,#ddf8ff 53%,#66a7d2 77%,#f2fcff 95%); }
+.opening-word:last-child { background-image:linear-gradient(#fff4d5 9%,#ffcf78 35%,#6d521d 48%,#ffe5a3 55%,#dc9c43 78%,#fff1cb 96%); -webkit-text-stroke-color:#ffe5a1; }
+.city-background { width:min(100%,1040px); margin-inline:auto; }
+.city-preview { background-repeat:no-repeat; }
+.phone-shell.is-fullscreen { min-height:0; width:100%; overflow:hidden; }
+.phone-shell.is-fullscreen .phone-screen.overlay { width:min(100%,69rem); max-width:100%; height:100%; max-height:100%; }
+.phone-shell.is-fullscreen .modulecontent { flex:1 1 0; min-height:0; }
+.phone-fullscreen { flex:none; }
+@media(orientation:landscape){
+ .phone-shell.is-fullscreen .device-apps { grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr)); }
+}
+@media(orientation:portrait){
+ #root > .phone-shell { display:grid!important; }
+ #root:has(> .phone-shell) ~ .rotate-screen,#root:has(> .phone-shell) > .rotate-screen { display:none; }
+ .phone-shell .phone-screen.overlay { width:min(100%,30rem); }
+}
+.premium-bids .photo-card { border-color:#d5b164; background:linear-gradient(150deg,#2d3041,#101924 62%); }

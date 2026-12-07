@@ -1,5 +1,5 @@
-import {achievementPoints} from './world.js?v=clubs2';
-import {levelFor} from './future.js';
+import {achievementPoints} from './world.js?v=industry1';
+import {levelFor} from './future.js?v=industry1';
 import React from 'https://esm.sh/react@18.3.1';
 const e=React.createElement;
 async function api(path,data){

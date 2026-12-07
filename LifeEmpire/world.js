@@ -10,7 +10,7 @@ export const projects=[
  {name:'Çatalca Tarım Kooperatifi',category:'Tarım',cost:83000,days:7,income:1050,tile:'investment-11'},
  {name:'Silivri Süt Çiftliği',category:'Hayvancılık',cost:115000,days:8,income:1480,tile:'investment-12'},
  {name:'Haliç Yolcu Limanı',category:'Deniz',cost:330000,days:16,income:6200,tile:'investment-13',license:'captain'},
- {name:'İstanbul Bölgesel Havalimanı',category:'Hava',cost:850000,days:24,income:15300,tile:'investment-14',license:'pilot'},
+ {name:'İstanbul Bölgesel Havalimanı',category:'Hava',cost:850000,days:24,income:15300,tile:'extra-16',license:'pilot'},
  {name:'Sarı Rota Taksi Filosu',category:'Kara',cost:108000,days:5,income:1460,tile:'investment-15',license:'driver'},
  {name:'Kadıköy Dolmuş Hattı',category:'Kara',cost:165000,days:8,income:2380,tile:'investment-16',license:'driver'},
  {name:'İETT İşletme İhalesi',category:'Kara',cost:275000,days:12,income:4280,tile:'investment-17',license:'driver',tender:true},

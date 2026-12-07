@@ -1,11 +1,12 @@
 import {playerProgress,coaches,matchIncome} from './clubs.js?v=clubs2';
+import {projectOperatingFactor,periodicTax} from './industry.js?v=industry1';
 import {meals} from './experiences.js';
 import {mealEffects} from './balance.js';
-import {education,lifeEvents} from './future.js';
+import {education,lifeEvents} from './future.js?v=industry1';
 import {jobCatalog,economy,priceAt,wageAt,nextOffer,jobGate,isHolding,shiftEnergy,shiftHunger} from './cycle.js?v=executive1';
-import {hungerDay,mineDay,extraCourses} from './growth.js';
+import {hungerDay,mineDay,extraCourses} from './growth.js?v=industry1';
 import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor,collectDefault} from './finance.js?v=executive1';
-import {projectIncome,worldDay,tally} from './world.js?v=clubs2';
+import {projectIncome,worldDay,tally} from './world.js?v=industry1';
 export const dayMs=90_000;
 export const cap=(n,max=100)=>Math.min(max,Math.max(0,n));
 export const crest=['Çırak','Uzman','Yönetici','Bölge Müdürü','Holding Başkanı'];
@@ -170,7 +171,7 @@ export function nextDay(s){
   }
   const projects=(v.projects||[]).map(p=>p.ready<=day?mineDay(p):{project:p,income:0});
   const market=economy(day);
-  const production=projects.reduce((sum,{project,income})=>sum+Math.round(priceAt(day,projectIncome({...project,income}))*market.demand
+  const production=projects.reduce((sum,{project,income})=>sum+Math.round(priceAt(day,projectIncome({...project,income}))*market.demand*projectOperatingFactor(v,project)
     *((v.research?.automation??Infinity)<=day?1.12:1)
     *((v.research?.soil??Infinity)<=day&&['Tarım','Hayvancılık'].includes(project.category)?1.18:1)
     *((v.research?.logistics??Infinity)<=day&&['Hava','Deniz','Lojistik'].includes(project.category)?1.15:1))
@@ -242,7 +243,7 @@ export function nextDay(s){
     const meal=[...meals].sort((a,b)=>b.hunger-a.hunger).find(m=>priceAt(day,m.cost)<=Math.min(v.cash*.07,850));
     if(meal){const cost=priceAt(day,meal.cost);v=tally(mealEffects({...v,cash:v.cash-cost},meal),'spent',cost)}
   }
-  return lifeEvents(s,hungerDay(dailyFinance(collectDefault(worldDay(v)))));
+  return periodicTax(s,lifeEvents(s,hungerDay(dailyFinance(collectDefault(worldDay(v))))));
 }
 const stockNames=['Marmara Teknoloji','Kuzey Metal','Güneş Elektrik','Haliç Lojistik','Bereket Gıda','Atlas Yapı','Pera Sağlık','Rota Ulaşım','Kıyı Perakende','Mercek Medya'];
 const sectors=['Holding','Grup','Yatırım','Global','Ticaret','Endüstri','Çözümler','Varlık','Sistemleri','Girişim'];

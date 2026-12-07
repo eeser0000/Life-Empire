@@ -1,4 +1,4 @@
-import {worldPhase} from './future.js';
+import {worldPhase} from './future.js?v=industry1';
 export const cycleDays=180;
 export const dayDuration=90000;
 export const freeOfflineMs=20*60000;
