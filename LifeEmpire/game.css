@@ -352,11 +352,10 @@ progress::-moz-progress-bar { background: linear-gradient(90deg,#06caac,#9bfab3)
   .sidebar,.overlay,.objective,.dock button,.menu button:not(.selected) { background: #12293e; }
 }
 
-/* Photorealistic card artwork. The 6 × 6 atlas shares one compressed download. */
+/* Independent photos keep stable dimensions in desktop and mobile cards. */
 .photo { display:block; overflow:hidden; position:relative; background:#112a40; isolation:isolate; }
 .photo-frame {
-  display:block; position:absolute; width:100%; aspect-ratio:1; top:50%; left:0; transform:translateY(-50%);
-  background-image:url('./assets/experiences.webp'); background-size:600% 600%; background-repeat:no-repeat;
+  display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
 }
 .photo::after { content:''; position:absolute; inset:0; background:linear-gradient(0deg,#0513228a,transparent 60%); pointer-events:none; }
 .module-hero { position:relative; height:clamp(2.5rem,8vh,5rem); flex:none; overflow:hidden; border:1px solid var(--edge); border-radius:.75rem; }
@@ -364,7 +363,7 @@ progress::-moz-progress-bar { background: linear-gradient(90deg,#06caac,#9bfab3)
 .module-hero > span:last-child:not(.photo) { position:absolute; bottom:.4rem; left:.55rem; font-weight:700; text-shadow:0 1px 4px #000; }
 .menu button,.dock button { position:relative; isolation:isolate; overflow:hidden; }
 .navigation-photo { position:absolute; inset:0; z-index:-1; opacity:.3; }
-.menu button .navigation-photo { left:30%; opacity:.27; mask-image:linear-gradient(90deg,transparent,#000); }
+.menu button .navigation-photo { left:30%; opacity:.27; -webkit-mask-image:linear-gradient(90deg,transparent,#000); mask-image:linear-gradient(90deg,transparent,#000); }
 .menu button.selected .navigation-photo,.dock button:hover .navigation-photo { opacity:.46; }
 .dock .navigation-photo::after { background:linear-gradient(0deg,#041021,transparent); }
 .menu button,.dock button { text-shadow:0 1px 3px #000,0 1px 4px #000; }
@@ -451,7 +450,7 @@ button:disabled { opacity:.55; cursor:default; }
   .phone-screen.overlay { gap:.27rem; }
 }
 .phone-store .photo-frame {
-  width:min(100%,clamp(7rem,35dvh,21rem)); left:50%; transform:translate(-50%,-50%);
+  object-fit:contain;
 }
 .phone-store .photo { background:radial-gradient(ellipse at center,#233d63,#0b192e); }
 .phone-store .photo::after { background:linear-gradient(0deg,#05132256,transparent 34%); }
@@ -462,4 +461,12 @@ button:disabled { opacity:.55; cursor:default; }
 @media (max-width:480px) and (orientation:portrait) {
   .phone-welcome { grid-template-columns:auto minmax(0,1fr); }
   .open-store { grid-column:1/-1; }
+}
+@media (max-width:650px) and (orientation:portrait) {
+  .photo-grid { gap:.42rem; }
+  .photo-card > .photo { height:clamp(5.1rem,26vw,8.8rem); }
+  .photo-card-body { padding:.48rem; }
+  .photo-card-action { align-items:stretch; flex-direction:column; }
+  .phone-store .photo-card > .photo { height:clamp(7.5rem,41vw,13rem); }
+  .phone-screen .modulecontent { -webkit-overflow-scrolling:touch; }
 }

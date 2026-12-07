@@ -2,9 +2,11 @@ import React from 'https://esm.sh/react@18.3.1';import{createRoot}from'https://e
 import {provinces} from './assets/provinces.js';
 import {photos,meals,sports,starProgress,quoteFor} from './experiences.js';
 
-function Photo({tile,className=''}) {
+function Photo({tile,className='',lazy=false}) {
+  const src=new URL('./assets/photos/'+tile+'.jpg',import.meta.url).href;
   return e('span',{className:'photo '+className,'aria-hidden':true},
-    e('span',{className:'photo-frame',style:{backgroundPosition:(tile%6)*20+'% '+Math.floor(tile/6)*20+'%'}}));
+    e('img',{className:'photo-frame',src,alt:'',width:236,height:236,
+      decoding:'async',loading:lazy?'lazy':'eager',draggable:false}));
 }
 function Stars({xp}) {
   const {count,next}=starProgress(xp);
@@ -14,7 +16,7 @@ function Stars({xp}) {
 }
 function PhotoCard({title,tile,description,cost,button,action,disabled=false}) {
   return e('article',{className:'modulecard photo-card'},
-    e(Photo,{tile}),e('div',{className:'photo-card-body'},e('h3',null,title),
+    e(Photo,{tile,lazy:true}),e('div',{className:'photo-card-body'},e('h3',null,title),
       description&&e('p',null,description),e('div',{className:'photo-card-action'},
       e('b',{className:'moduleprice'},cost===0?'Ücretsiz':fmt(cost)),
       e('button',{onClick:action,disabled},button))));
