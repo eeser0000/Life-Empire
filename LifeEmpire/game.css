@@ -799,10 +799,7 @@ select { color:var(--text); background:#0c263d; border:1px solid var(--edge); bo
 .news-edition article p { margin:.3rem 0; }
 .news-edition button { color:#f7f9ff; }
 .incident-photo { height:clamp(3.6rem,22vh,9.5rem); margin-bottom:.4rem; border-radius:.6rem; }
-.opening-montage { position:absolute; inset:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); opacity:0; animation:opening-ready .65s 2.02s ease forwards; }
-.opening-montage img { width:100%; height:100%; object-fit:cover; filter:brightness(.52); opacity:0; animation:opening-piece .6s calc(2.1s + var(--frame)*.16s) both; }
 .opening .opening-loading { position:relative; z-index:1; text-shadow:0 2px 8px #000; }
-@media(prefers-reduced-motion:reduce){.opening-montage,.opening-montage img{animation:none;opacity:1}}
 .rank-1 { border-color:#f8d575; background:linear-gradient(100deg,#76501e,#20394e 80%); }
 .rank-2 { border-color:#c4d6ea; background:linear-gradient(100deg,#495f78,#20394e 80%); }
 .rank-3 { border-color:#d49769; background:linear-gradient(100deg,#654232,#20394e 80%); }
@@ -885,3 +882,15 @@ select { color:var(--text); background:#0c263d; border:1px solid var(--edge); bo
 .backdrop:has(.city-background) { background:#061524; }
 .city-background { inset:0; background-color:#061524; }
 .city-preview { background-repeat:no-repeat; background-color:#0c2036; }
+
+.opening-panorama { position:absolute; inset:0; z-index:-1; opacity:0; animation:opening-ready .8s 2s ease forwards; }
+.opening-panorama img { width:100%; height:100%; object-fit:cover; }
+.opening-panorama::after { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at center,#08152566,transparent 68%),linear-gradient(0deg,#07101cbf,transparent 65%); }
+.opening-loading { width:min(92vw,55rem); gap:clamp(.55rem,2vh,1.15rem); }
+.opening-loading .opening-title { display:flex; flex-wrap:nowrap; align-items:baseline; justify-content:center; gap:.22em; max-width:100%; white-space:nowrap; font-family:Impact,'Arial Black',system-ui,sans-serif; font-weight:950; font-size:clamp(1.85rem,8.1vw,6.6rem); letter-spacing:-.035em; line-height:1; text-shadow:0 .075em 0 #070d19,0 .17em .25em #03060cbe; }
+.opening-word:first-child { color:#f4f8ff; }
+.opening-word:last-child { color:#ffd68a; }
+.opening-progress { width:min(70%,34rem); }
+.rank-category-icon svg { width:1.3em; height:1.3em; vertical-align:middle; color:#84ebc8; }
+.bank-collection-rule { color:#d5e6f6; padding:.65rem .85rem; border:1px solid #76683a; border-radius:.7rem; background:#172333; }
+@media(prefers-reduced-motion:reduce){ .opening-panorama { opacity:1; animation:none; } }

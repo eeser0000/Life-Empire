@@ -7,7 +7,7 @@ export const jobCatalog=[
  ['Kalite Teknisyeni',24,1250,26,3,6,''],
  ['Vardiya Sorumlusu',95,2300,28,13,24,'safety'],
  ['Operasyon Müdürü',240,4200,30,14,55,'business'],
- ['Genel Müdür',545,7500,32,15,115,'business'],
+ ['Genel Müdür',545,7500,32,15,115,['business','accounting','safety']],
  ['Mutfak Yardımcısı',0,540,18,0,0,'hygiene'],
  ['Şehir Kuryesi',12,710,22,1,3,'motor'],
  ['Otobüs Şoförü',44,1620,25,4,12,['driver','srcBus','psycho']],
@@ -35,6 +35,8 @@ export function economy(day=1){
 }
 export const priceAt=(day,base)=>Math.max(0,Math.round(base*economy(day).inflation));
 export const wageAt=(day,base)=>Math.max(0,Math.round(base*economy(day).wageMultiplier));
+export const shiftEnergy=job=>Math.ceil(job[3]*.65);
+export const shiftHunger=job=>Math.ceil(job[3]*.32);
 export function jobGate(s,job){
  if(s.xp<job[1])return job[1]+' XP gerekli';
  if((s.shifts||0)<job[5])return job[5]+' vardiya deneyimi gerekli';

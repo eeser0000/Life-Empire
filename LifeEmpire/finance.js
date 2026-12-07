@@ -64,7 +64,7 @@ export function loanPayment(s,loan,payment){
  const remaining=loan.balance-payment;
  const originalPrincipal=safe(loan.principal??loan.balance);
  const principal=payment>=loan.balance?0:Math.max(0,originalPrincipal-Math.ceil(payment*originalPrincipal/loan.balance));
- return {...s,loans:s.loans.map(l=>l.id===loan.id?{...l,balance:remaining,principal,due:Math.max(s.day,l.due)+30,lateAt:null}:l).filter(l=>l.balance>0)};
+ return {...s,loans:s.loans.map(l=>l.id===loan.id?{...l,balance:remaining,principal,installment:l.baseInstallment||l.installment,due:Math.max(s.day,l.due)+30,lateAt:null}:l).filter(l=>l.balance>0)};
 }
 export function dailyFinance(s){
  const a=s.overdraft;
@@ -74,4 +74,47 @@ export function dailyFinance(s){
 }
 export function boostFactor(s,now=Date.now()){
  return s.boost?.until>now?s.boost.factor:1;
+}
+
+export const collectionGrace=15;
+export const garnishmentRate=.20;
+export function collectDefault(s,wage=0){
+ const loan=(s.loans||[]).filter(l=>s.day>=l.due+collectionGrace)
+   .sort((a,b)=>a.due-b.due)[0];
+ if(!loan)return s;
+ const eligible=(s.assets||[]).filter(a=>['Araçlar','Emlak'].includes(a.page)&&safe(a.cost)>0)
+   .sort((a,b)=>a.cost-b.cost);
+ const installment=Math.min(loan.balance,Math.max(1,loan.installment||loan.balance));
+ const bank=safe(s.bank), liquid=safe(s.cash)+bank;
+ let amount=0, cash=s.cash, savings=bank, assets=s.assets, summary='';
+ if(liquid>=installment&&loan.collectedOn!==s.day){
+   amount=installment;
+   const useCash=Math.min(cash,amount);
+   cash-=useCash;
+   savings-=amount-useCash;
+   summary='Gecikmiş taksit, nakit ve banka bakiyesinden tahsil edildi.';
+ }else if(eligible.length&&loan.collectedOn!==s.day){
+   const asset=eligible[0];
+   const recovered=Math.max(1,Math.floor(asset.cost*.7));
+   amount=Math.min(loan.balance,recovered);
+   cash+=recovered-amount;
+   assets=s.assets.filter(a=>a!==asset);
+   summary=asset.name+' haczedildi. Satış bedelinin borcu aşan kısmı kasaya aktarıldı.';
+ }else if(!eligible.length&&wage>0&&loan.withheldOn!==s.day){
+   amount=Math.min(installment,Math.floor(wage*garnishmentRate),cash);
+   cash-=amount;
+   summary='Maaşından %20 oranında kesinti uygulandı.';
+ }
+ if(amount<=0)return s;
+ const paid=loanPayment({...s,cash,bank:savings,assets},loan,amount);
+ const loans=paid.loans.map(item=>item.id!==loan.id?item:
+   {...item,due:amount<installment?loan.due:item.due,lateAt:amount<installment?loan.lateAt:item.lateAt,
+     installment:amount<installment?installment-amount:item.installment,
+     baseInstallment:loan.baseInstallment||loan.installment,collectedOn:s.day,withheldOn:wage>0?s.day:loan.withheldOn});
+ const normalized=loans.map(item=>item.id===loan.id&&amount>=installment&&item.baseInstallment?
+   {...item,installment:item.baseInstallment}:item);
+ const message=summary+' Tahsilat '+amount.toLocaleString('tr-TR')+' ₺.';
+ return {...paid,loans:normalized,ledger:{...s.ledger,spent:(s.ledger?.spent||0)+amount},
+   messages:[message,...s.messages].slice(0,50),
+   incidents:[{id:'collection-'+String(loan.id)+'-'+s.day,title:'Gecikmiş kredi tahsilatı',message,art:5},...(s.incidents||[])].slice(0,32)};
 }

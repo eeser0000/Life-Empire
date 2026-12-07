@@ -1,5 +1,5 @@
 import {coaches} from './clubs.js?v=clubs2';
-import {economy,priceAt} from './cycle.js?v=clubs2';
+import {economy,priceAt} from './cycle.js?v=executive1';
 export const ledgerKeys=['spent','investment','vacation','flight','sea','earned'];
 export const roles=[
  {id:'worker',name:'Çalışan',wage:6600,effect:'+%12 üretim'},

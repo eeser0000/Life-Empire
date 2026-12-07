@@ -1,6 +1,6 @@
 import React from 'https://esm.sh/react@18.3.1';
-import {banks,balanceSheet,riskProfile,quoteLoan} from './finance.js?v=clubs2';
-import {payLoan} from './economy.js?v=clubs2';
+import {banks,balanceSheet,riskProfile,quoteLoan} from './finance.js?v=executive1';
+import {payLoan} from './economy.js?v=executive1';
 const e=React.createElement;
 const format=new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:0});
 const cash=n=>format.format(n);
@@ -52,6 +52,7 @@ export function Bank({s,set,act,T,C}){
     metric('Kullanılabilir limit',cash(sheet.available)),metric('Kredi puanı',risk.score+' / 1000'),
     metric('Risk seviyesi',risk.band),metric('Borç / varlık',risk.load+'%')),
   tabs,
+  tab==='Krediler'&&e('p',{className:'bank-collection-rule'},'Oyun içi tahsilat: 15 gün geciken taksit nakit veya banka bakiyesinden alınır. Bakiye yetmezse araç ya da emlak haczedilir. Bu varlıklar yoksa maaşın en çok %20’si kesilir.'),
   tab==='Krediler'&&e(React.Fragment,{key:'loans'},
    e('section',{className:'bank-list','aria-label':'Bankalar'},banks.map(item=>
     e('button',{key:item.id,className:bank.id===item.id?'selected':'',onClick:()=>choose(item),'aria-pressed':bank.id===item.id},

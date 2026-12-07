@@ -1,13 +1,14 @@
+import {executiveAssignment,completeAssignment,driveVehicle,kaskoPremium} from './executive.js?v=executive1';
 import {businessStages,research,enterprise} from './future.js';
 import {hardPrice} from './balance.js';
 import React from 'https://esm.sh/react@18.3.1';
-import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip,playerWage} from './economy.js?v=clubs2';
+import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip,playerWage} from './economy.js?v=executive1';
 import {projects as worldProjects,tripModes,tally} from './world.js?v=clubs2';
-import {bundles,vipThresholds} from './finance.js?v=clubs2';
+import {bundles,vipThresholds} from './finance.js?v=executive1';
 import {growthProjects,tiers,inventoryRemaining} from './growth.js';
-import {economy,priceAt,wageAt,jobGate,holdingGate,isHolding} from './cycle.js?v=clubs2';
+import {economy,priceAt,wageAt,jobGate,holdingGate,isHolding,shiftEnergy,shiftHunger} from './cycle.js?v=executive1';
 import {musicTracks} from './audio.js';
-import {Bank} from './bank.js?v=clubs2';
+import {Bank} from './bank.js?v=executive1';
 import {Companies,ProjectLedger,ClubOperations,ClubCrest} from './world-ui.js?v=clubs2';
 const e=React.createElement;
 const number=n=>Math.round(n).toLocaleString('tr-TR');
@@ -52,26 +53,34 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
     const offer=s.offer&&careers[s.offer.job];
     const salary=playerWage(s,shift);
     const owner=isHolding(s);
+    const lowSupplies=s.energy<shiftEnergy(shift)||s.hunger<shiftHunger(shift);
+    const mission=executiveAssignment(s);
     return [
       metrics(['Görev',owner?'Holding Patronu':s.resigned?'İş arıyor':shift[0]],['Bugünkü ücret',owner||s.resigned?'—':cash(salary)],['Tamamlanan vardiya',number(s.shifts||0)],
         ['Ekonomi',market.crisis?'Kriz':'Normal'],['Yeni ücret güncellemesi',market.nextReview+'. gün']),
+      mission&&note('Yönetici görevi · '+mission.destination,
+        'Bugünkü iş ziyareti · '+mission.energy+' enerji · '+mission.hunger+' tokluk · '+cash(mission.fee)+' görev geliri · +'+mission.xp+' XP',
+        button(s.executiveAt===s.day?'Ziyaret tamamlandı':'İş ziyaretine git',()=>C({
+          title:'İş ziyareti · '+mission.destination,art:'club-15',description:mission.energy+' enerji ve '+mission.hunger+' tokluk harcanacak.',
+          confirmLabel:'Ziyareti tamamla',run:()=>{set(v=>completeAssignment(v,s.day));C(null)}
+        }),s.executiveAt===s.day||s.energy<mission.energy||s.hunger<mission.hunger)),
       offer&&!jobGate(s,offer)&&note('Yeni iş teklifi',offer[0]+' · '+cash(wageAt(s.day,offer[2]))+' / vardiya',
         button('Teklifi kabul et',()=>set(v=>({...v,job:v.offer.job,offer:null,resigned:false})))),
       !owner&&!s.resigned&&note('Vardiya',s.lastShift===s.day?'Bugünkü vardiya tamamlandı.':
-        s.energy<Math.ceil(shift[3]*.65)?'Enerji yetersiz. Dinlenerek enerji kazan.':market.crisis?
+        lowSupplies?'Vardiya için '+shiftEnergy(shift)+' enerji ve '+shiftHunger(shift)+' tokluk gerekiyor.':market.crisis?
         'Kriz nedeniyle ücret teklifi %18 daha düşük.':'Otomatik vardiya yeni gün başında çalışır.',
       e('div',{className:'exp-buttons'},
         button(s.autoShift===false?'Otomatiği aç':'Otomatiği kapat',()=>set(v=>({...v,autoShift:v.autoShift===false}))),
-        button('Bugün çalış',()=>set(workShift),s.lastShift===s.day||s.energy<Math.ceil(shift[3]*.65)))),
+        button('Bugün çalış',()=>set(workShift),s.lastShift===s.day||lowSupplies||Boolean(jobGate(s,shift))))),
       !owner&&!s.resigned&&Boolean(s.companies?.length)&&note('İstifa','Şirket yönetimine odaklan. Sonradan yeniden bir meslek seçebilirsin.',button('İstifa et',()=>C({description:'Maaşlı görevinden ayrılacaksın.',confirmLabel:'İstifayı onayla',run:()=>{set(v=>({...v,resigned:true,offer:null}));C(null)}}))),
       !owner&&e('div',{className:'finTabs',key:'job-filters'},['Uygun işler','Tüm meslekler'].map(name=>e('button',{key:name,className:careerFilter===name?'selected':'',onClick:()=>CareerFilter(name)},name))),
       !owner&&grid(careers.map((job,i)=>({job,i})).filter(({job,i})=>careerFilter==='Tüm meslekler'||i===selected||!jobGate(s,job)).sort((a,b)=>a.job[2]-b.job[2]).map(({job,i})=>{
-        const [name,xp,base,energy,visual,experience]=job;
+        const [name,xp,base,,visual,experience]=job;
         const gate=jobGate(s,job);
         return e(Card,{key:name,title:name,tile:typeof visual==='number'?'career-'+visual:visual,cost:wageAt(s.day,base),costLabel:' / vardiya',
-          description:xp+' XP · '+experience+' vardiya deneyimi · '+energy+' enerji'+(job[6]?' · belge gerekli':''),
+          description:xp+' XP · '+experience+' vardiya deneyimi · '+shiftEnergy(job)+' enerji · '+shiftHunger(job)+' tokluk'+(job[6]?' · '+[job[6]].flat().map(id=>courses.find(course=>course.id===id)?.name||id).join(', '):''),
           button:i===selected&&!s.resigned?'Aktif görev':gate||'Göreve geç',disabled:(i===selected&&!s.resigned)||Boolean(gate),
-          action:()=>set(v=>({...v,job:i,offer:null,resigned:false}))});
+          action:()=>set(v=>jobGate(v,job)?v:{...v,job:i,offer:null,resigned:false})});
       })),
     ];
   }
@@ -79,7 +88,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
     const housing=page==='Emlak';
     const catalog=housing?properties:vehicles;
     return [
-      title(housing?'İstanbul Emlak Portföyü':'İstanbul Araç Galerisi',housing?'Kiralar 30 oyun gününde bir kasaya eklenir.':'Araç sahibi olmak yurt içi seyahat fiyatını %15 düşürür.'),
+      title(housing?'İstanbul Emlak Portföyü':'İstanbul Araç Galerisi',housing?'Kiralar 30 oyun gününde bir kasaya eklenir.':'Araç sahibi olmak yurt içi seyahat fiyatını %15 düşürür. 90 günlük kasko, kaza onarımının %85’ini karşılar.'),
       grid(catalog.map(([name,base,tile,rent])=>{
         const cost=priceAt(s.day,base*(housing?1.6:1.55));
         const owned=assets.find(item=>item.page===page&&item.name===name);
@@ -92,19 +101,13 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
               a.page===page&&a.name===name?{...a,rented:a.rented===false,rentStarted:v.day,monthlyRent:priceAt(v.day,a.rent*30)}:a)}))),
             button(owned.insured?'Konut sigortalı':'Konut sigortası · 2.400 ₺',
               ()=>act(2400,v=>({...v,assets:v.assets.map(a=>a.page===page&&a.name===name?{...a,insured:true}:a)})),owned.insured)):
-            button('Aracı kullan',()=>{
-              if(s.lastDrive===s.day){T('Bugünkü sürüş tamamlandı');return}
-              const required=tile===5?'motor':'driver';
-              const licensed=Boolean(s.licenses?.[required]);
-              const fine=licensed?0:Math.min(1300,s.cash);
-              const title='Ehliyetsiz sürüş cezası';
-              set(v=>v.lastDrive===v.day?v:tally({...v,lastDrive:v.day,cash:v.cash-fine,
-                liabilities:(v.liabilities||0)+(licensed?0:1300-fine),happy:cap(v.happy+6),
-                incidents:licensed?v.incidents:[{id:'traffic-fine-'+v.day,title,art:6,
-                  message:cash(fine)+' ödendi. Kalan borç '+cash(1300-fine)+'.'},...(v.incidents||[])].slice(0,32),
-                messages:licensed?v.messages:[title+' · 1.300 ₺',...v.messages].slice(0,50)},'spent',fine));
-              if(licensed)T('Sürüş tamamlandı');
-            })));
+            e('div',{className:'exp-buttons'},
+              button((owned.kaskoUntil||0)>s.day?'Kasko · '+(owned.kaskoUntil-s.day)+' gün':'Kasko yaptır · '+cash(kaskoPremium(s.day,owned)),
+                ()=>act(kaskoPremium(s.day,owned),v=>({...v,assets:v.assets.map(a=>a.page===page&&a.name===name?{...a,kaskoUntil:v.day+90}:a)})),(owned.kaskoUntil||0)>s.day),
+              button((owned.repairUntil||0)>s.day?'Serviste · '+(owned.repairUntil-s.day)+' gün':'Aracı kullan',()=>{
+                const roll=Math.random();
+                set(v=>driveVehicle(v,name,roll));
+              },s.lastDrive===s.day||(owned.repairUntil||0)>s.day||s.energy<6))));
       })),
     ];
   }

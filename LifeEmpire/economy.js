@@ -2,9 +2,9 @@ import {playerProgress,coaches,matchIncome} from './clubs.js?v=clubs2';
 import {meals} from './experiences.js';
 import {mealEffects} from './balance.js';
 import {education,lifeEvents} from './future.js';
-import {jobCatalog,economy,priceAt,wageAt,nextOffer,jobGate,isHolding} from './cycle.js?v=clubs2';
+import {jobCatalog,economy,priceAt,wageAt,nextOffer,jobGate,isHolding,shiftEnergy,shiftHunger} from './cycle.js?v=executive1';
 import {hungerDay,mineDay,extraCourses} from './growth.js';
-import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor} from './finance.js?v=clubs2';
+import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor,collectDefault} from './finance.js?v=executive1';
 import {projectIncome,worldDay,tally} from './world.js?v=clubs2';
 export const dayMs=90_000;
 export const cap=(n,max=100)=>Math.min(max,Math.max(0,n));
@@ -143,9 +143,10 @@ export function seasonTable(sport,round,season=1,club){
 export function vipLevel(s){return vipTier(s.vipPoints);}
 export function workShift(s,day=s.day){
   const job=careers[s.job??0]||careers[0];
-  if(s.resigned||isHolding(s)||jobGate(s,job)||s.lastShift===day||s.energy<Math.ceil(job[3]*.65)||(s.unemployedUntil||0)>day||(s.leaveUntil||0)>=day)return s;
+  if(s.resigned||isHolding(s)||jobGate(s,job)||s.lastShift===day||s.energy<shiftEnergy(job)||s.hunger<shiftHunger(job)||(s.unemployedUntil||0)>day||(s.leaveUntil||0)>=day)return s;
   const wage=playerWage(s,job,day);
-  return tally({...s,lastWage:wage,cash:s.cash+wage,energy:s.energy-Math.ceil(job[3]*.65),xp:s.xp+2*boostFactor(s),lastShift:day,shifts:(s.shifts||0)+1},'earned',wage);
+  const paid=tally({...s,lastWage:wage,cash:s.cash+wage,energy:s.energy-shiftEnergy(job),hunger:s.hunger-shiftHunger(job),xp:s.xp+2*boostFactor(s),lastShift:day,shifts:(s.shifts||0)+1},'earned',wage);
+  return collectDefault(paid,wage);
 }
 export const playerWage=(s,job,day=s.day)=>Math.round(wageAt(day,job[2])*(1+Math.min(s.businessStage||0,3)*.0075));
 export const creditLimit=s=>balanceSheet(s).available;
@@ -241,7 +242,7 @@ export function nextDay(s){
     const meal=[...meals].sort((a,b)=>b.hunger-a.hunger).find(m=>priceAt(day,m.cost)<=Math.min(v.cash*.07,850));
     if(meal){const cost=priceAt(day,meal.cost);v=tally(mealEffects({...v,cash:v.cash-cost},meal),'spent',cost)}
   }
-  return lifeEvents(s,hungerDay(dailyFinance(worldDay(v))));
+  return lifeEvents(s,hungerDay(dailyFinance(collectDefault(worldDay(v)))));
 }
 const stockNames=['Marmara Teknoloji','Kuzey Metal','Güneş Elektrik','Haliç Lojistik','Bereket Gıda','Atlas Yapı','Pera Sağlık','Rota Ulaşım','Kıyı Perakende','Mercek Medya'];
 const sectors=['Holding','Grup','Yatırım','Global','Ticaret','Endüstri','Çözümler','Varlık','Sistemleri','Girişim'];
