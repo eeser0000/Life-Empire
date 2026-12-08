@@ -5,7 +5,7 @@ export const credentialBenefits={
  fleetPlanner:'Kara yolu biletlerinde %4 indirim',
  foodProduction:'Tarım ve hayvancılık projelerinde %4 üretim geliri',
  costControl:'Holding projelerinde %3 malzeme tasarrufu',
- hospitalityOps:'Seyahat sonrası +2 mutluluk',
+ hospitalityOps:'Seyahat sonrası +2 XP',
  industrialPlanning:'Fabrika projelerinde %5 üretim geliri',
  marineFreight:'Deniz yolu biletlerinde %7 indirim',
  eventSales:'İşletme siparişlerinde %5 ek tahsilat',

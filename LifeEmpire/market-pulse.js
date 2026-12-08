@@ -1,4 +1,5 @@
-import {balanceSheet} from './finance.js?v=bankworks';
+import {billingDay} from './economy-calendar.js?v=wave1';
+import {balanceSheet} from './finance.js?v=wave1';
 import {tally} from './world.js?v=island1';
 
 export function foodBudget(s){
@@ -6,14 +7,14 @@ export function foodBudget(s){
  return Math.min(120000,450+Math.floor(24*Math.sqrt(wealth/1000)));
 }
 export function settleMeals(s){
- if(s.day%30!==0||s.foodStatement?.day===s.day)return s;
+ if(!billingDay(s.day,'food')||s.day-(s.foodStatement?.day??-30)<20)return s;
  const total=foodBudget(s),paid=Math.min(Math.max(0,s.cash),total);
  const detail='Bu ay yemek masrafın '+total.toLocaleString('tr-TR')+' ₺ oldu.'+
    (paid<total?' Ödenemeyen '+(total-paid).toLocaleString('tr-TR')+' ₺ giderlere eklendi.':'');
  const id='meals-'+s.day;
  return tally({...s,cash:s.cash-paid,liabilities:(s.liabilities||0)+total-paid,foodStatement:{day:s.day,total},
   messages:['Yemek masrafı · '+detail,...s.messages].slice(0,50),
-  incidents:[{id,title:'Aylık yemek masrafı',message:detail},...(s.incidents||[])].slice(0,16)},'spent',paid);
+  incidents:[{id,title:'Aylık yemek masrafı',message:detail,tile:'bill-0'},...(s.incidents||[])].slice(0,16)},'spent',paid);
 }
 export const businessEvents=[
  {id:'gourmet',title:'Gurme ziyareti',duration:30,interval:150,delay:8,rate:1.5,

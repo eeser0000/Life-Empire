@@ -1247,3 +1247,14 @@ select { color:var(--text); background:#0c263d; border:1px solid var(--edge); bo
 .phone-screen .device-app:focus-visible,.phone-screen .device-app:hover {background:#bfdcff18;border-radius:.8rem}
 .phone-screen .device-app-icon {width:clamp(1.65rem,5dvh,2.6rem);height:clamp(1.65rem,5dvh,2.6rem);border-radius:27%}
 .phone-screen .device-dock {background:#6889ba30;border:1px solid #c0dcff50;border-radius:1.1rem}
+
+.sponsor-sign {flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:clamp(.35rem,1vw,1rem);padding:.32rem .72rem;
+ border:1px solid #6996c975;border-radius:.82rem;background:linear-gradient(120deg,#071729,#153b67c4);color:#e1edff}
+.sponsor-sign strong {font-weight:950;letter-spacing:.14em;color:#f5d98d;white-space:nowrap}
+.sponsor-sign span {font-size:clamp(.62rem,1.12vw,.96rem);line-height:1.12}
+.cash-gain {font-size:.65em;color:#78ffc9;white-space:nowrap;animation:cash-flash 1.25s ease-out}
+@keyframes cash-flash {from{opacity:.25;transform:translateY(.25em)}to{opacity:1;transform:none}}
+.holiday-tag {display:inline-block;color:#fff4cd;background:#63481be0;padding:.24rem .6rem;border:1px solid #ebc16c;border-radius:999px}
+.bill-thumb {width:4.5rem;aspect-ratio:1.45;flex:none;border-radius:.52rem}
+@media(max-width:700px) { .sponsor-sign {flex:1 1 100%} }
+@media(prefers-reduced-motion:reduce) { .cash-gain {animation:none} }

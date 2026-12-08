@@ -1,7 +1,8 @@
+import {nextBillDay} from './economy-calendar.js?v=wave1';
 import {BankBusiness} from './bank-business-ui.js?v=bankworks';
 import React from 'https://esm.sh/react@18.3.1';
-import {banks,balanceSheet,riskProfile,quoteLoan} from './finance.js?v=bankworks';
-import {payLoan} from './economy.js?v=pulse1';
+import {banks,balanceSheet,riskProfile,quoteLoan} from './finance.js?v=wave1';
+import {payLoan} from './economy.js?v=wave1';
 const e=React.createElement;
 const format=new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:0});
 const cash=n=>format.format(n);
@@ -40,7 +41,7 @@ export function Bank({s,set,act,T,C}){
       const latest=quoteLoan(v,bank,selectedAmount,months);
       if(!latest.approved)return v;
       return {...v,cash:v.cash+selectedAmount,loans:[...(v.loans||[]),{
-        id,name:bank.name,bank:bank.id,balance:latest.total,principal:selectedAmount,installment:latest.payment,percent:latest.percent,due:v.day+30,
+        id,name:bank.name,bank:bank.id,balance:latest.total,principal:selectedAmount,installment:latest.payment,percent:latest.percent,due:nextBillDay(v.day+29,'loan'),billingCycle:true,
       }]};
     });C(null);T('Kredi işlemi tamamlandı');
   }});

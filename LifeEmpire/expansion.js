@@ -1,4 +1,4 @@
-import {credentialBenefits,fareFactor,rentFactor} from './credentials.js?v=app1';
+import {credentialBenefits,fareFactor,rentFactor} from './credentials.js?v=wave1';
 import {extraDomesticRoutes} from './city-offers.js?v=city1';
 import {cityPhoto} from './cities.js?v=city1';
 import {investmentCatalog,investmentQuote,investmentRestriction,constructInvestment} from './investments.js?v=app1';
@@ -6,17 +6,17 @@ import {canBookTravel,cyprusArea,southCyprus,leaveDecision,cyprusStops,mileBalan
 import {vipPacks} from './vip.js?v=vip1';
 import {starterWageMultiplier,starterProjectFactor,firstCompanyCost} from './pace.js?v=pace1';
 import {megaProjects,megaGate,startMega} from './mega.js?v=glass1';
-import {courseDiscount,cityDevelopment,cityIncomeBonus,fleetSpec} from './industry.js?v=city1';
-import {executiveAssignment,completeAssignment,driveVehicle,kaskoPremium} from './executive.js?v=executive1';
-import {businessStages,research} from './future.js?v=pulse1';
+import {courseDiscount,cityDevelopment,cityIncomeBonus,fleetSpec} from './industry.js?v=wave1';
+import {executiveAssignment,completeAssignment,driveVehicle,kaskoPremium} from './executive.js?v=wave1';
+import {businessStages,research} from './future.js?v=wave1';
 import React from 'https://esm.sh/react@18.3.1';
-import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip,playerWage} from './economy.js?v=pulse1';
+import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip,playerWage} from './economy.js?v=wave1';
 import {tripModes,tally} from './world.js?v=island1';
-import {bundles} from './finance.js?v=bankworks';
+import {bundles} from './finance.js?v=wave1';
 import {inventoryRemaining} from './growth.js?v=island1';
-import {economy,priceAt,wageAt,jobGate,holdingGate,isHolding,shiftEnergy} from './cycle.js?v=pulse1';
+import {economy,priceAt,wageAt,jobGate,holdingGate,isHolding} from './cycle.js?v=pulse1';
 import {musicTracks} from './audio.js?v=industry1';
-import {Bank} from './bank.js?v=bankworks';
+import {Bank} from './bank.js?v=wave1';
 import {Companies,ProjectLedger,ClubOperations,ClubCrest} from './world-ui.js?v=pulse1';
 const e=React.createElement;
 const number=n=>Math.round(n).toLocaleString('tr-TR');
@@ -62,33 +62,32 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
     const offer=s.offer&&careers[s.offer.job];
     const salary=playerWage(s,shift);
     const owner=isHolding(s);
-    const lowSupplies=s.energy<shiftEnergy(shift);
     const mission=executiveAssignment(s);
     return [
       metrics(['Görev',owner?'Holding Patronu':s.resigned?'İş arıyor':shift[0]],['Bugünkü ücret',owner||s.resigned?'—':cash(salary)],['Tamamlanan vardiya',number(s.shifts||0)],
         ['Ekonomi',market.crisis?'Kriz':'Normal'],['Yeni ücret güncellemesi',market.nextReview+'. gün']),
       mission&&note('Yönetici görevi · '+mission.destination,
-        'Bugünkü iş ziyareti · '+mission.energy+' enerji · '+mission.hunger+' tokluk · '+cash(mission.fee)+' görev geliri · +'+mission.xp+' XP',
+        'Bugünkü iş ziyareti · ' + cash(mission.fee)+' görev geliri · +'+mission.xp+' XP',
         button(s.executiveAt===s.day?'Ziyaret tamamlandı':'İş ziyaretine git',()=>C({
-          title:'İş ziyareti · '+mission.destination,art:'club-15',description:mission.energy+' enerji ve '+mission.hunger+' tokluk harcanacak.',
+          title:'İş ziyareti · '+mission.destination,art:'club-15',description:'Günlük yönetici ziyareti tamamlanacak.',
           confirmLabel:'Ziyareti tamamla',run:()=>{set(v=>completeAssignment(v,s.day));C(null)}
-        }),s.executiveAt===s.day||s.energy<mission.energy||s.hunger<mission.hunger)),
+        }),s.executiveAt===s.day)),
       offer&&!jobGate(s,offer)&&note('Yeni iş teklifi',offer[0]+' · '+cash(playerWage(s,offer))+' / vardiya',
         button('Teklifi kabul et',()=>set(v=>({...v,job:v.offer.job,offer:null,resigned:false})))),
       !owner&&starterWageMultiplier(s)>1&&note('Başlangıç vardiya desteği','İlk 18 vardiyada azalan ek ödeme. Şu an +%'+Math.round((starterWageMultiplier(s)-1)*100)+'.'),
       !owner&&!s.resigned&&note('Vardiya',s.lastShift===s.day?'Bugünkü vardiya tamamlandı.':
-        lowSupplies?'Vardiya için '+shiftEnergy(shift)+' enerji gerekiyor.':market.crisis?
+        market.crisis?
         'Kriz nedeniyle ücret teklifi %18 daha düşük.':'Otomatik vardiya yeni gün başında çalışır.',
       e('div',{className:'exp-buttons'},
         button(s.autoShift===false?'Otomatiği aç':'Otomatiği kapat',()=>set(v=>({...v,autoShift:v.autoShift===false}))),
-        button('Bugün çalış',()=>set(workShift),s.lastShift===s.day||lowSupplies||Boolean(jobGate(s,shift))))),
+        button('Bugün çalış',()=>set(workShift),s.lastShift===s.day||Boolean(jobGate(s,shift))))),
       !owner&&!s.resigned&&Boolean(s.companies?.length)&&note('İstifa','Şirket yönetimine odaklan. Sonradan yeniden bir meslek seçebilirsin.',button('İstifa et',()=>C({description:'Maaşlı görevinden ayrılacaksın.',confirmLabel:'İstifayı onayla',run:()=>{set(v=>({...v,resigned:true,offer:null}));C(null)}}))),
       !owner&&e('div',{className:'finTabs',key:'job-filters'},['Uygun işler','Tüm meslekler'].map(name=>e('button',{key:name,className:careerFilter===name?'selected':'',onClick:()=>CareerFilter(name)},name))),
       !owner&&grid(careers.map((job,i)=>({job,i})).filter(({job,i})=>careerFilter==='Tüm meslekler'||i===selected||!jobGate(s,job)).sort((a,b)=>a.job[2]-b.job[2]).map(({job,i})=>{
         const [name,xp,,,visual,experience]=job;
         const gate=jobGate(s,job);
         return e(Card,{key:name,title:name,tile:typeof visual==='number'?'career-'+visual:visual,cost:playerWage(s,job),costLabel:' / vardiya',
-          description:xp+' XP · '+experience+' vardiya deneyimi · '+shiftEnergy(job)+' enerji'+(job[6]?' · '+[job[6]].flat().map(id=>courses.find(course=>course.id===id)?.name||id).join(', '):''),
+          description:xp+' XP · '+experience+' vardiya deneyimi'+(job[6]?' · '+[job[6]].flat().map(id=>courses.find(course=>course.id===id)?.name||id).join(', '):''),
           button:i===selected&&!s.resigned?'Aktif görev':gate||'Göreve geç',disabled:(i===selected&&!s.resigned)||Boolean(gate),
           action:()=>set(v=>jobGate(v,job)?v:{...v,job:i,offer:null,resigned:false})});
       })),
@@ -121,7 +120,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
               button((owned.repairUntil||0)>s.day?'Serviste · '+(owned.repairUntil-s.day)+' gün':'Aracı kullan',()=>{
                 const roll=Math.random();
                 set(v=>driveVehicle(v,name,roll));
-              },s.lastDrive===s.day||(owned.repairUntil||0)>s.day||s.energy<6))));
+              },s.lastDrive===s.day||(owned.repairUntil||0)>s.day))));
       })),
     ];
   }
@@ -200,7 +199,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
       act(paid,v=>{
         const old=v.travel||travel;
         if(v.lastTravel===v.day)return v;
-        const trip={...v,lastTravel:v.day,happy:cap(v.happy+18+(v.licenses?.hospitalityOps?2:0)),xp:v.xp+2,
+        const trip={...v,lastTravel:v.day,xp:v.xp+2+(v.licenses?.hospitalityOps?2:0),
           travel:{km:old.km+item.km,miles:mileBalance(v)+(useMiles?-debit:item.miles),spent:old.spent+paid,trips:old.trips+1,last:item.city,
             cities:[...new Set([...(old.cities||old.recent?.map(t=>t.city)||[]),item.city])],countries:[...new Set([...(old.countries||old.recent?.map(t=>t.country).filter(Boolean)||[]),item.country])],
             flights:(old.flights??old.recent?.filter(t=>t.mode==='Uçak').length??0)+(mode==='air'?1:0),milesEarned:(old.milesEarned??old.miles)+(useMiles?0:item.miles),
@@ -346,8 +345,6 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
         e('article',{className:'modulecard exp-card',key:'build'},e(Photo,{tile:27}),e('h3',null,'İnşaat Hızlandırıcı'),
           e('p',null,building?building.name+' · 2 güne kadar hızlandırır.':'Devam eden bir inşaat gerekli.'),
           button('5 elmas',()=>redeem(5,v=>({...v,projects:v.projects.map(p=>p.name===building.name?{...p,ready:Math.max(v.day,p.ready-2)}:p)})),!building)),
-        e('article',{className:'modulecard exp-card',key:'energy'},e(Photo,{tile:6}),e('h3',null,'Enerji Paketi'),
-          e('p',null,'+35 enerji.'),button('3 elmas',()=>redeem(3,v=>({...v,energy:cap(v.energy+35)})),s.energy>=100)),
         e('article',{className:'modulecard exp-card',key:'xp'},e(Photo,{tile:29}),e('h3',null,'Eğitim Hızlandırıcı'),
           e('p',null,'Devam eden eğitimlerin süresinden 1 gün düşer.'),
           button('4 elmas',()=>redeem(4,v=>({...v,enrollments:Object.fromEntries(Object.entries(v.enrollments||{}).map(([k,day])=>[k,day>v.day?day-1:day]))})),

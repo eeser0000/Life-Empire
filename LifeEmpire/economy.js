@@ -1,19 +1,20 @@
-import {projectEvent,reportBusinessEvents,settleMeals} from './market-pulse.js?v=pulse1';
+import {holidayFactor,announceHoliday} from './economy-calendar.js?v=wave1';
+import {projectEvent,reportBusinessEvents,settleMeals} from './market-pulse.js?v=wave1';
 import {settleBankBranches} from './enterprise-banking.js?v=bankworks';
 import {createLaborDemands,laborFactor,laborPay} from './factory-labor.js?v=bankworks';
-import {settleCardTax} from './operations.js?v=bankworks';
-import {productionFactor,rentFactor} from './credentials.js?v=app1';
-import {updateBusinessOffers} from './operations.js?v=bankworks';
+import {settleCardTax} from './operations.js?v=wave1';
+import {productionFactor,rentFactor} from './credentials.js?v=wave1';
+import {updateBusinessOffers} from './operations.js?v=wave1';
 import {playerProgress,coaches,matchIncome} from './clubs.js?v=clubs2';
 import {vipWageRate} from './vip.js?v=vip1';
 import {starterWageMultiplier} from './pace.js?v=pace1';
-import {projectOperatingFactor,periodicTax} from './industry.js?v=city1';
-import {education,lifeEvents} from './future.js?v=pulse1';
-import {dayDuration,jobCatalog,economy,priceAt,wageAt,nextOffer,jobGate,isHolding,shiftEnergy} from './cycle.js?v=pulse1';
-import {runDirectors,settleTenders} from './operations.js?v=bankworks';
+import {projectOperatingFactor,periodicTax} from './industry.js?v=wave1';
+import {education,lifeEvents} from './future.js?v=wave1';
+import {dayDuration,jobCatalog,economy,priceAt,wageAt,nextOffer,jobGate,isHolding,} from './cycle.js?v=pulse1';
+import {runDirectors,settleTenders} from './operations.js?v=wave1';
 import {investmentCatalog,investmentQuote,investmentRestriction,constructInvestment} from './investments.js?v=app1';
-import {hungerDay,mineDay,extraCourses} from './growth.js?v=island1';
-import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor,collectDefault} from './finance.js?v=bankworks';
+import {mineDay,extraCourses} from './growth.js?v=island1';
+import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor,collectDefault} from './finance.js?v=wave1';
 import {projectIncome,worldDay,tally} from './world.js?v=island1';
 export const dayMs=dayDuration;
 export const cap=(n,max=100)=>Math.min(max,Math.max(0,n));
@@ -37,6 +38,15 @@ export const vehicles=[
   ['Poyraz E7',345000,'fiction-car-6'],['Kuzgun GT-R',620000,'fiction-car-7'],
   ['Bora Tourer',290000,'fiction-car-8'],['Doruk Atlas 4×4',510000,'fiction-car-9'],
   ['Vela E2',185000,'fiction-car-10'],['Orion Touring',385000,'fiction-car-11'],['Niva Executive',510000,'fiction-car-12'],['Teras Pickup',420000,'fiction-car-13'],
+  ...[
+    'Doruk Riva Sedan','Lodos Atlas SUV','Vela Panelvan','Pera Hafif Kamyon','Kuzey Pickup','Sahil Kent Otobüsü','Anka Tur Otobüsü','Ova Sprint','Poyraz Kargo SUV','Mercan Arazi',
+    'Safir Sedan','Mercek Aile Vanı','Güneş Dağıtım Vanı','Yıldız Şehir Kamyonu','Ufuk 4×4','Aras Kent Otobüsü','Kanyon Yolcu Otobüsü','Bora GT','Duru Arazi','Ekin Yolcu Vanı',
+    'Körfez 24','Ada 26','Rüzgâr Jet','Alesta 28','Kuzgun Marina','Yelken S','Martı 30','Ahenk 24','Kıyı Çalışma Teknesi','Rota Liman',
+    'Poyraz P2','Yıldız P4','Anka T6','Ufuk Twin','Kuzey Executive',
+    'Kuzgun Moto','Rota Mini Moto','Ada Volt','Aras Elektrik','Güneş Kargo',
+  ].map((name,i)=>[name, i>=30&&i<35?3400000+(i-30)*820000:i>=20&&i<30?420000+(i-20)*155000:72000+i*8900,
+    'fleet-car-'+i,0,i>=30&&i<35?'air':i>=20&&i<30?'boat':undefined]),
+  ['Ova City',118000,'fiction-car-14'],['Gece Elektrik Coupe',278000,'fiction-car-15'],
 ];
 export const properties=[
   ['Kuzguncuk Avlulu Ev',310000,'home-original-6',1150],['Acıbadem Çatı Dairesi',415000,'home-original-8',1520],
@@ -183,9 +193,9 @@ export function seasonTable(sport,round,season=1,club){
 export function vipLevel(s){return vipTier(s.vipPoints);}
 export function workShift(s,day=s.day){
   const job=careers[s.job??0]||careers[0];
-  if(s.resigned||isHolding(s)||jobGate(s,job)||s.lastShift===day||s.energy<shiftEnergy(job)||(s.unemployedUntil||0)>day||(s.leaveUntil||0)>=day)return s;
+  if(s.resigned||isHolding(s)||jobGate(s,job)||s.lastShift===day||(s.unemployedUntil||0)>day||(s.leaveUntil||0)>=day)return s;
   const wage=playerWage(s,job,day);
-  const paid=tally({...s,lastWage:wage,cash:s.cash+wage,energy:s.energy-shiftEnergy(job),xp:s.xp+2*boostFactor(s),lastShift:day,shifts:(s.shifts||0)+1},'earned',wage);
+  const paid=tally({...s,lastWage:wage,cash:s.cash+wage,xp:s.xp+2*boostFactor(s),lastShift:day,shifts:(s.shifts||0)+1},'earned',wage);
   return collectDefault(paid,wage);
 }
 export const playerWage=(s,job,day=s.day)=>Math.round(wageAt(day,job[2])*starterWageMultiplier(s,day)*(1+vipWageRate(s))*(1+Math.min(s.businessStage||0,3)*.0075));
@@ -199,10 +209,16 @@ export function payLoan(s,id,full=false){
 }
 export function nextDay(s){
   const day=s.day+1;
-  let v={...s,day,energy:cap(s.energy+27),hunger:Math.min(100,Math.max(65,s.hunger+5)),happy:cap(s.happy-1)};
+  let v={...s,day};
   for(const loan of s.loans||[]){
     if(day<loan.due)continue;
-    if(s.autoPay&&v.cash>=Math.min(loan.installment,loan.balance))v=payLoan(v,loan.id);
+    if(s.autoPay&&v.cash>=Math.min(loan.installment,loan.balance)){
+      const paid=Math.min(loan.installment,loan.balance);
+      v=payLoan(v,loan.id);
+      const message=loan.name+' · '+paid.toLocaleString('tr-TR')+' ₺ otomatik ödendi.';
+      v={...v,incidents:[{id:'installment-'+loan.id+'-'+day,title:'Kredi taksiti',message,tile:'bill-6'},...(v.incidents||[])].slice(0,32),
+        messages:[message,...v.messages].slice(0,50)};
+    }
     else if(day>=loan.due+5&&(!loan.lateAt||day-loan.lateAt>=30)){
       v={...v,creditScore:cap((v.creditScore??500)-18,1000),
         loans:v.loans.map(l=>l.id===loan.id?{...l,balance:l.balance+Math.ceil(l.balance*.015),lateAt:day}:l)};
@@ -211,7 +227,7 @@ export function nextDay(s){
   const projects=(v.projects||[]).map(p=>p.ready<=day?mineDay(p):{project:p,income:0});
   const market=economy(day);
   const production=projects.reduce((sum,{project,income})=>sum+Math.round(priceAt(day,projectIncome({...project,income}))*market.demand*projectOperatingFactor(v,project)
-    *productionFactor(v,project)*laborFactor(project)*(projectEvent(project,day)?.rate||1)
+    *holidayFactor(day,project)*productionFactor(v,project)*laborFactor(project)*(projectEvent(project,day)?.rate||1)
     *((v.research?.automation??Infinity)<=day?1.12:1)
     *((v.research?.soil??Infinity)<=day&&['Tarım','Hayvancılık'].includes(project.category)?1.18:1)
     *((v.research?.logistics??Infinity)<=day&&['Hava','Deniz','Lojistik'].includes(project.category)?1.15:1))
@@ -279,10 +295,10 @@ export function nextDay(s){
       market.crisis?'Ekonomik kriz başladı. İş teklifleri ve satış gelirleri düştü.':'Kriz sona erdi. Ücret ve satışlar toparlanıyor.';
     v={...v,messages:[update,...v.messages].slice(0,50)};
   }
-  const settled=settleTenders(lifeEvents(s,hungerDay(dailyFinance(collectDefault(worldDay(v))))));
+  const settled=settleTenders(lifeEvents(s,dailyFinance(collectDefault(worldDay(v)))));
   const operated=settled.companies?.some(c=>c.staff?.director&&c.directorBudget)?
     runDirectors(settled,investmentCatalog(facilities),investmentQuote,investmentRestriction,constructInvestment):settled;
-  return reportBusinessEvents(settleMeals(createLaborDemands(updateBusinessOffers(settleCardTax(settleBankBranches(periodicTax(s,operated)))))));
+  return announceHoliday(reportBusinessEvents(settleMeals(createLaborDemands(updateBusinessOffers(settleCardTax(settleBankBranches(periodicTax(s,operated))))))));
 }
 const stockNames=['Marmara Teknoloji','Kuzey Metal','Güneş Elektrik','Haliç Lojistik','Bereket Gıda','Atlas Yapı','Pera Sağlık','Rota Ulaşım','Kıyı Perakende','Mercek Medya'];
 const sectors=['Holding','Grup','Yatırım','Global','Ticaret','Endüstri','Çözümler','Varlık','Sistemleri','Girişim'];

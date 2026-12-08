@@ -1,6 +1,6 @@
 import {filterChat} from './chat-filter.js?v=vip1';
 import {achievementPoints} from './world.js?v=island1';
-import {levelFor} from './future.js?v=pulse1';
+import {levelFor} from './future.js?v=wave1';
 import React from 'https://esm.sh/react@18.3.1';
 const e=React.createElement;
 async function api(path,data){
@@ -135,7 +135,7 @@ export function CommunityPage({page,community,openAccount,restore,s,addFriendBon
  if(status!=='online'&&page!=='Liderlik')return e('section',{className:'life-actions'},e('p',null,status==='checking'?'Bağlanıyor…':'Çevrimiçi sunucu bu yayında etkin değil.'));
  if(page==='Liderlik')return e('div',{className:'rank-room'},
   e('div',{className:'rank-heading'},e('span',{'aria-hidden':true},'♛'),e('div',null,e('h2',null,'Liderlik Sarayı'),e('p',null,status==='online'?'Canlı sıralama · İlk 100':'Kişisel istatistikler · Canlı sunucu kapalı'))),
-  e('div',{className:'finTabs'},[['xp','XP','✦'],['vip','VIP','♛'],['balance','Toplam para','₺'],['happy','Mutluluk','♥'],['achievements','Başarım','★'],['help','Yardımlaşma',null]].map(([id,label,icon])=>
+  e('div',{className:'finTabs'},[['xp','XP','✦'],['vip','VIP','♛'],['balance','Toplam para','₺'],['achievements','Başarım','★'],['help','Yardımlaşma',null]].map(([id,label,icon])=>
     e('button',{key:id,className:rank===id?'selected':'',onClick:()=>Rank(id)},e('span',{className:'rank-category-icon','aria-hidden':true},icon??e('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.7,strokeLinecap:'round',strokeLinejoin:'round'},e('path',{d:'M12 13.5 7.7 9.2C4.8 6.2 9 3 12 6.4c3-3.4 7.2-.2 4.3 2.8z M2 15h4l2 1.5h4l2 2-1 1H8l-3-2H2m12 1 4-3 4-1-5 6.5H9'}))),label))),
   e('p',null,'Her dalda haftalık ödüller · 1. sıra 300 elmas · 2. sıra 200 elmas · 3. sıra 120 elmas.'),
   rewards.some(reward=>!reward.claimed)&&e('button',{disabled:busy,onClick:()=>submit(async()=>{
@@ -151,9 +151,9 @@ export function CommunityPage({page,community,openAccount,restore,s,addFriendBon
   e('div',{className:'rank-list'},board.length?board.map((row,i)=>e('article',{className:'rank-row rank-'+(i+1),key:row.handle},
     e('b',null,i<3?['♛','◆','▲'][i]:'#'+(i+1)),
     e('div',null,e('strong',null,row.name||'@'+row.handle),e('small',null,'Seviye '+(levelFor(row.xp).level)+' · VIP '+row.vip)),
-    e('span',null,rank==='balance'?row.balance.toLocaleString('tr-TR')+' ₺':rank==='vip'?row.vip+' VIP':rank==='happy'?row.happy+'%':rank==='achievements'?row.achievements+' puan':rank==='help'?row.help+' oyuncu':row.xp+' XP'),
+    e('span',null,rank==='balance'?row.balance.toLocaleString('tr-TR')+' ₺':rank==='vip'?row.vip+' VIP':rank==='achievements'?row.achievements+' puan':rank==='help'?row.help+' oyuncu':row.xp+' XP'),
     e('small',null,row.prize+' elmas'))):e('article',{className:'rank-row'},
-    e('b',null,'—'),e('strong',null,s.name||'Oyuncu'),e('span',null,rank==='happy'?s.happy+'%':rank==='achievements'?achievementPoints(s)+' puan':rank==='help'?'Çevrimiçi bağlantı gerekli':s.xp+' XP'))));
+    e('b',null,'—'),e('strong',null,s.name||'Oyuncu'),e('span',null,rank==='achievements'?achievementPoints(s)+' puan':rank==='help'?'Çevrimiçi bağlantı gerekli':s.xp+' XP'))));
  const friendRows=directory&&me.handle&&e('div',{className:'contact-list'},
    contacts.map(friend=>e('div',{key:friend.handle,className:'objective'},
       e('strong',null,'@'+friend.handle),

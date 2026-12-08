@@ -1,5 +1,6 @@
+import {billingDay,holidayAt,holidayDemand} from './economy-calendar.js?v=wave1';
 import {priceAt} from './cycle.js?v=pulse1';
-import {projectKey,fleetSpec,fleetCount,purchaseFleet} from './industry.js?v=city1';
+import {projectKey,fleetSpec,fleetCount,purchaseFleet} from './industry.js?v=wave1';
 import {tally,upgradePrice} from './world.js?v=island1';
 export const maxProjectLevel=5;
 export const renewalCost=(s,p)=>priceAt(s.day,Math.ceil((p.cost||p.income*100)*.15));
@@ -60,14 +61,19 @@ export function updateBusinessOffers(s) {
  if(offer&&offer.expires>=s.day)return s;
  const state=offer?{...s,businessOffer:null}:s;
  if(s.day<(s.nextBusinessOfferDay||5))return state;
- const project=(s.projects||[]).filter(p=>p.ready<=s.day&&!p.paused&&p.income>0&&
-   (!p.reserve||(p.remaining??p.reserve)>0)).sort((a,b)=>(b.invested||b.cost||0)-(a.invested||a.cost||0))[0];
+ const holiday=holidayAt(s.day);
+ const eligible=(s.projects||[]).filter(p=>p.ready<=s.day&&!p.paused&&p.income>0&&
+   (!p.reserve||(p.remaining??p.reserve)>0)).sort((a,b)=>(b.invested||b.cost||0)-(a.invested||a.cost||0));
+ const campaign=holiday&&eligible.filter(holidayDemand);
+ const selection=campaign?.length?campaign:eligible;
+ const project=selection[s.day%Math.min(selection.length,4)];
  const company=(s.companies||[]).find(c=>(c.city||'İstanbul')===(project?.city||s.city||'İstanbul'));
  if(!project&&!company)return state;
  const business=project?.name||company.name;
  const titles=/fırın|pastane|lokanta|kafe|kahve|yemek/iu.test(business)?
    ['Doğum günü siparişi','Şirket yemeği']:['Kurumsal toplu sipariş','Hafta sonu hizmet anlaşması'];
- const expense=Math.min(750000,Math.max(350,Math.round((project?.income||550)*.55)));
+ const stage=Math.max(0,s.businessStage||0);
+ const expense=Math.min(750000,Math.max(500,Math.round((project?.income||550)*(.85+stage*.28))));
  const customers=['Ahmet A.','Elif D.','Deniz K.','Ece Y.','Mert S.','Zeynep T.','Selin B.'];
  const seed=(s.day*31+[...business].reduce((n,c)=>n+c.codePointAt(0),0))>>>0;
  const customer=customers[seed%customers.length];
@@ -76,8 +82,8 @@ export function updateBusinessOffers(s) {
    project?.category==='Fabrika'?['Üretim partisi','Kalite kontrol paketi','Sevkiyat paketi']:
    ['Standart hizmet','Ek hizmet','Teslimat'];
  const lines=products.map((product,index)=>({product,quantity:2+((seed>>>index*3)%9)}));
- const payment=Math.round((expense+Math.round(expense*.8))*(s.licenses?.eventSales?1.05:1));
- return {...state,nextBusinessOfferDay:s.day+5,businessOffer:{id:s.day,business,title:titles[Math.floor(s.day/5)%titles.length],
+ const payment=Math.round((expense+Math.round(expense*(1.15+stage*.22+(campaign?.length ? .35 : 0))))*(s.licenses?.eventSales?1.05:1));
+ return {...state,nextBusinessOfferDay:s.day+(campaign?.length?1:Math.max(2,3-stage)),businessOffer:{id:s.day,business,title:campaign?.length?holiday.name+' toplu siparişi':titles[Math.floor(s.day/3)%titles.length],
    city:project?.city||company?.city||s.city||'İstanbul',expense,payment,customer,lines,paymentMethod:'Kart',expires:s.day+2}};
 }
 
@@ -92,11 +98,11 @@ export function resolveBusinessOffer(s,id,accepted) {
 
 
 export function settleCardTax(s){
- if(s.day%30!==0||!s.cardTurnover||s.lastCardTaxDay===s.day)return s;
+ if(!billingDay(s.day,'card')||!s.cardTurnover||s.lastCardTaxDay===s.day)return s;
  const tax=Math.ceil(s.cardTurnover*.02);
  const collected=Math.min(Math.max(0,s.cash),tax);
  const message='Kart satışları için %2 oyun vergisi: '+tax.toLocaleString('tr-TR')+' ₺. Ödenen: '+collected.toLocaleString('tr-TR')+' ₺.';
  return tally({...s,cash:s.cash-collected,liabilities:(s.liabilities||0)+tax-collected,
    cardTurnover:0,lastCardTaxDay:s.day,messages:['Kart vergisi · '+message,...s.messages].slice(0,50),
-   incidents:[{id:'card-tax-'+s.day,title:'Kart vergisi',message},...(s.incidents||[])].slice(0,24)},'spent',collected);
+   incidents:[{id:'card-tax-'+s.day,title:'Kart vergisi',message,tile:'bill-3'},...(s.incidents||[])].slice(0,24)},'spent',collected);
 }

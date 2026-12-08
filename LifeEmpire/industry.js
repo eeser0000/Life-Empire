@@ -1,3 +1,4 @@
+import {billingDay} from './economy-calendar.js?v=wave1';
 import {cityProjectBonus} from './city-offers.js?v=city1';
 import {priceAt,isHolding} from './cycle.js?v=pulse1';
 import {tally} from './world.js?v=island1';
@@ -50,7 +51,7 @@ export function passTender(s,bid,city){
 export function periodicTax(previous,s){
  const earned=s.ledger?.earned||0;
  const base=previous.taxBaseline??(previous.ledger?.earned||0);
- if(s.day%30!==0)return previous.taxBaseline==null?{...s,taxBaseline:base}:s;
+ if(!billingDay(s.day,'tax'))return previous.taxBaseline==null?{...s,taxBaseline:base}:s;
  const taxable=Math.max(0,earned-base-25000);
  const bill=Math.floor(taxable*.06);
  if(!bill)return {...s,taxBaseline:earned,lastTax:0};
@@ -58,7 +59,7 @@ export function periodicTax(previous,s){
  const message='Dönem vergisi '+bill.toLocaleString('tr-TR')+' ₺ · ödenen '+paid.toLocaleString('tr-TR')+
   ' ₺ · kalan '+(bill-paid).toLocaleString('tr-TR')+' ₺.';
  return tally({...s,cash:s.cash-paid,taxBaseline:earned,lastTax:bill,liabilities:(s.liabilities||0)+bill-paid,
-  incidents:[{id:'tax-'+s.day,title:'30 günlük vergi bildirimi',message,art:5},...(s.incidents||[])].slice(0,32),
+  incidents:[{id:'tax-'+s.day,title:'30 günlük vergi bildirimi',message,tile:'bill-2'},...(s.incidents||[])].slice(0,32),
   messages:[message,...s.messages].slice(0,50)},'spent',paid);
 }
 export const courseDiscount=(s,id)=>['srcBus','srcTruck','psycho'].includes(id)&&

@@ -1,3 +1,4 @@
+import {billingDay} from './economy-calendar.js?v=wave1';
 export const levelFor=xp=>{
  const total=n=>Math.floor(28*n+12*n*n+2*n*n*n);
  let low=0,high=10000;
@@ -41,7 +42,7 @@ export function worldPhase(day){
  if(n>=42&&n<60||n>=306&&n<326)return {id:'crash',title:'Mali kriz',demand:.68,wage:.76,art:7};
  return null;
 }
-const add=(s,id,title,message,art,cost=0)=>({...s,incidents:[{id,title,message,art,cost},...(s.incidents||[])].slice(0,16),messages:[title+' · '+message,...s.messages].slice(0,50)});
+const add=(s,id,title,message,art,cost=0)=>({...s,incidents:[{id,title,message,...(typeof art==='string'?{tile:art}:{art}),cost},...(s.incidents||[])].slice(0,16),messages:[title+' · '+message,...s.messages].slice(0,50)});
 function expense(s,cost){
  const paid=Math.min(s.cash,cost);
  return {...s,cash:s.cash-paid,liabilities:(s.liabilities||0)+cost-paid,ledger:{...s.ledger,spent:(s.ledger?.spent||0)+paid}};
@@ -56,7 +57,7 @@ export function lifeEvents(previous,v){
   v=add({...v,aidRewarded:true,cash:v.cash+27500},'aid-'+day,'Bir hayat kurtardın','Oyun içi ilk yardım görevi tamamlandı. 27.500 ₺ ödül.',4);
  }
  const phone=(v.assets||[]).filter(a=>a.page==='Telefon').findLast(a=>a.name===v.activePhone)||(v.assets||[]).findLast(a=>a.page==='Telefon');
- if(phone&&day%30===12)v=add(expense(v,1250),'phone-'+day,'Telefon faturası','Aylık fatura 1.250 ₺.',5);
+ if(phone&&billingDay(day,'phone'))v=add(expense(v,1250),'phone-'+day,'Telefon faturası','Aylık fatura 1.250 ₺.','bill-1');
  if(phone&&!v.phoneBroken&&day-Math.max(phone.day||1,v.lastPhoneRepair||0,v.lastPhoneFault||0)>=210&&day%53===0)
   v=add({...v,phoneBroken:true,lastPhoneFault:day},'repair-'+day,'Telefon arızalandı','Onarım bedeli 9.500 ₺.',5);
  if(v.lastTravel&&day===v.lastTravel+1&&day%53===0&&day-(v.lastExtortionDay||0)>=180)
