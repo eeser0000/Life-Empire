@@ -1,5 +1,5 @@
 import {isHolding,priceAt} from './cycle.js?v=executive1';
-import {tally} from './world.js?v=industry1';
+import {tally} from './world.js?v=vip1';
 
 export function executiveAssignment(s){
  const owner=isHolding(s);

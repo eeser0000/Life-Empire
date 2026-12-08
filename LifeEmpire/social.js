@@ -1,4 +1,5 @@
-import {achievementPoints} from './world.js?v=industry1';
+import {filterChat} from './chat-filter.js?v=vip1';
+import {achievementPoints} from './world.js?v=vip1';
 import {levelFor} from './future.js?v=industry1';
 import React from 'https://esm.sh/react@18.3.1';
 const e=React.createElement;
@@ -169,9 +170,9 @@ export function CommunityPage({page,community,openAccount,restore,s,addFriendBon
    friendRows,
    (channel!=='direct'||peer)&&e('div',{className:'chat-log'},peer&&e('h3',null,'@'+peer),
      messages.length?messages.map(message=>e('div',{key:message.id,className:message.handle===me.handle?'chat-line own':'chat-line'},
-       e('b',{className:message.founder?'founder-tag':undefined},'@'+message.handle,message.founder?' ✓ Kurucu':''),e('p',null,message.text))):e('p',null,'Henüz mesaj yok.')),
+       e('b',{className:message.founder?'founder-tag':undefined},'@'+message.handle,message.founder?' ✓ Kurucu':''),e('p',null,filterChat(message.text)))):e('p',null,'Henüz mesaj yok.')),
    me.handle&&(channel!=='direct'||peer)&&e('form',{className:'chat-send',onSubmit:ev=>{
-     ev.preventDefault();submit(async()=>{await api(channel,{text:draft,peer});Draft('')});
+     ev.preventDefault();submit(async()=>{await api(channel,{text:filterChat(draft),peer});Draft('')});
    }},e('input',{value:draft,onChange:x=>Draft(x.target.value),maxLength:400,required:true,
      'aria-label':'Mesaj',placeholder:channel==='feed'?'Gönderi yaz':'Mesaj yaz'}),
      e('button',{type:'submit',disabled:busy||!draft.trim()},channel==='feed'?'Paylaş':'Gönder')),

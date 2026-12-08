@@ -1,4 +1,5 @@
 import {playerProgress,coaches,matchIncome} from './clubs.js?v=clubs2';
+import {vipWageRate} from './vip.js?v=vip1';
 import {starterWageMultiplier} from './pace.js?v=pace1';
 import {projectOperatingFactor,periodicTax} from './industry.js?v=industry1';
 import {meals} from './experiences.js';
@@ -6,8 +7,8 @@ import {mealEffects} from './balance.js';
 import {education,lifeEvents} from './future.js?v=industry1';
 import {jobCatalog,economy,priceAt,wageAt,nextOffer,jobGate,isHolding,shiftEnergy,shiftHunger} from './cycle.js?v=executive1';
 import {hungerDay,mineDay,extraCourses} from './growth.js?v=industry1';
-import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor,collectDefault} from './finance.js?v=glass1';
-import {projectIncome,worldDay,tally} from './world.js?v=industry1';
+import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor,collectDefault} from './finance.js?v=vip1';
+import {projectIncome,worldDay,tally} from './world.js?v=vip1';
 export const dayMs=90_000;
 export const cap=(n,max=100)=>Math.min(max,Math.max(0,n));
 export const crest=['Çırak','Uzman','Yönetici','Bölge Müdürü','Holding Başkanı'];
@@ -150,7 +151,7 @@ export function workShift(s,day=s.day){
   const paid=tally({...s,lastWage:wage,cash:s.cash+wage,energy:s.energy-shiftEnergy(job),hunger:s.hunger-shiftHunger(job),xp:s.xp+2*boostFactor(s),lastShift:day,shifts:(s.shifts||0)+1},'earned',wage);
   return collectDefault(paid,wage);
 }
-export const playerWage=(s,job,day=s.day)=>Math.round(wageAt(day,job[2])*starterWageMultiplier(s,day)*(1+Math.min(s.businessStage||0,3)*.0075));
+export const playerWage=(s,job,day=s.day)=>Math.round(wageAt(day,job[2])*starterWageMultiplier(s,day)*(1+vipWageRate(s))*(1+Math.min(s.businessStage||0,3)*.0075));
 export const creditLimit=s=>balanceSheet(s).available;
 export function payLoan(s,id,full=false){
   const loan=(s.loans||[]).find(item=>item.id===id);

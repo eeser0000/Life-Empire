@@ -1,3 +1,4 @@
+import {filterChat} from './LifeEmpire/chat-filter.js';
 import {createServer} from 'node:http';
 import {DatabaseSync} from 'node:sqlite';
 import {createHash,randomBytes,scrypt,timingSafeEqual} from 'node:crypto';
@@ -129,7 +130,7 @@ function sweepSeason(){
   db.exec('COMMIT');
  }catch(error){db.exec('ROLLBACK');throw error}
 }
-const publicPosts=posts=>posts.map(({author,...post})=>({...post,founder:author===founderId}));
+const publicPosts=posts=>posts.map(({author,...post})=>({...post,text:filterChat(post.text),founder:author===founderId}));
 const integer=(n,max=1e14)=>typeof n==='number'&&Number.isFinite(n)?Math.min(max,Math.max(0,Math.floor(n))):0;
 function validSave(save){
  if(!save||typeof save!=='object'||Array.isArray(save)||!Number.isSafeInteger(save.day)||save.day<1||
@@ -314,7 +315,7 @@ async function api(req,res,path,url){
    if(!peer||peer===user||!sql('SELECT 1 FROM contacts WHERE owner=? AND peer=?',user,peer)||
       !sql('SELECT 1 FROM contacts WHERE owner=? AND peer=?',peer,user))problem(403,'Özel mesaj için karşılıklı arkadaşlık gerekli.');
   }
-  run('INSERT INTO posts(author,peer,channel,text,at) VALUES(?,?,?,?,?)',user,peer,channel,message,Date.now());
+  run('INSERT INTO posts(author,peer,channel,text,at) VALUES(?,?,?,?,?)',user,peer,channel,filterChat(message),Date.now());
   broadcast(channel,[user,peer]);return send(res,201,{ok:true});
  }
  problem(404,'Bulunamadı.');

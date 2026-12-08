@@ -6,7 +6,7 @@ import {businessFees} from './balance.js';
 import {economy,priceAt} from './cycle.js?v=executive1';
 import React from 'https://esm.sh/react@18.3.1';
 import {inventoryRemaining} from './growth.js?v=industry1';
-import {leadership,achievements,achievementPoints,achievementXp,roles,monthlyPayroll,companyGross,projectIncome,upgradePrice,transfers,tally} from './world.js?v=industry1';
+import {leadership,achievements,achievementPoints,achievementXp,roles,monthlyPayroll,companyGross,projectIncome,upgradePrice,transfers,tally} from './world.js?v=vip1';
 const e=React.createElement;
 const num=n=>Math.round(n).toLocaleString('tr-TR');
 const price=n=>num(n)+' ₺';
@@ -25,6 +25,7 @@ export function Achievements({s,set,T,open}){
  const [filter,Filter]=React.useState('Tümü');
  const claimedCount=achievements.filter(([id])=>s.achievements?.[id]).length;
  const visible=achievements.filter(([id,,,,check])=>{
+   if(filter==='Bonus Görevler')return id.startsWith('bonus-');
    if(filter==='Ödülü hazır')return !s.achievements?.[id]&&check(s);
    return filter!=='Tamamlandı'||s.achievements?.[id];
  });
@@ -33,7 +34,7 @@ export function Achievements({s,set,T,open}){
      e('p',null,claimedCount+' / '+achievements.length+' ödül alındı'),
      e('progress',{value:claimedCount,max:achievements.length,'aria-label':'Tamamlanan başarımlar'})),
      click('Başarım sıralaması',open)),
-   e('div',{className:'finTabs'},['Tümü','Ödülü hazır','Tamamlandı'].map(name=>
+   e('div',{className:'finTabs'},['Tümü','Bonus Görevler','Ödülü hazır','Tamamlandı'].map(name=>
      e('button',{key:name,className:name===filter?'selected':'',onClick:()=>Filter(name)},name))),
    !visible.length&&e('p',null,'Bu grupta henüz başarım yok.'),
    e('div',{className:'photo-grid'},visible.map(([id,label,description,reward,check])=>{

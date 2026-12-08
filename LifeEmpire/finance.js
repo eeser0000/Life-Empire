@@ -9,6 +9,11 @@ export const banks=[
 export const vipThresholds=[5,15,35,70,125,200,300,440,620,850];
 export const vipTier=points=>vipThresholds.filter(n=>(points||0)>=n).length;
 export const bundles=[
+ {id:'diamond-royal',name:'Kraliyet Elmas Kasası',price:449.90,description:'850 elmas · oyun içi proje ve paketlerde kullanılır'},
+ {id:'diamond-empire',name:'İmparatorluk Elmas Hazinesi',price:749.90,description:'1.500 elmas · mega projeler ve hızlandırıcılar için'},
+ {id:'cash-growth',name:'Büyüme Kasası',price:2199.90,description:'130.000 ₺ oyun parası · yatırım ve eğitim ön koşulları geçerli'},
+ {id:'boost120',name:'Uzun Vardiya İvmesi',price:59.90,description:'120 dakika ×2 gelişim XP’si'},
+
  {id:'offline30',name:'Çevrimdışı Kazanç',price:300,description:'Aylık · 20 dakikalık ücretsiz otomatik kazancı 8 saate çıkarır'},
  {id:'noads30',name:'Reklamsız Oyun',price:130,description:'Aylık · reklam gösterimlerini kaldırır'},
  {id:'diamond-s',name:'Elmas Kesesi',price:19.90,description:'35 elmas ve VIP ilerlemesi'},

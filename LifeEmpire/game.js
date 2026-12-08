@@ -1,22 +1,23 @@
 import {cityUnlockCost,levelFor,worldPhase} from './future.js?v=industry1';
-import {banks,quoteLoan} from './finance.js?v=glass1';
+import {banks,quoteLoan} from './finance.js?v=vip1';
 import {gainHappiness,mealEffects,tenderGate} from './balance.js';
 import React from 'https://esm.sh/react@18.3.1';import{createRoot}from'https://esm.sh/react-dom@18.3.1/client';import {asset,phoneModels} from './assets/manifest.js';const e=React.createElement;
-import {useCommunity,Accounts,CommunityPage} from './social.js?v=executive1';
-import {PlayerStats,Achievements} from './world-ui.js?v=pace1';
-import {leadership,tally} from './world.js?v=industry1';
+import {useCommunity,Accounts,CommunityPage} from './social.js?v=vip1';
+import {PlayerStats,Achievements} from './world-ui.js?v=vip1';
+import {leadership,tally} from './world.js?v=vip1';
+import {VipScreen} from './vip-ui.js?v=vip1';
 import {Resources} from './resources.js?v=glass1';
 import {activeCity,cityAllowed,cityDevelopment,cityIncomeBonus,passTender,redeemWelcome,welcomeCode} from './industry.js?v=industry1';
 import {moneySlider} from './bank.js?v=executive1';
 import {cityStyle} from './cities.js?v=industry1';
 import {tap,music} from './audio.js?v=industry1';
-import {PhoneHome,VideoApp,SpotifyApp} from './phone.js?v=industry1';
+import {PhoneHome,VideoApp,SpotifyApp} from './phone.js?v=vip1';
 import {advanceClock,economy,priceAt} from './cycle.js?v=executive1';
 import {Intro} from './intro.js?v=executive1';
-import {boostFactor} from './finance.js?v=glass1';
+import {boostFactor} from './finance.js?v=vip1';
 import {bids} from './growth.js?v=industry1';
-import {Expansion} from './expansion.js?v=pace1';
-import {dayMs,nextDay,cap,vipLevel,assetName,passportValid} from './economy.js?v=pace1';
+import {Expansion} from './expansion.js?v=vip1';
+import {dayMs,nextDay,cap,vipLevel,assetName,passportValid} from './economy.js?v=vip1';
 import {provinces} from './assets/provinces.js';
 import {photos,meals,sports,starProgress,quoteFor} from './experiences.js';
 
@@ -406,6 +407,8 @@ content=e('div',{className:'market-board'},
             e('button',{disabled:buyAmount<unit||buyMax<unit,onClick:()=>trade(active,true)},'Al')),
           e('div',null,moneySlider('Çekilecek tutar',Math.floor(sellAmount/unit)*unit,sellMax,SellAmount,unit),
             e('button',{disabled:sellAmount<unit||sellMax<unit,onClick:()=>trade(active,false)},'Sat')))))));
+}else if(page==='VIP Merkezi'){
+  content=e(VipScreen,{s,set,Photo,founder});
 }else if(page==='Dünya'){
   content=e('section',{className:'world-glass'},e(PlayerStats,{s,vip:founder?'∞':vipLevel(s)}));
 }else if(page==='Oyun Kaynakları'){
@@ -463,7 +466,7 @@ else content=null;
     e('div',{className:'brand'},e('span',{className:'brand-crest'},ico('crown')),e('div',null,e('div',{className:'logo'},'LIFE: EMPIRE'),e('div',{className:'sub'},'EE TECHNOLOGY'))),
     e('div',{className:'profile glass'},founder&&e('span',{className:'founder-over-portrait'},'Kurucu'),
       e('img',{className:'profile-portrait',src:avatar,alt:'',width:94,height:94,onError:x=>{if(!x.currentTarget.dataset.fallback){x.currentTarget.dataset.fallback='true';x.currentTarget.src=asset('characters','default')}}}),
-      e('div',null,e('strong',null,founder?'Emir Eser':s.name||'Oyuncu',founder&&e('span',{className:'founder-tag','aria-label':'Doğrulanmış hesap'},' ✓')),e('p',null,'Seviye '+level+' · '+leadership(s.xp).name),e('span',{className:'profile-vip'},e('span',{'aria-hidden':true},'❧'),ico('crown'),'VIP '+(founder?'∞':vipLevel(s)),e('span',{'aria-hidden':true},'❧')),
+      e('div',null,e('strong',null,founder?'Emir Eser':s.name||'Oyuncu',founder&&e('span',{className:'founder-tag','aria-label':'Doğrulanmış hesap'},' ✓')),e('p',null,'Seviye '+level+' · '+leadership(s.xp).name),
         e('small',null,xp.current.toLocaleString('tr-TR')+' / '+xp.target.toLocaleString('tr-TR')+' XP'),e('progress',{max:xp.target,value:xp.current,'aria-label':'Seviye deneyimi'}),e(Stars,{xp:s.xp}))),
     e('button',{className:'compact-menu-toggle','aria-controls':'game-menu','aria-expanded':menuOpen,
       onClick:()=>menuSet(open=>!open)},menuOpen?'Menüyü kapat':'Menü'),
@@ -473,7 +476,7 @@ else content=null;
     e('div',{className:'vitals'},vital('Sağlık','health','heart'),vital('Tokluk','hunger','food'),
       vital('Mutluluk','happy','sun'),vital('Enerji','energy','bolt')),
     e('div',{className:'wallet'},e('b',{className:'chip cash'},e('span',{'aria-hidden':true},'₺'),founder?'∞':Math.round(s.cash).toLocaleString('tr-TR')),
-      e('b',{className:'chip diamonds'},ico('gem'),founder?'∞':s.diamonds),e('button',{className:'chip vip',onClick:()=>P('Mağaza')},ico('crown'),'VIP '+(founder?'∞':vipLevel(s))),
+      e('b',{className:'chip diamonds'},ico('gem'),founder?'∞':s.diamonds),e('button',{className:'chip vip',onClick:()=>P('VIP Merkezi')},ico('crown'),'VIP '+(founder?'∞':vipLevel(s))),
       e('button',{className:'hud-action fullscreen-toggle','aria-label':isFullscreen?'Tam ekrandan çık':'Tam ekran',onClick:fullscreen},isFullscreen?'⤡':'⛶'),
       openButton('Bildirimler','bell'),openButton('Liderlik','cup'),e('button',{className:'hud-action','aria-label':'Küresel Sohbet',onClick:()=>P('Küresel Sohbet')},ico('chatBubble'),e('span',{className:'hud-chat-label'},'Sohbet'),e('small',null,community.status==='online'?community.count:''))));
   const homeChange=isHome?quoteFor('Teknoloji 1',s.day,1).change:0;
@@ -507,7 +510,7 @@ else content=null;
           e('button',{className:'carousel-arrow',onClick:()=>Carousel(i=>(i+2)%3),'aria-label':'Önceki yatırım sayfası'},'‹'),
           e('div',{className:'invest carousel-cards','aria-live':'polite'},slides[carousel].map(([label,tile,count,unit,target,category])=>
             e('button',{className:'artwork',key:label,style:{backgroundImage:'linear-gradient(transparent,#061323),url(./assets/photos/'+tile+'.jpg)'},onClick:()=>P(target,false,category)},
-              e('strong',null,label),e('small',null,e('b',null,count),' '+unit)))),
+              e('span',{className:'carousel-caption'},e('strong',null,label),e('small',null,e('b',null,count),' '+unit))))),
           e('button',{className:'carousel-arrow',onClick:()=>Carousel(i=>(i+1)%3),'aria-label':'Sonraki yatırım sayfası'},'›')),
         e('div',{className:'carousel-pages'},slides.map((_,i)=>e('button',{key:i,onClick:()=>Carousel(i),'aria-label':'Yatırım sayfası '+(i+1),'aria-current':carousel===i?'page':undefined}))))));
   const module=isHome?null:e('section',{className:'overlay glass'+(phoneMode?' phone-screen':'')+(page==='Ekonomi Haberleri'?' finance-overlay':''),'aria-labelledby':'module-title'},
@@ -520,7 +523,7 @@ else content=null;
     (page==='Türkiye Haritası'||page==='Borsa')&&e('input',{className:'citysearch',value:query,
       onChange:x=>{Q(x.target.value);selectAsset('')},placeholder:page==='Borsa'?'Varlık ara…':'İl ara…',
       'aria-label':page==='Borsa'?'Varlık ara':'İl ara'}),
-    !phoneMode&&!['Borsa','Türkiye Haritası','Ekonomi Haberleri','Holding','Kayıt ve Hesap','Dünya','Hediye Kodu','İhaleler','Ayarlar','Oyun Kaynakları'].includes(page)&&e('div',{className:'module-hero'},e(Photo,{tile:photos[page]??33}),
+    !phoneMode&&!['Borsa','Türkiye Haritası','Ekonomi Haberleri','Holding','Kayıt ve Hesap','Dünya','Hediye Kodu','İhaleler','Ayarlar','Oyun Kaynakları','VIP Merkezi'].includes(page)&&e('div',{className:'module-hero'},e(Photo,{tile:photos[page]??33}),
        page==='Türkiye Haritası'&&e('span',null,'81 il · '+(s.city||'İstanbul'))),
     e('div',{className:'modulecontent','data-page':page},content),
     phoneMode&&e('button',{className:'phone-home-button',onClick:()=>P('Telefon'),'aria-label':'Telefon ana ekranına dön'},e('span')),

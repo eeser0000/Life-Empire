@@ -1,5 +1,5 @@
 import {priceAt,isHolding} from './cycle.js?v=executive1';
-import {tally} from './world.js?v=industry1';
+import {tally} from './world.js?v=vip1';
 
 export const cityAllowed=(s,city)=>city==='İstanbul'||Boolean(s.unlockedCities?.includes(city));
 export const activeCity=s=>cityAllowed(s,s.activeCity||s.photoCity)?(s.activeCity||s.photoCity):'İstanbul';

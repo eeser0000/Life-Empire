@@ -1029,3 +1029,42 @@ select { color:var(--text); background:#0c263d; border:1px solid var(--edge); bo
 .phone-screen .device-app > span:last-child { min-width:0; font-size:clamp(.52rem,1.45cqw,.68rem); }
 .phone-screen .device-app { padding-inline:.14rem; }
 .phone-screen .device-dock button { overflow-wrap:normal; }
+
+.vip-screen { display:grid; gap:.7rem; width:100%; }
+.vip-hero { min-height:10rem; padding:1rem; display:flex; align-items:center; gap:.85rem; background-position:center 40%; background-size:cover; border:1px solid #e7c07eaa; border-radius:1rem; box-shadow:var(--glass-shadow); }
+.vip-hero > .photo { flex:none; width:clamp(3.1rem,11vw,6rem); aspect-ratio:1; height:auto; border:1px solid #e6bd75; margin:0; border-radius:.85rem; }
+.vip-hero > div { min-width:0; }
+.vip-hero h2 { color:#ffe3aa; }
+.vip-hero progress { width:min(100%,18rem); accent-color:#e3bd73; }
+.vip-levels { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:.5rem; }
+.vip-level { background:var(--glass-light); border-color:#8db2d690; min-width:0; }
+.vip-level[data-active=true] { border-color:#f0c477; box-shadow:0 0 .7rem #d0a3583d,inset 0 1px 0 #ffe8af6b; }
+.vip-level h3 { color:#ffde9d; }
+.vip-screen button:disabled { white-space:normal; }
+.holding-command,.settings-account-grid { width:100%; display:grid; gap:.45rem; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.holding-command > div,.settings-account-grid > .life-actions { min-width:0; border:1px solid #93badc61; border-radius:.7rem; background:var(--glass-light); padding:.48rem; }
+.holding-command > div > small { color:#d6e8fa; padding-inline:.2rem; }
+.holding-command .finTabs { gap:.28rem; margin:.2rem 0 0; }
+.holding-command .finTabs button { flex:1 1 auto; white-space:normal; }
+.settings-account-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.settings-account-grid .life-actions { display:grid; align-content:start; margin:0; }
+.investment-carousel { padding:.46rem .28rem .18rem; border-color:#dfbe7cbd; background:radial-gradient(ellipse at 8% 5%,#b6945c65,transparent 28%),linear-gradient(130deg,#132b3eac,#02101ac9); }
+.carousel-cards .artwork { min-height:clamp(4rem,12vh,9rem); padding:0; border:1px solid #deeafa9c; border-radius:.72rem; display:flex; align-items:end; }
+.carousel-caption { width:100%; padding:.3rem .44rem; display:flex; justify-content:space-between; align-items:end; gap:.26rem; background:linear-gradient(0deg,#020914e6,#02091478 72%,transparent); }
+.carousel-caption strong { text-align:left; }
+.carousel-caption small { white-space:nowrap; }
+.carousel-arrow { text-shadow:0 0 .5rem #ffb95b8c; }
+.phone-screen .modulecontent:has(.device-home) { display:flex; overflow:hidden; }
+.phone-shell .phone-screen .device-home,.phone-shell.is-fullscreen .phone-screen .device-home {
+ display:grid; grid-template-rows:auto auto auto minmax(0,1fr) auto; gap:.17rem; min-height:0; height:100%; margin:0; overflow:hidden;
+}
+.phone-screen .device-home > input { margin:0; }
+.phone-screen .device-apps { min-height:0; overflow:auto; overscroll-behavior:contain; align-content:start; padding:0 .1rem .17rem; scrollbar-width:thin; }
+.phone-screen .device-empty { grid-column:1/-1; }
+.phone-screen .device-dock { margin:0; }
+.phone-screen .device-app > span:last-child { font-size:.63rem; }
+@media(max-height:460px){ .phone-screen .device-hero h2 { font-size:1.08rem; } .phone-screen .device-app { min-height:2.65rem; } }
+@media(max-width:700px){ .carousel-caption { flex-wrap:wrap; } .holding-command .finTabs button { padding-inline:.35rem; } }
+.phone-screen .modulecontent:has(.phone-launcher) { flex-direction:column; align-items:stretch; }
+.phone-screen .phone-launcher { flex:1 1 0; min-height:0; min-width:0; width:100%; display:flex; align-items:stretch; padding:0; }
+.phone-shell .phone-screen .phone-launcher .device-home { flex:1 1 auto; height:auto; min-height:0; }

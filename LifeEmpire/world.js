@@ -20,6 +20,9 @@ export const projects=[
  {name:'Dubai Liman Ortaklığı',category:'Yurt dışı',cost:810000,days:27,income:14600,tile:'extra-35',foreign:true},
 ];
 export const achievements=[
+ ['bonus-fleet','Filo Amiri','Bir tesiste en az 3 filo aracı çalıştır',12,s=>(s.projects||[]).some(p=>p.ready<=s.day&&Object.values(p.fleet||{}).reduce((a,b)=>a+b,0)>=3)],
+ ['bonus-city','Şehir Mimarı','Bir şehirde 3 tesisi ikinci seviyeye çıkar',20,s=>Object.values((s.projects||[]).filter(p=>p.level>=2&&p.ready<=s.day).reduce((counts,p)=>{const city=p.city||'İstanbul';return {...counts,[city]:(counts[city]||0)+1}},{})).some(n=>n>=3)],
+ ['bonus-mega','Mega Proje Öncüsü','İnşaatı tamamlanmış bir mega proje işlet',30,s=>(s.projects||[]).some(p=>p.category==='Mega proje'&&p.ready<=s.day)],
  ['firstShift','İlk Vardiya','1 vardiya tamamla',3,s=>(s.shifts||0)>=1],
  ['fitness','Düzenli Sporcu','10 antrenman tamamla',5,s=>(s.assets||[]).filter(a=>a.page==='Spor').length>=10],
  ['founder','Kurucu','İlk şirketini kur',6,s=>(s.companies||[]).length>=1],
