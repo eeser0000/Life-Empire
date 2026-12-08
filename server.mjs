@@ -41,6 +41,14 @@ const hash=value=>createHash('sha256').update(value).digest('hex');
 const token=req=>(req.headers.cookie||'').match(/(?:^|;\s*)life_session=([a-f0-9]{64})(?:;|$)/)?.[1];
 const uid=req=>{const t=token(req);return t?sql('SELECT uid FROM sessions WHERE token=? AND expire>?',hash(t),Date.now())?.uid:null};
 const clients=new Set();
+const eventLimit=Math.max(1,Number(process.env.SSE_CLIENT_LIMIT)||220);
+const heartbeat=setInterval(()=>{
+ for(const c of clients){
+  if(c.res.writableLength>64000)c.res.end();
+  else c.res.write(': açık\n\n');
+ }
+},20000);
+heartbeat.unref();
 const buckets=new Map();
 const corsOrigin=process.env.PUBLIC_ORIGIN;
 function send(res,status,data,headers={}){
@@ -71,14 +79,30 @@ function throttle(key,limit,windowMs){
  b.count++;buckets.set(key,b);
  if(b.count>limit)problem(429,'Biraz sonra tekrar dene.');
 }
-function broadcast(channel,people=[]){
- const count=channel==='world'?Number(sql("SELECT COALESCE(MAX(id),0) AS version,COUNT(*) AS count FROM posts WHERE channel='world'").count):null;
+const globalChannels=new Set(['world','feed','rank']);
+const queuedChannels=new Set();
+let flushTimer;
+function publish(channel,people=[]){
+ if(!clients.size)return;
+ const count=channel==='world'?Number(sql("SELECT COUNT(*) AS count FROM posts WHERE channel='world'").count):null;
+ const event='data: '+JSON.stringify({channel,count})+'\n\n';
  for(const client of clients){
-  if(channel==='world'||channel==='feed'||channel==='rank'||people.includes(client.uid)){
-   if(client.res.writableLength>64000){client.res.end();continue}
-   client.res.write('data: '+JSON.stringify({channel,count})+'\n\n');
-  }
+  if(!globalChannels.has(channel)&&!people.includes(client.uid))continue;
+  if(client.res.writableLength>64000){client.res.end();continue}
+  client.res.write(event);
  }
+}
+function broadcast(channel,people=[]){
+ if(!globalChannels.has(channel)){publish(channel,people);return}
+ if(!clients.size)return;
+ queuedChannels.add(channel);
+ if(flushTimer)return;
+ flushTimer=setTimeout(()=>{
+  flushTimer=null;
+  for(const item of queuedChannels)publish(item);
+  queuedChannels.clear();
+ },500);
+ flushTimer.unref();
 }
 const founderHandle=(process.env.FOUNDER_HANDLE||'').toLowerCase();
 const founderPassword=process.env.FOUNDER_PASSWORD;
@@ -160,12 +184,11 @@ async function api(req,res,path,url){
    return send(res,200,rows('SELECT period,category,place,diamonds,claimed FROM rewards WHERE uid=? ORDER BY period DESC,category LIMIT 100',user));
   }
   if(path==='/api/events'){
-   if(clients.size>=220)return send(res,503,{error:'Sohbet yoğun.'});
+   if(clients.size>=eventLimit)return send(res,503,{error:'Sohbet yoğun.'});
    res.writeHead(200,{'content-type':'text/event-stream','cache-control':'no-store','x-accel-buffering':'no'});
    const client={uid:user,res};clients.add(client);
    res.write('data: '+JSON.stringify({channel:'world',count:sql("SELECT COUNT(*) AS count FROM posts WHERE channel='world'").count})+'\n\n');
-   const timer=setInterval(()=>res.write(': açık\n\n'),20000);
-   res.on('close',()=>{clearInterval(timer);clients.delete(client)});return;
+   res.on('close',()=>clients.delete(client));return;
   }
   if(path==='/api/world'||path==='/api/feed'){
    const channel=path.endsWith('world')?'world':'feed';

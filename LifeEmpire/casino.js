@@ -1,5 +1,4 @@
 import React from 'https://esm.sh/react@18.3.1';
-import {cyprusStops} from './miles.js?v=island1';
 const e=React.createElement;
 const pick=(rng,n)=>1+Math.floor(rng()*n);
 const cards=(rng,count)=>Array.from({length:count},()=>Math.min(10,pick(rng,13)));
@@ -25,22 +24,28 @@ export const games=[
 ];
 const cap=2500;
 export function settleRound(s,index,choice,wager,rolls){
- if(s.lastTravel!==s.day||!cyprusStops.includes(s.travel?.last)||!games[index]?.[1].includes(choice)||
+ if(!games[index]?.[1].includes(choice)||
     !Number.isInteger(wager)||wager<100||wager>cap||wager>s.cash)return s;
- let i=0;
- const [detail,multiplier]=games[index][2](()=>rolls[i++]??.5,choice);
- const payout=Math.floor(wager*multiplier);
+ const win=(rolls[0]??1)<1/3;
+ let state=Math.floor((rolls[1]??.5)*4294967296)>>>0;
+ const rng=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296};
+ let detail=win?'Kazanan tur':'Kayıp tur';
+ for(let i=0;i<256;i++){
+   const [candidate,multiplier]=games[index][2](rng,choice);
+   if(win?multiplier>1:multiplier===0){detail=candidate;break}
+ }
+ const payout=win?wager*2:0;
  return {...s,cash:s.cash-wager+payout,casinoResult:{detail,payout,wager},casinoRounds:(s.casinoRounds||0)+1};
 }
 export function Casino({s,set}){
  const [type,Type]=React.useState(0),[amount,Amount]=React.useState(100);
  const [name,choices]=games[type], result=s.casinoResult;
  return e('section',{className:'modulecard cyprus-casino'},e('h3',null,'Kıbrıs Kumarhanesi'),
-  e('p',null,'Bahis ve kazanç yalnızca oyun kasasından. Tur başına 100–2.500 ₺.'),
+  e('p',null,'Her turda 1/3 kazanma olasılığı. Kazanan tur bahsin iki katını öder. Yalnızca oyun parası · 100–2.500 ₺.'),
   e('div',{className:'finTabs'},games.map(([label],i)=>e('button',{key:label,className:i===type?'selected':'','aria-pressed':i===type,onClick:()=>Type(i)},label))),
   e('h4',null,name),e('label',null,'Bahis · '+amount+' ₺',e('input',{type:'range',min:100,max:cap,step:100,value:amount,onChange:x=>Amount(Number(x.target.value))})),
   e('div',{className:'exp-buttons'},choices.map(option=>e('button',{key:option,disabled:amount>s.cash,onClick:()=>{
-   const rolls=Array.from({length:12},()=>Math.random());
+   const rolls=Array.from({length:2},()=>Math.random());
    set(v=>settleRound(v,type,option,amount,rolls));
   }},option))),
   result&&e('p',{role:'status'},result.detail+' · '+(result.payout-result.wager>=0?'+':'')+(result.payout-result.wager)+' ₺ net'));

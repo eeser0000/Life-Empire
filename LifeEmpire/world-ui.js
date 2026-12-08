@@ -1,3 +1,4 @@
+import {canRenew,canUpgrade,changeProject,renewalCost,maxProjectLevel} from './operations.js?v=manager1';
 import {firstCompanyCost} from './pace.js?v=pace1';
 import {fleetSpec,fleetCount,projectOperatingFactor,projectKey,purchaseFleet} from './industry.js?v=industry1';
 import {venues,coaches,sponsors,playerProgress,matchIncome} from './clubs.js?v=clubs2';
@@ -83,6 +84,10 @@ export function Companies({s,set,act,T,photoCity='İstanbul'}){
       click(c.office?'Ofis aktif':'Şirket ofisi satın al · '+price(officeCost),()=>act(officeCost,v=>({...v,companies:v.companies.map(x=>x.id===c.id?{...x,office:true,capital:(x.capital||0)+officeCost}:x)})),Boolean(c.office)),e('p',null,price(priceAt(s.day,companyGross(c))*economy(s.day).demand)+' / gün brüt gelir'),
       e('p',null,price(priceAt(s.day,monthlyPayroll(c)))+' / ay maaş · günlük otomatik ödeme'),
       e('p',null,price(c.lastMaterials??Math.ceil(companyGross(c)*.19))+' / gün mal gideri · '+price(c.insured?78:0)+' / gün sigorta primi'),c.lastIncident&&e('p',null,'Son olay: '+c.lastIncident),
+      Boolean(c.staff?.director)&&e('label',{className:'director-control'},'Yönetici günlük kasa limiti · '+price(c.directorBudget||0),
+        e('input',{type:'range',min:0,max:5000000,step:10000,value:c.directorBudget||0,'aria-label':'Yönetici günlük kasa limiti',
+          onChange:x=>{const budget=Number(x.target.value);change(c.id,current=>({...current,directorBudget:budget}))}}),
+        e('small',null,'Yönetici günde bir işlem yapar. Önce biten maden sözleşmesini yeniler, sonra filo alır, tesis geliştirir veya uygun yatırım başlatır.')),
       ...roles.map(role=>{
         const count=c.staff?.[role.id]||0;
         const max=role.id==='worker'?6:1;
@@ -105,7 +110,7 @@ export function ProjectLedger({s,act,set,photoCity}){
    const level=p.level||1,upgrade=upgradePrice(p);
    const pending=Math.max(0,p.ready-s.day);
    return e('article',{className:'modulecard',key},
-     e('h3',null,p.name+' · Seviye '+level),e('p',null,'Yatırılan: '+price(p.invested||p.cost||0)),
+     e('h3',null,p.name+' · Seviye '+level+' / '+maxProjectLevel),e('p',null,'Yatırılan: '+price(p.invested||p.cost||0)),
      e('p',null,'Öngörülen 30 günlük net işletme geliri: '+price((p.paused?0:projectIncome(p)*projectOperatingFactor(s,p)-(p.materials||0))
        *Math.max(0,Math.min(30-pending,inventoryRemaining(p)==null?30:Math.ceil(inventoryRemaining(p)/(p.extraction||1)))))),
      spec&&e('div',{className:'fleet-card'},e('p',null,spec.label+' filosu · '+used+' / '+spec.max+(used?'':' · Gelir için araç satın al')),
@@ -119,13 +124,12 @@ export function ProjectLedger({s,act,set,photoCity}){
        })),
      inventoryRemaining(p)!=null&&e('div',null,e('p',null,'Maden rezervi: '+num(inventoryRemaining(p))+' ton'),
        click(p.paused?'Üretime dön':'Üretimi duraklat',()=>set(v=>({...v,projects:v.projects.map(x=>projectKey(x)===key?{...x,paused:!x.paused}:x)}))),
-       click('Rezerv araştırması · '+price(Math.ceil((p.cost||p.income*100)*.15)),
-         ()=>act(Math.ceil((p.cost||p.income*100)*.15),v=>({...v,projects:v.projects.map(x=>projectKey(x)===key?
-           {...x,remaining:inventoryRemaining(x)+Math.ceil(x.reserve*.5),ready:v.day+3,exploredAt:v.day}:x)})),
-         pending>0||inventoryRemaining(p)>p.reserve*.5||p.exploredAt===s.day)),
-     click(pending?'İnşaat sürüyor':level>=5?'Son seviye':'Geliştir · '+price(upgrade),()=>act(upgrade,v=>({...v,
-       projects:v.projects.map(x=>projectKey(x)===key?{...x,level:level+1,ready:v.day+2,invested:(x.invested||x.cost||0)+upgrade}:x)})),
-       pending>0||level>=5));
+       click('Maden sözleşmesini yenile · '+price(renewalCost(s,p)),
+         ()=>act(renewalCost(s,p),v=>changeProject(v,key,'renew'),null,v=>v.projects.some(item=>projectKey(item)===key&&canRenew(v,item))),
+         !canRenew(s,p))),
+     click(pending?'İnşaat sürüyor':level>=maxProjectLevel?'Son seviye':'Geliştir · '+price(upgrade),
+       ()=>act(upgrade,v=>changeProject(v,key,'upgrade'),null,v=>v.projects.some(item=>projectKey(item)===key&&canUpgrade(v,item))),
+       !canUpgrade(s,p)));
  }));
 }
 export function ClubCrest({sport,index,name}){

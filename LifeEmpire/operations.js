@@ -1,0 +1,56 @@
+import {priceAt} from './cycle.js?v=industry1';
+import {projectKey,fleetSpec,fleetCount,purchaseFleet} from './industry.js?v=island1';
+import {tally,upgradePrice} from './world.js?v=island1';
+export const maxProjectLevel=5;
+export const renewalCost=(s,p)=>priceAt(s.day,Math.ceil((p.cost||p.income*100)*.15));
+export const canRenew=(s,p)=>p.reserve>0&&(p.remaining??p.reserve)<=0&&p.ready<=s.day;
+export const canUpgrade=(s,p)=>!p.paused&&p.ready<=s.day&&(p.level||1)<maxProjectLevel&&(!p.reserve||(p.remaining??p.reserve)>0);
+export function changeProject(s,key,kind){
+ const target=s.projects.find(p=>projectKey(p)===key);
+ if(!target||!(kind==='renew'?canRenew(s,target):canUpgrade(s,target)))return s;
+ const cost=kind==='renew'?renewalCost(s,target):upgradePrice(target);
+ return {...s,projects:s.projects.map(p=>p===target?{...p,...(kind==='renew'?{remaining:p.reserve,contracts:(p.contracts||0)+1,ready:s.day+3}:{level:(p.level||1)+1,ready:s.day+2}),
+  invested:(p.invested||p.cost||0)+cost}:p)};
+}
+export function settleTenders(s){
+ const due=(s.tenders||[]).filter(t=>t.due<=s.day&&Number.isFinite(t.cost)&&Number.isFinite(t.reward));
+ if(!due.length)return s;
+ const keys=new Set(s.completedBids||[]);
+ let cash=s.cash, earned=0, wonIett=s.wonIett;
+ for(const t of due){
+   const key=t.key||t.name;
+   if(keys.has(key))continue;
+   keys.add(key);cash+=t.cost+t.reward;earned+=t.reward;
+   wonIett=Boolean(wonIett||t.name==='İETT hat işletme ihalesi');
+ }
+ return tally({...s,cash,wonIett,completedBids:[...keys],tenders:s.tenders.filter(t=>!due.includes(t)),
+  messages:['Vadesi dolan ihaleler ödendi · '+due.length+' sözleşme',...s.messages].slice(0,50)},'earned',earned);
+}
+export const contractProfit=(cost,reward)=>Math.min(reward,Math.floor(cost*.08));
+export function runDirectors(s,catalog,quote,gate,start){
+ let result=s;
+ for(const company of s.companies||[]){
+   const budget=company.directorBudget||0;
+   if(!company.staff?.director||!budget)continue;
+   const city=company.city||'İstanbul', projects=(result.projects||[]).filter(p=>(p.city||'İstanbul')===city);
+   const cap=Math.min(result.cash,budget);
+   const operations=projects.flatMap(p=>canRenew(result,p)?[{kind:'renew',p,cost:renewalCost(result,p)}]:
+     canUpgrade(result,p)?[{kind:'upgrade',p,cost:upgradePrice(p)}]:[]);
+   const fleet=projects.filter(p=>p.ready<=result.day&&!p.paused).flatMap(p=>{
+     const spec=fleetSpec(p);
+     if(!spec||fleetCount(p)>=spec.max)return [];
+     const [unit,base]=spec.units[0];
+     const cost=priceAt(result.day,base);
+     return cost<=cap?[{kind:'fleet',p,unit,cost}]:[];
+   }).sort((a,b)=>fleetCount(a.p)-fleetCount(b.p)||a.cost-b.cost)[0];
+   const operation=operations.filter(o=>o.cost<=cap).sort((a,b)=>(a.kind==='renew'?0:1)-(b.kind==='renew'?0:1)||a.cost-b.cost)[0];
+   const next=operation?.kind==='renew'?operation:fleet||operation||catalog.filter(p=>!gate(result,p,city)&&!projects.some(x=>x.name===p.name))
+     .map(p=>({kind:'start',p,cost:quote(result,p)})).filter(o=>o.cost<=cap).sort((a,b)=>a.cost-b.cost)[0];
+   if(!next)continue;
+   const changed=next.kind==='start'?start(result,next.p,city,next.cost):next.kind==='fleet'?purchaseFleet(result,projectKey(next.p),next.unit):changeProject(result,projectKey(next.p),next.kind);
+   if(changed===result)continue;
+   result=tally(tally({...changed,cash:result.cash-next.cost,messages:[company.name+' yöneticisi · '+next.p.name+' · '+next.cost.toLocaleString('tr-TR')+' ₺',...result.messages].slice(0,50)},
+     'spent',next.cost),'investment',next.cost);
+ }
+ return result;
+}

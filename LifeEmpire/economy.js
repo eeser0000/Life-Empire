@@ -6,6 +6,8 @@ import {meals} from './experiences.js';
 import {mealEffects} from './balance.js';
 import {education,lifeEvents} from './future.js?v=island1';
 import {jobCatalog,economy,priceAt,wageAt,nextOffer,jobGate,isHolding,shiftEnergy,shiftHunger} from './cycle.js?v=executive1';
+import {runDirectors,settleTenders} from './operations.js?v=manager1';
+import {investmentCatalog,investmentQuote,investmentRestriction,constructInvestment} from './investments.js?v=manager1';
 import {hungerDay,mineDay,extraCourses} from './growth.js?v=island1';
 import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor,collectDefault} from './finance.js?v=miles1';
 import {projectIncome,worldDay,tally} from './world.js?v=island1';
@@ -28,8 +30,10 @@ export const vehicles=[
   ['Voltara E2',164000,3],['Rüzgâr GT',255000,4],['Mavi Kurye Scooter',16000,5],
   ['Poyraz E7',345000,'club-8'],['Kuzgun GT-R',620000,'club-9'],
   ['Bora Tourer',290000,'club-10'],['Doruk Atlas 4×4',510000,'club-11'],
+  ['Vela E2',185000,'manager-4'],['Orion Touring',385000,'manager-5'],['Niva Executive',510000,'manager-6'],['Teras Pickup',420000,'manager-7'],
 ];
 export const properties=[
+  ['Çamlıca Teras Ev',570000,'manager-8',2450],['Şişli Modern Daire',250000,'manager-9',1150],
  ['Moda Balkonlu Daire',128000,'house-0',510],['Ayvalık Taş Ev',276000,'house-1',1090],
  ['Sapanca Bahçeli Villa',670000,'house-2',2650],['Sarıyer Sıra Ev',910000,'house-3',3320],
  ['Bebek Boğaz Penthouse',1450000,'house-4',5100],
@@ -250,7 +254,10 @@ export function nextDay(s){
     const meal=[...meals].sort((a,b)=>b.hunger-a.hunger).find(m=>priceAt(day,m.cost)<=Math.min(v.cash*.07,850));
     if(meal){const cost=priceAt(day,meal.cost);v=tally(mealEffects({...v,cash:v.cash-cost},meal),'spent',cost)}
   }
-  return periodicTax(s,lifeEvents(s,hungerDay(dailyFinance(collectDefault(worldDay(v))))));
+  const settled=settleTenders(lifeEvents(s,hungerDay(dailyFinance(collectDefault(worldDay(v))))));
+  const operated=settled.companies?.some(c=>c.staff?.director&&c.directorBudget)?
+    runDirectors(settled,investmentCatalog(facilities),investmentQuote,investmentRestriction,constructInvestment):settled;
+  return periodicTax(s,operated);
 }
 const stockNames=['Marmara Teknoloji','Kuzey Metal','Güneş Elektrik','Haliç Lojistik','Bereket Gıda','Atlas Yapı','Pera Sağlık','Rota Ulaşım','Kıyı Perakende','Mercek Medya'];
 const sectors=['Holding','Grup','Yatırım','Global','Ticaret','Endüstri','Çözümler','Varlık','Sistemleri','Girişim'];

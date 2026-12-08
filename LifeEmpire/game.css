@@ -1092,3 +1092,20 @@ select { color:var(--text); background:#0c263d; border:1px solid var(--edge); bo
 .phone-screen .device-home { border-radius:.9rem; }
 .cyprus-panel { width:100%; display:grid; gap:.7rem; }
 .cyprus-casino { border-color:#dfbc7fa8; }
+
+.investment-carousel { padding:0; background:none; border:0; box-shadow:none; }
+.carousel-track .carousel-cards.glass {
+ border:1px solid #dfbe7cbd; padding:.42rem; border-radius:.9rem;
+ background:linear-gradient(130deg,#2b4c6e70,#06121fbb);
+ box-shadow:inset 0 1px 0 #ffefd98a,0 4px 12px #010711ad;
+}
+.carousel-track .carousel-arrow { width:clamp(1.5rem,3.1vw,2.8rem); border:1px solid #d4b7757a; border-radius:.65rem; background:#0716289c; }
+.carousel-pages { margin-top:.12rem; }
+.modulecontent[data-page='Kariyer'] :is(.exp-stat,.life-actions) {
+ border:1px solid #b3dafa94; border-radius:.95rem;
+ background:radial-gradient(ellipse at top left,#91c3f05c,transparent 68%),linear-gradient(140deg,#2843618f,#061322b8);
+ box-shadow:inset 0 1px 0 #e9f4ff89,inset 0 -1px 6px #6dbbe951,0 5px 14px #030a17aa;
+ backdrop-filter:blur(7px); -webkit-backdrop-filter:blur(7px);
+}
+.director-control { display:grid; gap:.28rem; padding:.48rem; border:1px solid #9dccf088; border-radius:.65rem; background:#163652ad; }
+.director-control input { width:100%; accent-color:#efc178; }
