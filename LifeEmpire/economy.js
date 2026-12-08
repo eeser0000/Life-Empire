@@ -7,7 +7,7 @@ import {mealEffects} from './balance.js';
 import {education,lifeEvents} from './future.js?v=industry1';
 import {jobCatalog,economy,priceAt,wageAt,nextOffer,jobGate,isHolding,shiftEnergy,shiftHunger} from './cycle.js?v=executive1';
 import {hungerDay,mineDay,extraCourses} from './growth.js?v=industry1';
-import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor,collectDefault} from './finance.js?v=vip1';
+import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor,collectDefault} from './finance.js?v=miles1';
 import {projectIncome,worldDay,tally} from './world.js?v=vip1';
 export const dayMs=90_000;
 export const cap=(n,max=100)=>Math.min(max,Math.max(0,n));
@@ -59,7 +59,7 @@ const trainingScenarios={
  logistics:['Depoya sayım farkı bildirildiğinde önce neyi kontrol edersin?','Son giriş, çıkış ve sayım kayıtlarını','Yalnızca ürünün fotoğrafını'],
 };
 export const courses=[
-  {id:'driver',name:'B Sınıfı Sürücü Belgesi',cost:2200,days:2,photo:'29',
+  {id:'driver',name:'B Sınıfı Sürücü Belgesi',cost:94000,days:9,photo:'29',
     question:'Yol tutuşu azaldığında sürüşünü nasıl ayarlarsın?',choices:['Hızı düşürüp takip mesafesini artırırım','Daha yakından takip ederim','Ani hızlanırım'],answer:0},
   {id:'pilot',name:'Pilotluk Lisansı',cost:26500,days:7,photo:'extra-16',
     question:'Uçuş hazırlığında ağırlık ve denge neden kontrol edilir?',choices:['Yakıt rengini belirlemek için','Uçağın güvenli çalışma sınırlarında kalması için','Bilet fiyatını belirlemek için'],answer:1},
@@ -75,6 +75,7 @@ export const courses=[
     question:'Gelir ve gider arasındaki fark hangi sonucu verir?',choices:['Net sonucu','Mesafeyi','Oyuncu seviyesini'],answer:0},
 ];
 export const destinations=[
+ ['Girne','Kıbrıs',760,6700,'cyprus-0'],['Lefkoşa','Kıbrıs',790,7200,'cyprus-0'],['Gazimağusa','Kıbrıs',825,7900,'cyprus-0'],
  ['İzmit','Türkiye',104,420,'extra-25'],['Çanakkale','Türkiye',315,1100,'extra-24'],['Bolu','Türkiye',260,930,'extra-30'],
  ['Münih','Almanya',1600,7400,'extra-33'],['Milano','İtalya',1670,7200,'extra-32'],['Osaka','Japonya',8840,20800,'extra-23'],
  ['Tekirdağ','Türkiye',140,550,'extra-24'],['Sakarya','Türkiye',155,650,'extra-25'],['Bursa','Türkiye',155,750,'extra-26'],

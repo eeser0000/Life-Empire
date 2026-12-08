@@ -1,3 +1,4 @@
+import {canBookTravel,cyprusArea,cyprusStops,mileBalance,mileFare} from './miles.js?v=miles1';
 import {vipPacks} from './vip.js?v=vip1';
 import {starterWageMultiplier,starterProjectFactor,firstCompanyCost} from './pace.js?v=pace1';
 import {megaProjects,megaGate,startMega} from './mega.js?v=glass1';
@@ -6,9 +7,9 @@ import {executiveAssignment,completeAssignment,driveVehicle,kaskoPremium} from '
 import {businessStages,research,enterprise} from './future.js?v=industry1';
 import {hardPrice} from './balance.js';
 import React from 'https://esm.sh/react@18.3.1';
-import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip,playerWage} from './economy.js?v=vip1';
+import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip,playerWage} from './economy.js?v=miles1';
 import {projects as worldProjects,tripModes,tally} from './world.js?v=vip1';
-import {bundles} from './finance.js?v=vip1';
+import {bundles} from './finance.js?v=miles1';
 import {growthProjects,tiers,inventoryRemaining} from './growth.js?v=industry1';
 import {economy,priceAt,wageAt,jobGate,holdingGate,isHolding,shiftEnergy,shiftHunger} from './cycle.js?v=executive1';
 import {musicTracks} from './audio.js?v=industry1';
@@ -149,15 +150,16 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
     const hasVehicle=assets.some(a=>a.page==='Araçlar');
     const routes=destinations.map(([city,country,km,base,tile])=>{
       const domestic=country==='Türkiye';
+      const island=country===cyprusArea;
       const multiplier=domestic&&hasVehicle&&mode==='road'?.85:!domestic?1-vipLevel(s)*.02:1;
       const countryRate=domestic?1:({'Birleşik Krallık':1.34,'Japonya':1.29,'ABD':1.42,'BAE':1.26}[country]||1.16);
       const cost=priceAt(s.day,(base*.62+km*(domestic?1.15:2.45))*countryRate*multiplier*method.ratio);
-      const blocked=!domestic&&!passportValid(s)?'Geçerli pasaport gerekli':
-        mode==='sea'&&!['Tekirdağ','Bursa','İzmir','Trabzon','Antalya','Amsterdam','Dubai','Çanakkale','İzmit'].includes(city)?'Deniz rotası yok':'';
-      const visaRequired=!domestic&&(s.visas?.[country]||0)<=s.day;
+      const blocked=island&&mode==='road'?'Hava veya deniz yolunu seç':!domestic&&!island&&!passportValid(s)?'Geçerli pasaport gerekli':
+        mode==='sea'&&!['Tekirdağ','Bursa','İzmir','Trabzon','Antalya','Amsterdam','Dubai','Çanakkale','İzmit','Girne','Gazimağusa'].includes(city)?'Deniz rotası yok':'';
+      const visaRequired=!domestic&&!island&&(s.visas?.[country]||0)<=s.day;
       return {city,country,km,tile,cost,blocked,domestic,visaRequired,miles:Math.floor(km/5)};
     });
-    const rows=routes.filter(item=>(filter==='Tümü'||(filter==='Yurt içi'?item.domestic:!item.domestic))&&
+    const rows=routes.filter(item=>(filter==='Tümü'||(filter===cyprusArea?item.country===cyprusArea:filter==='Yurt içi'?item.domestic:!item.domestic&&item.country!==cyprusArea))&&
       (item.city+' '+item.country).toLocaleLowerCase('tr').includes(cityQuery.toLocaleLowerCase('tr')));
     rows.sort((a,b)=>sort==='price'?a.cost-b.cost:sort==='name'?a.city.localeCompare(b.city,'tr'):a.km-b.km);
     const selected=rows.find(item=>item.city===route);
@@ -175,21 +177,24 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
       const fee=priceAt(s.day,Math.max(4500,Math.round(item.cost*.28)));
       act(fee,v=>({...v,visas:{...v.visas,[item.country]:v.day+60}}));
     }
-    function book(item){
+    function book(item,useMiles=false){
+      if(!canBookTravel(s,item,mode,useMiles,s.day))return;
       if(needsLeave){
         C({title:'Seyahat izni',art:'club-12',description:item.city+' seyahati için işverenden izin gerekiyor. 14 oyun gününde 4 seyahat iş sözleşmeni sona erdirir.',
           confirmLabel:'Bir günlük izin iste',run:()=>{set(v=>({...v,leaveUntil:v.day}));C(null)}});
         return;
       }
-      act(item.cost,v=>{
+      const debit=useMiles?mileFare(item,mode):0;
+      const paid=useMiles?0:item.cost;
+      act(paid,v=>{
         const old=v.travel||travel;
         if(v.lastTravel===v.day)return v;
         const trip={...v,lastTravel:v.day,happy:cap(v.happy+18),xp:v.xp+2,
-          travel:{km:old.km+item.km,miles:old.miles+item.miles,spent:old.spent+item.cost,trips:old.trips+1,last:item.city,
-            recent:[{city:item.city,km:item.km,cost:item.cost,day:v.day,mode:method.label},...(old.recent||[])].slice(0,8)}};
+          travel:{km:old.km+item.km,miles:mileBalance(v)+(useMiles?-debit:item.miles),spent:old.spent+paid,trips:old.trips+1,last:item.city,
+            recent:[{city:item.city,km:item.km,cost:paid,milesSpent:debit,day:v.day,mode:method.label},...(old.recent||[])].slice(0,8)}};
         const employeeTrip=workTrip(trip,old.recent||[]);
         return mode==='road'?employeeTrip:tally(employeeTrip,mode==='air'?'flight':'sea',item.miles);
-      },null,v=>v.lastTravel!==v.day);
+      },null,v=>canBookTravel(v,item,mode,useMiles,s.day));
     }
     return [
       metrics(['Toplam mesafe',number(travel.km)+' km'],['Mil puanı',number(travel.miles)],['Toplam harcama',cash(travel.spent)],
@@ -198,15 +203,17 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
         e('div',{className:'exp-buttons'},e('input',{placeholder:'Şehir veya ülke ara',value:cityQuery,onChange:x=>CityQuery(x.target.value),'aria-label':'Şehir veya ülke ara'}),
           e('select',{'aria-label':'Rota sıralaması',value:sort,onChange:x=>Sort(x.target.value)},
             e('option',{value:'near'},'En yakın'),e('option',{value:'price'},'En ucuz'),e('option',{value:'name'},'Şehir adı')))),
-      e('div',{className:'finTabs',key:'filters'},['Tümü','Yurt içi','Yurt dışı'].map(name=>e('button',{key:name,className:filter===name?'selected':'',onClick:()=>Filter(name)},name))),
+      e('div',{className:'finTabs',key:'filters'},['Tümü','Yurt içi','Yurt dışı',cyprusArea].map(name=>e('button',{key:name,className:filter===name?'selected':'',onClick:()=>Filter(name)},name))),
       e('div',{className:'finTabs',key:'modes'},tripModes.map(item=>e('button',{key:item.id,className:mode===item.id?'selected':'',onClick:()=>Mode(item.id)},item.label))),
-      selected&&e('div',{key:'selected-route',ref:routeDetails},note('İstanbul → '+selected.city,method.label+' · '+number(selected.km)+' km · '+cash(selected.cost)+' · +'+selected.miles+' mil',
-        button(booked?'Bugünkü seyahat tamamlandı':selected.blocked||(selected.visaRequired?'Oyun içi vizeye başvur':needsLeave?'Seyahat izni iste':'Bileti al'),()=>selected.visaRequired?applyVisa(selected):book(selected),booked||Boolean(selected.blocked)))),
+      selected&&e('div',{key:'selected-route',className:'selected-route',ref:routeDetails},note('İstanbul → '+selected.city,method.label+' · '+number(selected.km)+' km · '+cash(selected.cost)+' · +'+selected.miles+' mil',
+        e('div',{className:'exp-buttons'},button(booked?'Bugünkü seyahat tamamlandı':selected.blocked||(selected.visaRequired?'Oyun içi vizeye başvur':needsLeave?'Seyahat izni iste':'Bileti al'),()=>selected.visaRequired?applyVisa(selected):book(selected),booked||Boolean(selected.blocked)),
+        !selected.blocked&&!selected.visaRequired&&mileFare(selected,mode)>0&&button(number(mileFare(selected,mode))+' mil ile al',()=>book(selected,true),booked||mileBalance(s)<mileFare(selected,mode))))),
+      booked&&cyprusStops.includes(travel.last)&&note('Ada konaklaması',travel.last,button('Kıbrıs otelleri ve oyun salonu',()=>open('Kıbrıs'))),
       !rows.length&&title('Rota bulunamadı','Aramayı veya filtreleri değiştir.'),
       grid(rows.map(item=>itemPhoto(Card,item.city,item.tile,item.cost,item.country+' · '+number(item.km)+' km · +'+number(item.miles)+' mil',
         item.city===route?'Rota seçildi':'Rotayı incele',()=>Route(item.city),item.city===route))),
       (travel.recent||[]).length>0&&e('section',{key:'trip-history',className:'life-actions'},e('h2',null,'Son seyahatler'),
-        e('div',null,travel.recent.map((trip,i)=>e('p',{key:i},trip.day+'. gün · '+trip.city+' · '+trip.mode+' · '+cash(trip.cost))))),
+        e('div',null,travel.recent.map((trip,i)=>e('p',{key:i},trip.day+'. gün · '+trip.city+' · '+trip.mode+' · '+(trip.milesSpent?number(trip.milesSpent)+' mil':cash(trip.cost)))))),
     ];
   }
   if(page==='Holding'){
@@ -328,7 +335,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
     const art={diamond:'store-0',cash:'store-1',badge:'vip-0',chat:'vip-1',boost:'store-4',offline30:'store-5',noads30:'store-6',vip:'vip-3'};
     const paid=(list)=>e('div',{className:'photo-grid',key:'paid'},list.map(bundle=>
       e(Card,{key:bundle.id,title:bundle.name,tile:art[bundle.id]??art[bundle.id.split('-')[0]]??'store-4',
-        cost:bundle.price,exactPrice:true,costLabel:['offline30','noads30'].includes(bundle.id)?' / ay':'',
+        cost:bundle.price,exactPrice:true,costLabel:(bundle.billing==='monthly'||['offline30','noads30'].includes(bundle.id))?' / ay':'',
         description:bundle.description,button:'Ödeme henüz açık değil',disabled:true})));
     const tabs=e('div',{className:'finTabs',key:'store-tabs'},['Oyun içi','Para ve Elmas','Hızlandırma','Abonelik','Ayrıcalıklar','VIP Paketleri'].map(name=>
       e('button',{key:name,className:shopCategory===name?'selected':'',onClick:()=>ShopCategory(name)},name)));

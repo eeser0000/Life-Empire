@@ -1,23 +1,24 @@
 import {cityUnlockCost,levelFor,worldPhase} from './future.js?v=industry1';
-import {banks,quoteLoan} from './finance.js?v=vip1';
+import {banks,quoteLoan} from './finance.js?v=miles1';
 import {gainHappiness,mealEffects,tenderGate} from './balance.js';
 import React from 'https://esm.sh/react@18.3.1';import{createRoot}from'https://esm.sh/react-dom@18.3.1/client';import {asset,phoneModels} from './assets/manifest.js';const e=React.createElement;
 import {useCommunity,Accounts,CommunityPage} from './social.js?v=vip1';
 import {PlayerStats,Achievements} from './world-ui.js?v=vip1';
 import {leadership,tally} from './world.js?v=vip1';
+import {cyprusArea,cyprusStops} from './miles.js?v=miles1';
 import {VipScreen} from './vip-ui.js?v=vip1';
 import {Resources} from './resources.js?v=glass1';
 import {activeCity,cityAllowed,cityDevelopment,cityIncomeBonus,passTender,redeemWelcome,welcomeCode} from './industry.js?v=industry1';
 import {moneySlider} from './bank.js?v=executive1';
-import {cityStyle} from './cities.js?v=industry1';
+import {cityStyle} from './cities.js?v=miles1';
 import {tap,music} from './audio.js?v=industry1';
 import {PhoneHome,VideoApp,SpotifyApp} from './phone.js?v=vip1';
 import {advanceClock,economy,priceAt} from './cycle.js?v=executive1';
 import {Intro} from './intro.js?v=executive1';
-import {boostFactor} from './finance.js?v=vip1';
+import {boostFactor} from './finance.js?v=miles1';
 import {bids} from './growth.js?v=industry1';
-import {Expansion} from './expansion.js?v=vip1';
-import {dayMs,nextDay,cap,vipLevel,assetName,passportValid} from './economy.js?v=vip1';
+import {Expansion} from './expansion.js?v=miles1';
+import {dayMs,nextDay,cap,vipLevel,assetName,passportValid} from './economy.js?v=miles1';
 import {provinces} from './assets/provinces.js';
 import {photos,meals,sports,starProgress,quoteFor} from './experiences.js';
 
@@ -75,7 +76,7 @@ const keys={
   'Kulüpler':'cup','İhaleler':'gavel','Dünya':'globe','Fabrika':'factory','Holding':'office',
   'Mesajlar':'mail','Bildirimler':'bell','Mağaza':'gem','Oyuna Destek':'heart','Küresel Sohbet':'chatBubble','Oyuncu Profili':'person','Başarımlar':'cup','Liderlik':'cup','Rehber':'contactsApp','Özel Mesaj':'privateApp','Empire Akış':'globe',
 };
-const spriteUrl=new URL('./assets/icons.svg?v=polish1',import.meta.url).href;
+const spriteUrl=new URL('./assets/icons.svg?v=miles1',import.meta.url).href;
 function Icon({k}) {
   const line=sidebarPaths[k];
   if(line) return e('svg',{viewBox:'0 0 32 32',className:'premiumicon lineicon','aria-hidden':true},
@@ -333,29 +334,45 @@ if(['Kariyer','Banka','Holding','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat'
   ];
 }else if(page==='Türkiye Haritası'){
   const cityOpen=name=>cityAllowed(s,name);
-  const matches=provinces.filter(([,name])=>name.toLocaleLowerCase('tr').includes(query.toLocaleLowerCase('tr')));
+  const mapAreas=[...provinces,['ada',cyprusArea,'M405 336 419 334 432 338 445 339 462 330 457 340 446 347 436 348 425 352 421 347 410 346Z']];
+  const matches=mapAreas.filter(([,name])=>name.toLocaleLowerCase('tr').includes(query.toLocaleLowerCase('tr')));
   const shows=name=>{
     PhotoCity(name);
     if(cityOpen(name))set(v=>({...v,activeCity:name}));
   };
   content=e('div',{className:'province-board province-split'},
-    e('div',{className:'province-main'},e('h2',null,'Türkiye · 81 il'),
+    e('div',{className:'province-main'},e('h2',null,'Türkiye · 81 il ve Kıbrıs'),
       e('svg',{viewBox:'0 0 880 370',className:'province-map','aria-hidden':true},
-        provinces.map(([code,name,path])=>e('path',{key:code,d:path,fillRule:'evenodd',className:name===photoCity?'current':cityOpen(name)?'available':'muted',
+        mapAreas.map(([code,name,path])=>e('path',{key:code,d:path,fillRule:'evenodd',className:name===photoCity?'current':cityOpen(name)||name===cyprusArea?'available':'muted',
           onClick:()=>shows(name)},e('title',null,name)))),
       e('div',{className:'province-list'},matches.length?matches.map(([code,name])=>e('button',{
         key:code,className:name===photoCity?'selected':'','aria-current':name===photoCity?'location':undefined,onClick:()=>shows(name)},
-        e('small',null,String(code).padStart(2,'0')),name,cityOpen(name)?'':' · Kilitli')):e('p',null,'İl bulunamadı.'))),
+        e('small',null,code==='ada'?'Ada':String(code).padStart(2,'0')),name,cityOpen(name)||name===cyprusArea?'':' · Kilitli')):e('p',null,'İl bulunamadı.'))),
     e('aside',{className:'province-details'},
       selectedCityStyle&&e('div',{className:'city-preview',style:selectedCityStyle,'aria-label':photoCity+' görünümü'}),
       e('h3',null,photoCity),
-      e('p',null,cityOpen(photoCity)?'Geliştirilen tesis: '+cityDevelopment(s,photoCity)+' · Gelir artışı %'+Math.round((cityIncomeBonus(s,photoCity)-1)*100):'Bu il önizlemede. Yatırım ve ana sayfa için önce erişimi aç.'),
-      cityOpen(photoCity)?btn('Şirket ve yatırım merkezi',()=>{set(v=>({...v,activeCity:photoCity}));P('Şirketlerim')}):
+      e('p',null,photoCity===cyprusArea?'Girne, Lefkoşa ve Gazimağusa rotaları.':cityOpen(photoCity)?'Geliştirilen tesis: '+cityDevelopment(s,photoCity)+' · Gelir artışı %'+Math.round((cityIncomeBonus(s,photoCity)-1)*100):'Bu il önizlemede. Yatırım ve ana sayfa için önce erişimi aç.'),
+      photoCity===cyprusArea?btn('Kıbrıs otelleri ve oyun salonu',()=>P('Kıbrıs')):cityOpen(photoCity)?btn('Şirket ve yatırım merkezi',()=>{set(v=>({...v,activeCity:photoCity}));P('Şirketlerim')}):
       e('div',{className:'city-unlock-options'},
         e('button',{className:'city-cash',onClick:()=>act(cityUnlockCost,v=>({...v,unlockedCities:[...new Set([...(v.unlockedCities||[]),photoCity])],activeCity:photoCity}),null,v=>!v.unlockedCities?.includes(photoCity))},
           e('small',null,'Oyun parası ile aç'),e('strong',null,fmt(cityUnlockCost))),
         e('button',{disabled:true},e('small',null,'Gerçek para ile aç'),e('strong',null,'6,80 TL')),
         e('small',null,'Gerçek ödeme bağlantısı bekleniyor.'))));
+}else if(page==='Kıbrıs'){
+  const arrived=cyprusStops.includes(s.travel?.last)&&s.lastTravel===s.day;
+  const hotels=[['Girne Marina Oteli',4200,24],['Karpaz Sahil Resort',6800,38]];
+  content=e('section',{className:'cyprus-panel'},
+    e('div',{className:'life-actions'},e('h2',null,'Kıbrıs'),arrived?e('p',null,'Bugünkü konumun '+s.travel.last):btn('Seyahat rotalarına git',()=>P('Seyahat'))),
+    e('div',{className:'photo-grid'},hotels.map(([name,base,energy])=>e(PhotoCard,{key:name,title:name,tile:'cyprus-1',cost:priceAt(s.day,base),
+      description:'Bir gece konaklama · +'+energy+' enerji · +10 mutluluk',button:s.hotelDay===s.day?'Konaklama yapıldı':'Odayı ayırt',
+      disabled:!arrived||s.hotelDay===s.day,action:()=>act(priceAt(s.day,base),v=>({...v,hotelDay:v.day,energy:cap(v.energy+energy),happy:cap(v.happy+10)}),null,v=>v.hotelDay!==v.day&&v.lastTravel===v.day&&cyprusStops.includes(v.travel?.last))}))),
+    e('article',{className:'modulecard cyprus-casino'},e('h3',null,'Girne Kumarhanesi · Ücretsiz kart oyunu'),
+      e('p',null,'Günde bir el. 7 ve üzeri kart 1 salon puanı verir. Salon puanının parasal değeri yoktur.'),
+      e('p',null,s.casinoDay===s.day?'Son kart: '+s.casinoCard+' · Salon puanı: '+(s.casinoScore||0):'Salon puanı: '+(s.casinoScore||0)),
+      e('button',{disabled:!arrived||s.casinoDay===s.day,onClick:()=>{
+        const card=1+Math.floor(Math.random()*13);
+        set(v=>v.casinoDay===v.day||v.lastTravel!==v.day||!cyprusStops.includes(v.travel?.last)?v:{...v,casinoDay:v.day,casinoCard:card,casinoScore:(v.casinoScore||0)+(card>=7?1:0)});
+      }},'Kart çek')));
 }else if(page==='Borsa'){const groups={'Hisseler':Array.from({length:100},(_,i)=>['Teknoloji','Sanayi','Enerji','Lojistik','Gıda','İnşaat','Sağlık','Ulaşım','Perakende','Medya'][i%10]+' '+(1+Math.floor(i/10))),'Döviz & Altın':['Altın','Gümüş','Dolar','Euro'],'Fonlar':['Para piyasası','Karma fon','Tahvil fonu'],'Kripto':Array.from({length:180},(_,i)=>'LE Coin '+(i+1)),'Portföyüm':Object.keys(s.portfolio||{}).filter(key=>s.portfolio[key]>0)};const matching=(groups[tab]||groups.Hisseler).filter(n=>(assetName(n)+' '+n).toLocaleLowerCase('tr').includes(query.toLocaleLowerCase('tr')));
 const active=selectedAsset||matching[0];
 const data=active&&quoteFor(active,s.day,period);
@@ -502,7 +519,7 @@ else content=null;
           e('button',{className:'objective',key:item.name,onClick:()=>P('Yatırımlar',false,['Küçük işletme','Fabrika','Holding'][i])},
             ico(item.name==='Market'?'store':keys[item.name]),e('span',null,item.name==='Holding'?'Holding Ofisi':item.title),e('b',null,coverage[i]+' / 81'),e('span',{'aria-hidden':true},'›'))))),
     e('div',{className:'dashboard-bottom'},
-      e('button',{className:'economy-news glass',onClick:()=>P('Ekonomi Haberleri')},e(Photo,{tile:'mega-3',className:'news-insignia'}),e('span',null,e('b',null,'Ekonomi Haberleri'),e('small',null,homeChange===0?'Borsa yatay seyrediyor.':homeChange>0?'Borsa yükselişte.':'Borsa düşüşte.')),e('strong',{className:'news-move '+(homeChange>=0?'gain':'loss')},percent(homeChange))),
+      e('button',{className:'economy-news glass',onClick:()=>P('Ekonomi Haberleri')},e(Photo,{tile:'mega-3',className:'news-insignia'}),e('span',null,e('b',null,'Ekonomi Haberleri'),e('small',null,homeChange===0?'Borsa yatay seyrediyor.':homeChange>0?'Borsa yükselişte.':'Borsa düşüşte.')),e('strong',{className:'news-move '+(homeChange>=0?'gain':'loss')},e('span',{'aria-hidden':true},homeChange>0?'▲ ':homeChange<0?'▼ ':'– '),percent(homeChange))),
       e('section',{className:'investment-carousel glass','aria-label':'Yatırım vitrini'},
         e('div',{className:'carousel-track',onKeyDown:event=>{
           if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();Carousel(i=>(i+(event.key==='ArrowLeft'?2:1))%3)}

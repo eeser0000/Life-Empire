@@ -1068,3 +1068,27 @@ select { color:var(--text); background:#0c263d; border:1px solid var(--edge); bo
 .phone-screen .modulecontent:has(.phone-launcher) { flex-direction:column; align-items:stretch; }
 .phone-screen .phone-launcher { flex:1 1 0; min-height:0; min-width:0; width:100%; display:flex; align-items:stretch; padding:0; }
 .phone-shell .phone-screen .phone-launcher .device-home { flex:1 1 auto; height:auto; min-height:0; }
+
+.holding-roadmap li,.modulecontent[data-page='Seyahat'] .exp-stat,
+.modulecontent[data-page='Seyahat'] .life-actions {
+ border:1px solid #b3dafa90; border-radius:1rem;
+ background:radial-gradient(ellipse at 10% 0%,#a9deff53,transparent 65%),linear-gradient(140deg,#274d6b90,#071524ae 78%);
+ box-shadow:inset 0 1px 0 #e8f7ff8a,inset 0 -1px 6px #6dbbe951,0 5px 16px #030a17a0;
+ -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+}
+.holding-roadmap li[data-stage=current] { border-color:#f1cc8d; }
+.dashboard-panel.glass,.economy-news.glass {
+ background:linear-gradient(145deg,#82bdf64a,#10263e65 45%,#02091583);
+ -webkit-backdrop-filter:blur(4px) saturate(130%); backdrop-filter:blur(4px) saturate(130%);
+}
+.dashboard-panel .objective { border-radius:999px; }
+.wallet .chip { border-radius:1.2rem; background:linear-gradient(145deg,#6c9bcc57,#071626a6 67%); -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px); }
+.news-move { text-shadow:0 1px 4px #030c13; }
+.phone-shell .phone-screen.overlay,.phone-shell.is-fullscreen .phone-screen.overlay {
+ border-radius:clamp(1rem,5dvh,2.2rem); border:.22rem solid #597898;
+ box-shadow:inset 0 0 0 1px #d0ebffa8,0 0 0 1px #96b8d0bb,0 .7rem 2.4rem #020813e0;
+ background:radial-gradient(ellipse at top left,#2a4d79,#071221 75%);
+}
+.phone-screen .device-home { border-radius:.9rem; }
+.cyprus-panel { width:100%; display:grid; gap:.7rem; }
+.cyprus-casino { border-color:#dfbc7fa8; }

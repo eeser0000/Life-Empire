@@ -112,7 +112,6 @@
  <circle cx="22" cy="26" r="3.4" fill="#ffdf8c"/><path d="m22 26 15-15m0 0 0-6 3 3 5 0-5 5Z" fill="url(#gold)" stroke="#fff2bd" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
 </symbol>
 <symbol id="turkey" viewBox="0 0 48 48">
- <path d="M6 45V8" stroke="#c8d9ed" stroke-width="2.6" stroke-linecap="round"/>
  <path d="M7 9c12 7 24-8 36 0v25c-12-8-24 7-36 0Z" fill="url(#red)" stroke="#ff8386" stroke-width="1" stroke-linejoin="round"/>
  <path d="M8 11c12 6 23-8 34-2v5c-11-5-22 7-34 2Z" fill="#fff" opacity=".15"/>
  <path d="M26 15a8.4 8.4 0 1 0 0 12.4 6.6 6.6 0 1 1 0-12.4Z" fill="#fff9f4"/>
