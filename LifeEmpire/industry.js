@@ -1,5 +1,5 @@
 import {cityProjectBonus} from './city-offers.js?v=city1';
-import {priceAt,isHolding} from './cycle.js?v=executive1';
+import {priceAt,isHolding} from './cycle.js?v=pulse1';
 import {tally} from './world.js?v=island1';
 
 export const cityAllowed=(s,city)=>city==='İstanbul'||Boolean(s.unlockedCities?.includes(city));

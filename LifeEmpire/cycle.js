@@ -1,6 +1,6 @@
-import {worldPhase} from './future.js?v=city1';
+import {worldPhase} from './future.js?v=pulse1';
 export const cycleDays=180;
-export const dayDuration=90000;
+export const dayDuration=60_000;
 export const freeOfflineMs=20*60000;
 export const jobCatalog=[
  ['Atölye Operatörü',0,750,24,2,0,''],
@@ -36,7 +36,6 @@ export function economy(day=1){
 export const priceAt=(day,base)=>Math.max(0,Math.round(base*economy(day).inflation));
 export const wageAt=(day,base)=>Math.max(0,Math.round(base*economy(day).wageMultiplier));
 export const shiftEnergy=job=>Math.ceil(job[3]*.65);
-export const shiftHunger=job=>Math.ceil(job[3]*.32);
 export function jobGate(s,job){
  if(s.xp<job[1])return job[1]+' XP gerekli';
  if((s.shifts||0)<job[5])return job[5]+' vardiya deneyimi gerekli';

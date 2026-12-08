@@ -57,12 +57,12 @@ export function lifeEvents(previous,v){
  }
  const phone=(v.assets||[]).filter(a=>a.page==='Telefon').findLast(a=>a.name===v.activePhone)||(v.assets||[]).findLast(a=>a.page==='Telefon');
  if(phone&&day%30===12)v=add(expense(v,1250),'phone-'+day,'Telefon faturası','Aylık fatura 1.250 ₺.',5);
- if(phone&&!v.phoneBroken&&day-(phone.day||1)>=90&&day%37===0)
-  v=add({...v,phoneBroken:true},'repair-'+day,'Telefon arızalandı','Onarım bedeli 9.500 ₺.',5);
- if(v.lastTravel&&day===v.lastTravel+1&&day%13===0)
-  v=add(expense(v,4200),'road-'+day,'Yolda haraç istendi','4.200 ₺ oyun gideri oluştu.',6);
- if((v.companies||[]).length&&day%61===0)
-  v=add(expense(v,19500),'company-'+day,'Şirkete haraç talebi','19.500 ₺ olağan dışı oyun gideri oluştu.',6);
+ if(phone&&!v.phoneBroken&&day-Math.max(phone.day||1,v.lastPhoneRepair||0,v.lastPhoneFault||0)>=210&&day%53===0)
+  v=add({...v,phoneBroken:true,lastPhoneFault:day},'repair-'+day,'Telefon arızalandı','Onarım bedeli 9.500 ₺.',5);
+ if(v.lastTravel&&day===v.lastTravel+1&&day%53===0&&day-(v.lastExtortionDay||0)>=180)
+  v=add(expense({...v,lastExtortionDay:day},4200),'road-'+day,'Yolda haraç istendi','4.200 ₺ oyun gideri oluştu.',6);
+ if((v.companies||[]).length&&day%173===0&&day-(v.lastExtortionDay||0)>=180)
+  v=add(expense({...v,lastExtortionDay:day},19500),'company-'+day,'Şirkete haraç talebi','19.500 ₺ olağan dışı oyun gideri oluştu.',6);
  for(const [id,ready] of Object.entries(v.research||{})){
   if(ready===day)v=add(v,'research-'+id,'Ar-Ge tamamlandı',research.find(row=>row[0]===id)?.[1]||'Araştırma',7);
  }

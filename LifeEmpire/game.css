@@ -1232,3 +1232,18 @@ select { color:var(--text); background:#0c263d; border:1px solid var(--edge); bo
 @media(prefers-reduced-motion:reduce){.in-play :is(.dice-cube,.game-door,.keno-ball,.coin-object,.roulette-ball){animation:none}}
 .brand .logo {-webkit-text-fill-color:#fff0b7}
 .dice-cube {transform:var(--dice-turn,rotateX(-20deg) rotateY(25deg))}
+
+.phone-screen .device-home {
+ background:radial-gradient(ellipse at 14% 0,#342a68 0,transparent 60%),radial-gradient(ellipse at 100% 60%,#153b75,transparent 72%),#10192b;
+ border-color:#8da7cc70;color:#f7faff;box-shadow:inset 0 0 0 1px #d9eaff25;
+}
+.phone-screen .device-status {background:#11152a80;border-radius:.7rem;padding:.3rem .55rem}
+.device-indicators {display:flex;align-items:center;gap:.38rem;white-space:nowrap}
+.device-battery {display:inline-block;width:1.05rem;height:.53rem;border:1px solid #f3f8ff;border-radius:.12rem;background:#c7ffda;position:relative}
+.device-battery:after {content:'';position:absolute;left:100%;top:25%;width:.13rem;height:50%;background:#f3f8ff}
+.phone-screen .device-hero {border-radius:1rem;background:#09152c77}
+.phone-screen .device-apps {align-content:space-evenly;gap:.36rem}
+.phone-screen .device-app {background:transparent;border-color:transparent;box-shadow:none;padding:.28rem .1rem}
+.phone-screen .device-app:focus-visible,.phone-screen .device-app:hover {background:#bfdcff18;border-radius:.8rem}
+.phone-screen .device-app-icon {width:clamp(1.65rem,5dvh,2.6rem);height:clamp(1.65rem,5dvh,2.6rem);border-radius:27%}
+.phone-screen .device-dock {background:#6889ba30;border:1px solid #c0dcff50;border-radius:1.1rem}

@@ -4,9 +4,9 @@ export function PhoneHome({s,owned,apps,ico,open,shop}){
  const [filter,Filter]=React.useState('');
  const rows=apps.filter(([label])=>label.toLocaleLowerCase('tr').includes(filter.toLocaleLowerCase('tr')));
  const quick=['Rehber','Küresel Sohbet','Özel Mesaj','Bildirimler'];
- const now=new Intl.DateTimeFormat('tr-TR',{hour:'2-digit',minute:'2-digit'}).format(new Date());
+ const now=new Intl.DateTimeFormat('tr-TR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'}).format(new Date());
  return e('div',{className:'device-home'},
-  e('div',{className:'device-status'},e('span',null,now),e('b',null,'LIFE Mobile'),e('span',null,'▂▃▅ · 100%')),
+  e('div',{className:'device-status'},e('span',null,now),e('b',null,'LIFE Mobile'),e('span',{className:'device-indicators','aria-label':'Şebeke tam, pil dolu'},'▂▄▆',e('i',{className:'device-battery'}))),
   e('div',{className:'device-hero'},e('div',null,e('small',null,(s.city||'İstanbul')+' · Gün '+s.day),e('h2',null,owned.name)),
     e('button',{onClick:shop},'Cihaz mağazası')),
   e('input',{type:'search','aria-label':'Uygulama ara',placeholder:'Uygulama ara',value:filter,onChange:x=>Filter(x.target.value)}),

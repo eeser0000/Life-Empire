@@ -1,4 +1,4 @@
-import {priceAt} from './cycle.js?v=industry1';
+import {priceAt} from './cycle.js?v=pulse1';
 import {projectKey,fleetSpec,fleetCount,purchaseFleet} from './industry.js?v=city1';
 import {tally,upgradePrice} from './world.js?v=island1';
 export const maxProjectLevel=5;

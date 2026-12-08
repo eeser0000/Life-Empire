@@ -89,12 +89,12 @@ export function Casino({s,set,exit}){
    set(v=>settleRound(v,type,option,amount,rolls));
   }},option))),
   rolling?e('p',{role:'status'},'Tur oynanıyor…'):result&&e('p',{role:'status',className:result.payout?'gain':'loss'},
-   result.detail+' · '+(result.payout-result.wager>=0?'+':'')+(result.payout-result.wager)+' jeton net'),
+   result.detail+(type===0?'':' · '+(result.payout-result.wager>=0?'+':'')+(result.payout-result.wager)+' jeton net')),
   e('section',{className:'arcade-medals'},e('h3',null,'Madalya vitrini'),
    medals.map(([id,label,icon,cost])=>e('div',{key:id,className:'life-actions'},e('strong',null,icon+' '+label),
     e('button',{disabled:wallet.equipped===id||(!wallet.medals.includes(id)&&wallet.tokens<cost),
       onClick:()=>set(v=>pickMedal(v,id))},wallet.equipped===id?'Takılı':wallet.medals.includes(id)?'Profile tak':cost+' jetonla al')))),
   wallet.history.length>0&&e('details',null,e('summary',null,'Son turlar'),
-   e('ul',null,wallet.history.map((round,i)=>e('li',{key:i},games[round.type]?.[0]+' · '+round.detail+' · '+(round.payout-round.wager)+' jeton net')))));
+   e('ul',null,wallet.history.map((round,i)=>e('li',{key:i},games[round.type]?.[0]+' · '+round.detail+(round.type===0?'':' · '+(round.payout-round.wager)+' jeton net'))))));
 
 }

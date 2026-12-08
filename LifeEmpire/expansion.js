@@ -8,16 +8,16 @@ import {starterWageMultiplier,starterProjectFactor,firstCompanyCost} from './pac
 import {megaProjects,megaGate,startMega} from './mega.js?v=glass1';
 import {courseDiscount,cityDevelopment,cityIncomeBonus,fleetSpec} from './industry.js?v=city1';
 import {executiveAssignment,completeAssignment,driveVehicle,kaskoPremium} from './executive.js?v=executive1';
-import {businessStages,research} from './future.js?v=city1';
+import {businessStages,research} from './future.js?v=pulse1';
 import React from 'https://esm.sh/react@18.3.1';
-import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip,playerWage} from './economy.js?v=bankworks';
+import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip,playerWage} from './economy.js?v=pulse1';
 import {tripModes,tally} from './world.js?v=island1';
 import {bundles} from './finance.js?v=bankworks';
 import {inventoryRemaining} from './growth.js?v=island1';
-import {economy,priceAt,wageAt,jobGate,holdingGate,isHolding,shiftEnergy,shiftHunger} from './cycle.js?v=executive1';
+import {economy,priceAt,wageAt,jobGate,holdingGate,isHolding,shiftEnergy} from './cycle.js?v=pulse1';
 import {musicTracks} from './audio.js?v=industry1';
 import {Bank} from './bank.js?v=bankworks';
-import {Companies,ProjectLedger,ClubOperations,ClubCrest} from './world-ui.js?v=bankworks';
+import {Companies,ProjectLedger,ClubOperations,ClubCrest} from './world-ui.js?v=pulse1';
 const e=React.createElement;
 const number=n=>Math.round(n).toLocaleString('tr-TR');
 const cash=n=>number(n)+' ₺';
@@ -34,7 +34,6 @@ function itemPhoto(Card,title,tile,cost,description,label,action,disabled=false)
   return e(Card,{key:title,title,tile,cost,description,button:label,action,disabled});
 }
 const settings=[
- ['autoMeal','Bütçeye göre otomatik yemek','Düşük toklukta kasadan uygun öğün alınır.'],
  ['autoShift','Otomatik vardiya','Yeni gün başladığında enerji yeterliyse otomatik çalış.'],
  ['autoPay','Otomatik kredi ödemesi','Taksit günü geldiğinde yeterli nakit varsa öde.'],
  ['reduceMotion','Hareketi azalt','Geçiş animasyonlarını azalt.'],
@@ -63,7 +62,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
     const offer=s.offer&&careers[s.offer.job];
     const salary=playerWage(s,shift);
     const owner=isHolding(s);
-    const lowSupplies=s.energy<shiftEnergy(shift)||s.hunger<shiftHunger(shift);
+    const lowSupplies=s.energy<shiftEnergy(shift);
     const mission=executiveAssignment(s);
     return [
       metrics(['Görev',owner?'Holding Patronu':s.resigned?'İş arıyor':shift[0]],['Bugünkü ücret',owner||s.resigned?'—':cash(salary)],['Tamamlanan vardiya',number(s.shifts||0)],
@@ -78,7 +77,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
         button('Teklifi kabul et',()=>set(v=>({...v,job:v.offer.job,offer:null,resigned:false})))),
       !owner&&starterWageMultiplier(s)>1&&note('Başlangıç vardiya desteği','İlk 18 vardiyada azalan ek ödeme. Şu an +%'+Math.round((starterWageMultiplier(s)-1)*100)+'.'),
       !owner&&!s.resigned&&note('Vardiya',s.lastShift===s.day?'Bugünkü vardiya tamamlandı.':
-        lowSupplies?'Vardiya için '+shiftEnergy(shift)+' enerji ve '+shiftHunger(shift)+' tokluk gerekiyor.':market.crisis?
+        lowSupplies?'Vardiya için '+shiftEnergy(shift)+' enerji gerekiyor.':market.crisis?
         'Kriz nedeniyle ücret teklifi %18 daha düşük.':'Otomatik vardiya yeni gün başında çalışır.',
       e('div',{className:'exp-buttons'},
         button(s.autoShift===false?'Otomatiği aç':'Otomatiği kapat',()=>set(v=>({...v,autoShift:v.autoShift===false}))),
@@ -89,7 +88,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
         const [name,xp,,,visual,experience]=job;
         const gate=jobGate(s,job);
         return e(Card,{key:name,title:name,tile:typeof visual==='number'?'career-'+visual:visual,cost:playerWage(s,job),costLabel:' / vardiya',
-          description:xp+' XP · '+experience+' vardiya deneyimi · '+shiftEnergy(job)+' enerji · '+shiftHunger(job)+' tokluk'+(job[6]?' · '+[job[6]].flat().map(id=>courses.find(course=>course.id===id)?.name||id).join(', '):''),
+          description:xp+' XP · '+experience+' vardiya deneyimi · '+shiftEnergy(job)+' enerji'+(job[6]?' · '+[job[6]].flat().map(id=>courses.find(course=>course.id===id)?.name||id).join(', '):''),
           button:i===selected&&!s.resigned?'Aktif görev':gate||'Göreve geç',disabled:(i===selected&&!s.resigned)||Boolean(gate),
           action:()=>set(v=>jobGate(v,job)?v:{...v,job:i,offer:null,resigned:false})});
       })),
@@ -108,7 +107,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
         const owned=assets.find(item=>item.page===page&&item.name===name);
         return e('div',{key:name,className:'property-wrapper'},
           itemPhoto(Card,name,typeof tile==='string'?tile:housing?photo(tile):'product-'+tile,cost,
-            (housing||kind)?cash((owned?.monthlyRent??priceAt(s.day,leaseRent*30))*rentFactor(s,{page,kind}))+' / ay kira':tile===5?'Şehir içi ekonomik ulaşım':'Kişisel araç · yurt içi seyahat indirimi',
+            (housing||kind)?cash((owned?.monthlyRent??priceAt(s.day,leaseRent*30))*rentFactor(s,{page,kind}))+' / ay kira':tile==='fiction-car-5'?'Şehir içi ekonomik ulaşım':'Kişisel araç · yurt içi seyahat indirimi',
             owned?'Sahipsin':'Satın al',()=>buy(name,cost,{rent:leaseRent,kind,...((housing||kind)?{rented:false}:{})}),Boolean(owned)),
           owned&&((housing||kind)?e('div',{className:'exp-buttons'},
             kind&&e('span',{className:'rental-state'},owned.rented===true?'Kira aktif · Sonraki ödeme '+(30-(s.day-(owned.rentStarted??s.day))%30)+' oyun günü':'Kiraya verilebilir'),

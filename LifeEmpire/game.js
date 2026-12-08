@@ -1,17 +1,18 @@
+import {foodBudget} from './market-pulse.js?v=pulse1';
 import {medals} from './arcade-wallet.js?v=arcade1';
 import {holdingImage} from './holding-art.js?v=app1';
 import {installGame} from './install.js?v=app1';
 import {cityOffer,unlockProvince} from './city-offers.js?v=city1';
 import {resolveBusinessOffer} from './operations.js?v=bankworks';
-import {levelFor,worldPhase} from './future.js?v=city1';
+import {levelFor,worldPhase} from './future.js?v=pulse1';
 import {banks,quoteLoan} from './finance.js?v=bankworks';
-import {gainHappiness,mealEffects,tenderGate} from './balance.js';
+import {gainHappiness,tenderGate} from './balance.js';
 import React from 'https://esm.sh/react@18.3.1';import{createRoot}from'https://esm.sh/react-dom@18.3.1/client';import {asset,phoneModels} from './assets/manifest.js?v=app1';const e=React.createElement;
 import {useCommunity,Accounts,CommunityPage,CharterMarket} from './social.js?v=offers1';
-import {PlayerStats,Achievements} from './world-ui.js?v=bankworks';
+import {PlayerStats,Achievements} from './world-ui.js?v=pulse1';
 import {leadership,tally} from './world.js?v=island1';
 import {contractProfit} from './operations.js?v=bankworks';
-import {Casino} from './casino.js?v=arcade1';
+import {Casino} from './casino.js?v=pulse1';
 import {cyprusArea,southCyprus,cyprusStops} from './miles.js?v=island1';
 import {VipScreen} from './vip-ui.js?v=vip1';
 import {Resources} from './resources.js?v=glass1';
@@ -19,20 +20,21 @@ import {activeCity,cityAllowed,cityDevelopment,cityIncomeBonus,passTender,redeem
 import {moneySlider} from './bank.js?v=bankworks';
 import {cityStyle} from './cities.js?v=city1';
 import {tap,music} from './audio.js?v=industry1';
-import {PhoneHome} from './phone.js?v=bankworks';
-import {advanceClock,economy,priceAt} from './cycle.js?v=executive1';
+import {PhoneHome} from './phone.js?v=pulse1';
+import {advanceClock,economy,priceAt} from './cycle.js?v=pulse1';
 import {Intro} from './intro.js?v=executive1';
 import {boostFactor} from './finance.js?v=bankworks';
 import {bids} from './growth.js?v=island1';
-import {Expansion} from './expansion.js?v=arcade1';
-import {dayMs,nextDay,vehicles,cap,vipLevel,assetName,passportValid} from './economy.js?v=bankworks';
+import {Expansion} from './expansion.js?v=pulse1';
+import {dayMs,nextDay,vehicles,cap,vipLevel,assetName,passportValid} from './economy.js?v=pulse1';
 import {provinces} from './assets/provinces.js';
-import {photos,meals,sports,starProgress,quoteFor} from './experiences.js';
+import {photos,sports,starProgress,quoteFor} from './experiences.js';
 
 function Photo({tile,src:source,className='',lazy=false}) {
   const homeTile=/^home-original-(\d+)$/.exec(tile);
-  const index=Number(homeTile?.[1]);
-  const atlas=homeTile?{backgroundImage:'url(./assets/homes-original.webp)',backgroundSize:'400% 400%',
+  const carTile=/^fiction-car-(\d+)$/.exec(tile);
+  const index=Number(homeTile?.[1]??carTile?.[1]);
+  const atlas=homeTile||carTile?{backgroundImage:carTile?'url(./assets/fiction-cars.webp)':'url(./assets/homes-original.webp)',backgroundSize:'400% 400%',
     backgroundPosition:(index%4)*100/3+'% '+Math.floor(index/4)*100/3+'%',backgroundRepeat:'no-repeat'}:holdingImage(tile);
   if(atlas)return e('span',{className:'photo '+className,style:atlas,'aria-hidden':true});
   const src=source||new URL('./assets/photos/'+tile+'.jpg',import.meta.url).href;
@@ -293,20 +295,17 @@ if(['Kariyer','Banka','Holding','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat'
     e('button',{onClick:()=>installGame().then(InstallHint).catch(()=>InstallHint('Kurulum için tarayıcı menüsünü kullan.'))},'Uygulamayı yükle'))];
   if(page==='Araçlar'&&community.status==='online')content=[content,e(CharterMarket,{key:'charter',community,s,restore,vehicles})];
 }else if(page==='Yaşam'||page==='Market'){
-  const dishes=meals.map(meal=>e(PhotoCard,{key:meal.name,title:meal.name,tile:meal.photo,cost:priceAt(s.day,meal.cost),
-    description:'+%'+meal.hunger+' tokluk · Acıkınca ilk öğün moral verir',button:'Ye',
-    action:()=>act(priceAt(s.day,meal.cost),v=>mealEffects(v,meal))}));
-
   content=[
     page==='Yaşam'&&e('section',{className:'life-actions glass life-plan',key:'rest'},e('div',null,e('h2',null,'Yaşam planı'),
       e('p',null,'Yeni gün '+seconds+' sn sonra · Fazla tokluk: %'+(s.fullness||0))),
       e('div',{className:'exp-buttons'},
         e('button',{disabled:s.lastRest===s.day,onClick:()=>set(v=>v.lastRest===v.day?v:
-          {...v,lastRest:v.day,energy:cap(v.energy+45),hunger:cap(v.hunger-6)})},'Dinlen · +45 enerji'),
+          {...v,lastRest:v.day,energy:cap(v.energy+45),hunger:v.hunger})},'Dinlen · +45 enerji'),
         e('button',{disabled:s.lastSocial===s.day,onClick:()=>act(80,v=>
           ({...v,lastSocial:v.day,happy:cap(v.happy+16),xp:v.xp+1}))},'Arkadaşlarınla buluş · 80 ₺'))),
-    e('h2',{className:'section-title',key:'meals'},'Yemek Menüsü'),
-    e('div',{className:'photo-grid',key:'dishes'},dishes),
+    e('section',{className:'life-actions glass',key:'meals'},e('div',null,e('h2',null,'Aylık yemek bütçesi'),
+      e('p',null,'Tahmini masraf '+fmt(foodBudget(s))+' · Oyunun '+(Math.floor(s.day/30)*30+30)+'. gününde tahsil edilir.'),
+      s.foodStatement&&e('p',null,'Son ay · '+fmt(s.foodStatement.total)+' · '+s.foodStatement.day+'. gün'))),
   ];
 }else if(page==='Spor'){
   const workouts=(s.assets||[]).filter(a=>a.page==='Spor');
@@ -337,7 +336,7 @@ if(['Kariyer','Banka','Holding','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat'
   };
   const apps=[...common.map(name=>[name,name]),...(exclusive[owned?.name]||[])].map(([label,name])=>[label,name,({'Hesap Hareketleri':'bank','Bildirimler':'bell','Ekonomi Haberleri':'paper','Liderlik':'cup'})[name]||keys[name]]);
   if(owned&&s.phoneBroken&&!phoneShop){
-    content=e('div',{className:'life-actions'},e('h2',null,'Telefon arızalı'),btn('Onar · 9.500 ₺',()=>act(9500,v=>({...v,phoneBroken:false}))));
+    content=e('div',{className:'life-actions'},e('h2',null,'Telefon arızalı'),btn('Onar · 9.500 ₺',()=>act(9500,v=>({...v,phoneBroken:false,lastPhoneRepair:v.day}))));
   }else if(owned&&!phoneShop){
     const modelIndex=phoneModels.findIndex(model=>model.name===owned.name);
     content=e('div',{className:'phone-launcher',style:{'--device-color':['#204b8a','#774e2e','#13594c','#474268'][Math.max(0,modelIndex)]}},
@@ -620,7 +619,6 @@ else content=null;
     {id:'debt',show:s.liabilities>0,title:'Ödenmemiş ceza veya gider',message:'Borç '+fmt(s.liabilities),label:'Öde',
       run:()=>set(v=>{const pay=Math.min(v.cash,v.liabilities);return tally({...v,cash:v.cash-pay,liabilities:v.liabilities-pay},'spent',pay)})},
     {id:'sport',show:((s.fullness||0)>=30||s.overateAt===s.day)&&page!=='Spor',title:'Spor zamanı',message:'Fazla tokluk birikti.',label:'Spor ekranını aç',run:()=>P('Spor')},
-    {id:'food',show:s.hunger<=32&&page!=='Yaşam',title:'Tokluğun düşük',message:'Yemek menüsünden bir öğün seç.',label:'Yemek menüsü',run:()=>P('Yaşam')},
   ].find(item=>item?.show&&dismissed[item.id]!==s.day));
   const noticeCard=notice&&e('div',{className:'interrupt',role:'dialog','aria-modal':'true','aria-label':notice.title},
     e('section',{className:'glass'},e(Photo,{tile:notice.art!=null?'future-'+notice.art:notice.id==='sport'?'extra-37':notice.id==='food'?3:'future-5',className:'incident-photo'}),e('h2',null,notice.title),e('p',null,notice.message),
