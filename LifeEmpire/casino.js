@@ -1,3 +1,4 @@
+import {arcadeWallet,claimTokens,dailyTokens,medals,pickMedal} from './arcade-wallet.js?v=arcade1';
 import React from 'https://esm.sh/react@18.3.1';
 const e=React.createElement;
 const pick=(rng,n)=>1+Math.floor(rng()*n);
@@ -22,10 +23,11 @@ export const games=[
  ['Şans Çarkı',['Çevir'],(r)=>{const a=pick(r,8),m=[0,0,0,0,1,1,2,3][a-1];return ['Dilim '+a,m]}],
  ['Üç Kapı',['1','2','3'],(r,c)=>{const a=pick(r,3);return ['Kazanan kapı '+a,String(a)===c?2.7:0]}],
 ];
-const cap=2500;
+const cap=500;
 export function settleRound(s,index,choice,wager,rolls){
- if(!games[index]?.[1].includes(choice)||
-    !Number.isInteger(wager)||wager<100||wager>cap||wager>s.cash)return s;
+ const a=arcadeWallet(s);
+ if(!a.adult||!games[index]?.[1].includes(choice)||
+    !Number.isInteger(wager)||wager<100||wager>cap||wager>a.tokens)return s;
  const win=(rolls[0]??1)<1/3;
  let state=Math.floor((rolls[1]??.5)*4294967296)>>>0;
  const rng=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296};
@@ -36,8 +38,7 @@ export function settleRound(s,index,choice,wager,rolls){
  }
  const payout=win?wager*2:0;
  const result={detail,payout,wager,type:index};
- return {...s,cash:s.cash-wager+payout,casinoResult:result,casinoRounds:(s.casinoRounds||0)+1,
-   casinoHistory:[result,...(s.casinoHistory||[])].slice(0,5)};
+ return {...s,arcade:{...a,tokens:a.tokens-wager+payout,result,history:[result,...a.history].slice(0,5)}};
 }
 function GameTable({type,rolling,result}){
  const symbols=['◆','♛','★','7','●'];
@@ -61,19 +62,26 @@ function GameTable({type,rolling,result}){
    e('div',{className:'table-token'},rolling?['','','','','⚄','◈','','●','','▣'][type]:detail||['','','','','⚄','◈','','●','','▣'][type]));
 }
 
-export function Casino({s,set}){
+export function Casino({s,set,exit}){
  const [type,Type]=React.useState(0),[amount,Amount]=React.useState(100);
  const [rolling,Rolling]=React.useState(false);
  const timer=React.useRef(null);
  React.useEffect(()=>()=>clearTimeout(timer.current),[]);
- const [name,choices]=games[type], result=s.casinoResult?.type===type?s.casinoResult:null;
- return e('section',{className:'modulecard cyprus-casino'},e('h3',null,'Kıbrıs Kumarhanesi'),
-  e('p',null,'Her turda 1/3 kazanma olasılığı. Kazanan tur bahsin iki katını öder. Yalnızca oyun parası · 100–2.500 ₺.'),
+ const wallet=arcadeWallet(s);
+ if(!wallet.adult)return e('section',{className:'modulecard'},e('h3',null,'Oyun Salonu · 18+'),
+  e('p',null,'Simüle şans oyunları içerir. Devam etmek için 18 yaşını doldurduğunu beyan et.'),
+  e('button',{onClick:()=>set(v=>({...v,arcade:{...arcadeWallet(v),adult:true}}))},'18 yaşımı doldurdum'),
+  e('button',{onClick:exit},'Geri dön'));
+ const [name,choices]=games[type], result=wallet.result?.type===type?wallet.result:null;
+ return e('section',{className:'modulecard cyprus-casino'},e('h3',null,'Oyun Salonu · 18+'),
+  e('p',null,'Her turda 1/3 kazanma olasılığı. Kazanan tur fiş miktarının iki katını verir. Jetonlar yalnızca bu salonda ve madalya vitrininde kullanılır.'),
+  e('p',null,'Bakiye · '+wallet.tokens.toLocaleString('tr-TR')+' jeton'),
+  e('button',{disabled:wallet.grantDay>=s.day,onClick:()=>set(claimTokens)},wallet.grantDay>=s.day?'Bugünün jetonları alındı':dailyTokens+' ücretsiz günlük jeton al'),
   e('div',{className:'finTabs'},games.map(([label],i)=>e('button',{key:label,className:i===type?'selected':'','aria-pressed':i===type,disabled:rolling,onClick:()=>Type(i)},label))),
-  e('h4',{className:'casino-current'},name),e(GameTable,{type,rolling,result:rolling?null:result}),e('label',null,'Bahis · '+amount+' ₺',e('input',{type:'range',min:100,max:cap,step:50,value:amount,onChange:x=>Amount(Number(x.target.value))})),
-  e('div',{className:'casino-stakes','aria-label':'Bahis fişleri'},[100,250,500,1000,2500].map(value=>
-   e('button',{key:value,type:'button',disabled:rolling||value>s.cash,'aria-pressed':amount===value,onClick:()=>Amount(value)},value+' ₺'))),
-  e('div',{className:'exp-buttons'},choices.map(option=>e('button',{key:option,disabled:rolling||amount>s.cash,onClick:()=>{
+  e('h4',{className:'casino-current'},name),e(GameTable,{type,rolling,result:rolling?null:result}),e('label',null,'Bahis · '+amount+' jeton',e('input',{type:'range',min:100,max:cap,step:50,value:amount,onChange:x=>Amount(Number(x.target.value))})),
+  e('div',{className:'casino-stakes','aria-label':'Bahis fişleri'},[100,250,500].map(value=>
+   e('button',{key:value,type:'button',disabled:rolling||value>wallet.tokens,'aria-pressed':amount===value,onClick:()=>Amount(value)},value+' jeton'))),
+  e('div',{className:'exp-buttons'},choices.map(option=>e('button',{key:option,disabled:rolling||amount>wallet.tokens,onClick:()=>{
    if(timer.current)return;
    Rolling(true);
    timer.current=setTimeout(()=>{timer.current=null;Rolling(false)},850);
@@ -81,8 +89,12 @@ export function Casino({s,set}){
    set(v=>settleRound(v,type,option,amount,rolls));
   }},option))),
   rolling?e('p',{role:'status'},'Tur oynanıyor…'):result&&e('p',{role:'status',className:result.payout?'gain':'loss'},
-   result.detail+' · '+(result.payout-result.wager>=0?'+':'')+(result.payout-result.wager)+' ₺ net'),
-  (s.casinoHistory||[]).length>0&&e('details',null,e('summary',null,'Son turlar'),
-   e('ul',null,s.casinoHistory.map((round,i)=>e('li',{key:i},games[round.type]?.[0]+' · '+round.detail+' · '+(round.payout-round.wager)+' ₺ net')))));
+   result.detail+' · '+(result.payout-result.wager>=0?'+':'')+(result.payout-result.wager)+' jeton net'),
+  e('section',{className:'arcade-medals'},e('h3',null,'Madalya vitrini'),
+   medals.map(([id,label,icon,cost])=>e('div',{key:id,className:'life-actions'},e('strong',null,icon+' '+label),
+    e('button',{disabled:wallet.equipped===id||(!wallet.medals.includes(id)&&wallet.tokens<cost),
+      onClick:()=>set(v=>pickMedal(v,id))},wallet.equipped===id?'Takılı':wallet.medals.includes(id)?'Profile tak':cost+' jetonla al')))),
+  wallet.history.length>0&&e('details',null,e('summary',null,'Son turlar'),
+   e('ul',null,wallet.history.map((round,i)=>e('li',{key:i},games[round.type]?.[0]+' · '+round.detail+' · '+(round.payout-round.wager)+' jeton net')))));
 
 }

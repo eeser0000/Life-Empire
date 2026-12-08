@@ -1,3 +1,4 @@
+import {medals} from './arcade-wallet.js?v=arcade1';
 import {holdingImage} from './holding-art.js?v=app1';
 import {installGame} from './install.js?v=app1';
 import {cityOffer,unlockProvince} from './city-offers.js?v=city1';
@@ -10,7 +11,7 @@ import {useCommunity,Accounts,CommunityPage,CharterMarket} from './social.js?v=o
 import {PlayerStats,Achievements} from './world-ui.js?v=bankworks';
 import {leadership,tally} from './world.js?v=island1';
 import {contractProfit} from './operations.js?v=bankworks';
-import {Casino} from './casino.js?v=bankworks';
+import {Casino} from './casino.js?v=arcade1';
 import {cyprusArea,southCyprus,cyprusStops} from './miles.js?v=island1';
 import {VipScreen} from './vip-ui.js?v=vip1';
 import {Resources} from './resources.js?v=glass1';
@@ -23,7 +24,7 @@ import {advanceClock,economy,priceAt} from './cycle.js?v=executive1';
 import {Intro} from './intro.js?v=executive1';
 import {boostFactor} from './finance.js?v=bankworks';
 import {bids} from './growth.js?v=island1';
-import {Expansion} from './expansion.js?v=bankworks';
+import {Expansion} from './expansion.js?v=arcade1';
 import {dayMs,nextDay,vehicles,cap,vipLevel,assetName,passportValid} from './economy.js?v=bankworks';
 import {provinces} from './assets/provinces.js';
 import {photos,meals,sports,starProgress,quoteFor} from './experiences.js';
@@ -114,7 +115,7 @@ function Chart({data,detail=false}) {
     detail&&e('circle',{cx:maxX-2,cy:vertices.at(-1)[1],r:3.5,fill:color}));
 }
 
-const initial={nextDayAt:Date.now()+dayMs,cash:5000,diamonds:10,day:1,health:100,hunger:80,happy:65,energy:100,xp:0,sites:[0,0,0],messages:[],bank:0};let saved;try{saved=JSON.parse(localStorage.getItem('life-rebuild-v1'))}catch{}const menu=['Ana Sayfa','Yaşam','Kariyer','Holding','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat','Türkiye Haritası','Telefon','Mağaza','Ayarlar'];const dock=['Banka','Borsa','Market','Türkiye Haritası','Seyahat','Telefon','Spor','Kulüpler','İhaleler','Dünya'];const fmt=n=>Math.round(n).toLocaleString('tr-TR')+' ₺';
+const initial={nextDayAt:Date.now()+dayMs,cash:5000,diamonds:10,day:1,health:100,hunger:80,happy:65,energy:100,xp:0,sites:[0,0,0],messages:[],bank:0};let saved;try{saved=JSON.parse(localStorage.getItem('life-rebuild-v1'))}catch{}const menu=['Ana Sayfa','Yaşam','Kariyer','Holding','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat','Türkiye Haritası','Telefon','Mağaza','Oyun Salonu','Ayarlar'];const dock=['Banka','Borsa','Market','Türkiye Haritası','Seyahat','Telefon','Spor','Kulüpler','İhaleler','Dünya'];const fmt=n=>Math.round(n).toLocaleString('tr-TR')+' ₺';
 const sidebarPaths={
   home:'M2 14 16 2l14 12h-4v15h-7V19h-6v10H6V14Z',
   health:'M16 29C12 25 2 18 2 10 2 1 13 0 16 8 19 0 30 1 30 10c0 8-10 15-14 19Z',
@@ -129,7 +130,7 @@ const sidebarPaths={
 const keys={
   'Ana Sayfa':'home','Yaşam':'health','Kariyer':'brief','Şirketlerim':'office','Yatırımlar':'chart',
   'Emlak':'home','Araçlar':'car','Eğitim & Ehliyet':'school','Seyahat':'plane','Türkiye Haritası':'map',
-  'Telefon':'phone','Ayarlar':'gear','Banka':'bank','Borsa':'chart','Market':'cart','Spor':'ball',
+  'Oyun Salonu':'cup','Telefon':'phone','Ayarlar':'gear','Banka':'bank','Borsa':'chart','Market':'cart','Spor':'ball',
   'Kulüpler':'cup','İhaleler':'gavel','Dünya':'globe','Fabrika':'factory','Holding':'office',
   'Mesajlar':'mail','Bildirimler':'bell','Mağaza':'gem','Oyuna Destek':'heart','Küresel Sohbet':'chatBubble','Oyuncu Profili':'person','Başarımlar':'cup','Liderlik':'cup','Rehber':'contactsApp','Özel Mesaj':'privateApp','Empire Akış':'globe',
 };
@@ -416,7 +417,7 @@ if(['Kariyer','Banka','Holding','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat'
         e('p',null,'Yerel şirket ve yatırım kurma erişimi'),
         e('p',null,offer.categories.join(', ')+' tesislerinin gelirine +%'+offer.bonus),
         e('p',null,cityOpen(photoCity)?'İl erişimi etkin':'Açılışta +'+offer.xp+' XP')),
-      [cyprusArea,southCyprus].includes(photoCity)?btn('Kıbrıs otelleri ve oyun salonu',()=>P('Kıbrıs')):cityOpen(photoCity)?btn('Şirket ve yatırım merkezi',()=>{set(v=>({...v,activeCity:photoCity}));P('Şirketlerim')}):
+      [cyprusArea,southCyprus].includes(photoCity)?btn('Kıbrıs otelleri',()=>P('Kıbrıs')):cityOpen(photoCity)?btn('Şirket ve yatırım merkezi',()=>{set(v=>({...v,activeCity:photoCity}));P('Şirketlerim')}):
       e('div',{className:'city-unlock-options'},
         e('button',{className:'city-cash',onClick:()=>act(offer.price,v=>unlockProvince(v,photoCity),null,v=>!cityAllowed(v,photoCity))},
           e('small',null,'Oyun parası ile aç'),e('strong',null,fmt(offer.price))),
@@ -429,8 +430,9 @@ if(['Kariyer','Banka','Holding','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat'
     e('div',{className:'life-actions'},e('h2',null,'Kıbrıs'),arrived?e('p',null,'Bugünkü konumun '+s.travel.last):btn('Seyahat rotalarına git',()=>P('Seyahat'))),
     e('div',{className:'photo-grid'},hotels.map(([name,base,energy,tile])=>e(PhotoCard,{key:name,title:name,tile,cost:priceAt(s.day,base),
       description:'Bir gece konaklama · +'+energy+' enerji · +10 mutluluk',button:s.hotelDay===s.day?'Konaklama yapıldı':'Odayı ayırt',
-      disabled:!arrived||s.hotelDay===s.day,action:()=>act(priceAt(s.day,base),v=>({...v,hotelDay:v.day,energy:cap(v.energy+energy),happy:cap(v.happy+10)}),null,v=>v.hotelDay!==v.day&&v.lastTravel===v.day&&cyprusStops.includes(v.travel?.last))}))),
-    e(Casino,{s,set}));
+      disabled:!arrived||s.hotelDay===s.day,action:()=>act(priceAt(s.day,base),v=>({...v,hotelDay:v.day,energy:cap(v.energy+energy),happy:cap(v.happy+10)}),null,v=>v.hotelDay!==v.day&&v.lastTravel===v.day&&cyprusStops.includes(v.travel?.last))}))));
+}else if(page==='Oyun Salonu'){
+  content=e(Casino,{s,set,exit:()=>P('Ana Sayfa')});
 }else if(page==='Borsa'){const groups={'Hisseler':Array.from({length:100},(_,i)=>['Teknoloji','Sanayi','Enerji','Lojistik','Gıda','İnşaat','Sağlık','Ulaşım','Perakende','Medya'][i%10]+' '+(1+Math.floor(i/10))),'Döviz & Altın':['Altın','Gümüş','Dolar','Euro'],'Fonlar':['Para piyasası','Karma fon','Tahvil fonu'],'Kripto':Array.from({length:180},(_,i)=>'LE Coin '+(i+1)),'Portföyüm':Object.keys(s.portfolio||{}).filter(key=>s.portfolio[key]>0)};const matching=(groups[tab]||groups.Hisseler).filter(n=>(assetName(n)+' '+n).toLocaleLowerCase('tr').includes(query.toLocaleLowerCase('tr')));
 const active=selectedAsset||matching[0];
 const data=active&&quoteFor(active,s.day,period);
@@ -545,7 +547,7 @@ else content=null;
     e('div',{className:'profile glass'},founder&&e('span',{className:'founder-over-portrait'},'Kurucu'),
       e('img',{className:'profile-portrait',src:avatar,alt:'',width:94,height:94,onError:x=>{if(!x.currentTarget.dataset.fallback){x.currentTarget.dataset.fallback='true';x.currentTarget.src=asset('characters','default')}}}),
       e('div',null,e('strong',null,founder?'Emir Eser':s.name||'Oyuncu',founder&&e('span',{className:'founder-tag','aria-label':'Doğrulanmış hesap'},' ✓')),e('p',null,'Seviye '+level+' · '+leadership(s.xp).name),
-        e('small',null,xp.current.toLocaleString('tr-TR')+' / '+xp.target.toLocaleString('tr-TR')+' XP'),e('progress',{max:xp.target,value:xp.current,'aria-label':'Seviye deneyimi'}),e(Stars,{xp:s.xp}))),
+        e('small',null,xp.current.toLocaleString('tr-TR')+' / '+xp.target.toLocaleString('tr-TR')+' XP'),e('progress',{max:xp.target,value:xp.current,'aria-label':'Seviye deneyimi'}),e(Stars,{xp:s.xp}),medals.filter(([id])=>id===s.arcade?.equipped).map(([id,label,icon])=>e('small',{key:id,className:'gain'},icon+' '+label)))),
     e('button',{className:'compact-menu-toggle','aria-controls':'game-menu','aria-expanded':menuOpen,
       onClick:()=>menuSet(open=>!open)},menuOpen?'Menüyü kapat':'Menü'),
     e('div',{id:'game-menu',className:'menu'+(menuOpen?' is-open':''),'aria-label':'Oyun menüsü'},menu.map(name=>
