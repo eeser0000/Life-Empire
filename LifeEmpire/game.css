@@ -1289,3 +1289,39 @@ select { color:var(--text); background:#0c263d; border:1px solid var(--edge); bo
 @keyframes region-logo-reveal {0%{opacity:0;transform:perspective(500px) rotateX(55deg) translateY(.45em) scale(.78);filter:blur(8px)}70%{opacity:1;transform:perspective(500px) rotateX(-5deg) scale(1.035)}100%{transform:none}}
 @keyframes opening-metal-sweep {from{background-position:0 0}to{background-position:0 100%}}
 @media(prefers-reduced-motion:reduce) {.opening-loading .opening-word,.sponsor-sign,.hud .wallet .cash-gain{animation:none}}
+
+/* District investments get their own viewport inside the map panel. */
+.district-screen { display:grid; gap:1rem; min-width:0; }
+.district-route { display:flex; flex-wrap:wrap; gap:.5rem; }
+.district-heading,.district-selection,.district-investment { padding:clamp(.75rem,1.5vw,1.25rem); overflow-wrap:break-word; }
+.district-heading h2,.district-selection h3,.district-investment h3 { margin:.25rem 0; }
+.district-heading p,.district-selection p { margin:.45rem 0; }
+.district-investment-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:.8rem; }
+.district-investment { min-width:0; display:flex; flex-direction:column; gap:.4rem; }
+.district-investment .photo { display:block; min-height:7rem; width:100%; overflow:hidden; border-radius:.65rem; }
+.district-investment .photo-frame { width:100%; height:7rem; object-fit:cover; }
+.district-investment dl { display:grid; gap:.35rem; margin:.25rem 0 .6rem; font-size:.86em; }
+.district-investment dl div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.15rem .5rem; }
+.district-investment dd { margin:0; text-align:right; font-variant-numeric:tabular-nums; }
+.district-investment dl div:last-child { color:#b3ffe0; font-weight:700; }
+.district-investment button { margin-top:auto; }
+.hud .wallet :is(.chip,.hud-action) {
+  background:linear-gradient(145deg,#c2e3ff29,#091d3552 70%);
+  -webkit-backdrop-filter:blur(9px); backdrop-filter:blur(9px);
+  border-color:#cce7ff8a; text-shadow:0 1px 4px #000,0 1px 7px #102744;
+  box-shadow:inset 0 1px 0 #e5f3ff67,0 3px 9px #050e2638;
+}
+.hud .sponsor-sign {
+  background:linear-gradient(165deg,#badfff35,#0b244d45 55%,#14294970);
+  border-color:#d6edff77; box-shadow:inset 0 1px 1px #fff7,inset 0 -2px 3px #050e2c70,0 3px 8px #07122b59;
+}
+.sponsor-sign strong { color:#ffebad; text-shadow:0 1px #9a6425,0 2px #603a1a,0 3px 5px #00101e; }
+@media (prefers-reduced-motion:no-preference) {
+  .game:not(.reduce-motion) .map-arrival { animation:map-arrival 220ms ease-out both; }
+  .game:not(.reduce-motion) .district-investment { transition:translate 170ms ease, box-shadow 170ms ease; }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .game:not(.reduce-motion) .district-investment:hover { translate:0 -2px; box-shadow:0 8px 20px #06122788; }
+}
+.game.reduce-motion .sponsor-sign { animation:none; }
+@keyframes map-arrival { from { opacity:.5; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }

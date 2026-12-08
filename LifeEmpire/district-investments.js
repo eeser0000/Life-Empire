@@ -28,15 +28,15 @@ export function provinceDistricts(province){
  })).sort((a,b)=>a.name.localeCompare(b.name,'tr'));
 }
 const projects=[
- {id:'hotel',kind:'Otel',label:'Butik Otel',category:'Hizmet',tile:'manager-10',cost:480000,tier:1,days:8,income:3600,materials:1050},
- {id:'industry',kind:'Sanayi',label:'Sanayi Tesisi',category:'Fabrika',tile:'future-1',cost:590000,tier:1,days:12,income:5300,materials:1900},
- {id:'plaza',kind:'Plaza',label:'İş Plazası',category:'Plaza',tile:'asset-7',cost:950000,tier:2,days:16,income:8100,materials:2600},
- {id:'marina',kind:'Marina',label:'Marina',category:'Deniz',tile:'cyprus-0',cost:1300000,tier:3,days:20,income:11500,materials:3850},
+ {id:'hotel',kind:'Otel',label:'Butik Otel',category:'Hizmet',cost:480000,tier:1,days:8,income:3600,materials:1050},
+ {id:'industry',kind:'Sanayi',label:'Sanayi Tesisi',category:'Fabrika',cost:590000,tier:1,days:12,income:5300,materials:1900},
+ {id:'plaza',kind:'Plaza',label:'İş Plazası',category:'Plaza',cost:950000,tier:2,days:16,income:8100,materials:2600},
+ {id:'marina',kind:'Marina',label:'Marina',category:'Deniz',cost:1300000,tier:3,days:20,income:11500,materials:3850},
 ];
 export function districtProjects(district,province){
  const market=1+Math.min(.55,Math.max(0,district.population)/1300000);
  const info=profiles[province]?.[district.name]||regional[province];
- const special=info&&{id:'local',label:info[0],category:info[1],tile:info[2],cost:info[3],income:info[4],materials:info[5],tier:info[1]==='Küçük işletme'?0:1,days:7,featured:true};
+ const special=info&&{id:'local',label:info[0],category:info[1],tile:districtPhoto[province]?.[district.name],cost:info[2],income:info[3],materials:info[4],tier:info[1]==='Küçük işletme'?0:1,days:7,featured:true};
  const catalog=[...(special?[special]:[]),...projects.filter(item=>item.id!=='marina'||district.coastal)];
  return catalog.sort((a,b)=>(b.featured||0)-(a.featured||0)||(b.income-b.materials)/b.cost-(a.income-a.materials)/a.cost).map(item=>({
   ...item,districtId:district.id,districtName:district.name,name:item.label.startsWith(district.name)?item.label:district.name+' '+item.label,
@@ -44,27 +44,28 @@ export function districtProjects(district,province){
  }));
 }
 
+const districtPhoto={'İstanbul':{'Kadıköy':'district-kadikoy'},'Rize':{'Çayeli':'district-rize-tea'}};
 const profiles={
- 'İstanbul':{'Silivri':['Besi Çiftliği','Hayvancılık','asset-3',340000,2600,720],
- 'Kadıköy':['Mahalle Kafesi','Küçük işletme','district-kadikoy',125000,1250,410],
- 'Sarıyer':['Boğaz Butik Oteli','Hizmet','manager-10',540000,4300,1250],
- 'Beşiktaş':['Levent Mobilya Atölyesi','Fabrika','holding-b-17',405000,3500,1150]},
- 'Tekirdağ':{'Çorlu':['Çorlu Tekstil Tesisi','Fabrika','holding-b-16',560000,5800,2030],
-  'Ergene':['Ergene Makine ve Metal Tesisi','Fabrika','holding-b-14',630000,6500,2100]},
- 'Konya':{'Çumra':['Çumra Şeker Pancarı Çiftliği','Tarım','holding-d-8',350000,3400,1070],
-  'Karapınar':['Karapınar Hububat İşletmesi','Tarım','holding-d-9',350000,3500,1100],
-  'Ereğli':['Ereğli Süt ve Yem Tesisi','Hayvancılık','holding-d-2',370000,3550,1120]},
- 'Trabzon':{'Vakfıkebir':['Vakfıkebir Fındık Bahçesi','Tarım','holding-a-25',325000,3250,910],
-  'Akçaabat':['Akçaabat Fındık İşleme','Tarım','holding-b-25',360000,3720,1060]},
- 'Rize':{'Çayeli':['Çayeli Çay İşleme Atölyesi','Tarım','holding-a-26',350000,3700,1120],
-  'Pazar':['Pazar Çay Bahçesi','Tarım','holding-b-26',315000,3400,1000]},
- 'Samsun':{'Bafra':['Bafra Çeltik Çiftliği','Tarım','holding-a-24',345000,3860,1160],
-  'Terme':['Terme Çeltik İşletmesi','Tarım','holding-b-29',360000,3920,1200],
-  'Tekkeköy':['Tekkeköy Sanayi Tesisi','Fabrika','holding-a-12',640000,6500,2150]},
+ 'İstanbul':{'Silivri':['Besi Çiftliği','Hayvancılık',340000,2600,720],
+ 'Kadıköy':['Mahalle Kafesi','Küçük işletme',125000,1250,410],
+ 'Sarıyer':['Boğaz Butik Oteli','Hizmet',540000,4300,1250],
+ 'Beşiktaş':['Levent Mobilya Atölyesi','Fabrika',405000,3500,1150]},
+ 'Tekirdağ':{'Çorlu':['Çorlu Tekstil Tesisi','Fabrika',560000,5800,2030],
+  'Ergene':['Ergene Makine ve Metal Tesisi','Fabrika',630000,6500,2100]},
+ 'Konya':{'Çumra':['Çumra Şeker Pancarı Çiftliği','Tarım',350000,3400,1070],
+  'Karapınar':['Karapınar Hububat İşletmesi','Tarım',350000,3500,1100],
+  'Ereğli':['Ereğli Süt ve Yem Tesisi','Hayvancılık',370000,3550,1120]},
+ 'Trabzon':{'Vakfıkebir':['Vakfıkebir Fındık Bahçesi','Tarım',325000,3250,910],
+  'Akçaabat':['Akçaabat Fındık İşleme','Tarım',360000,3720,1060]},
+ 'Rize':{'Çayeli':['Çayeli Çay İşleme Atölyesi','Tarım',350000,3700,1120],
+  'Pazar':['Pazar Çay Bahçesi','Tarım',315000,3400,1000]},
+ 'Samsun':{'Bafra':['Bafra Çeltik Çiftliği','Tarım',345000,3860,1160],
+  'Terme':['Terme Çeltik İşletmesi','Tarım',360000,3920,1200],
+  'Tekkeköy':['Tekkeköy Sanayi Tesisi','Fabrika',640000,6500,2150]},
 };
 const regional={
- 'Konya':['Hububat ve Yem İşletmesi','Tarım','holding-a-24',390000,3450,1120],
- 'Trabzon':['Fındık İşleme İşletmesi','Tarım','holding-a-25',375000,3400,1090],
- 'Rize':['Çay Üretim İşletmesi','Tarım','district-rize-tea',355000,3400,1070],
- 'Tekirdağ':['Endüstriyel Tedarik Atölyesi','Fabrika','holding-a-15',525000,5200,1770],
+ 'Konya':['Hububat ve Yem İşletmesi','Tarım',390000,3450,1120],
+ 'Trabzon':['Fındık İşleme İşletmesi','Tarım',375000,3400,1090],
+ 'Rize':['Çay Üretim İşletmesi','Tarım',355000,3400,1070],
+ 'Tekirdağ':['Endüstriyel Tedarik Atölyesi','Fabrika',525000,5200,1770],
 };

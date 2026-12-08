@@ -1,11 +1,11 @@
 import {settlePrestige} from './prestige.js?v=region1';
 import {RegionMap} from './region-map.js?v=region1';
-import {districtProjects,provinceDistricts} from './district-investments.js?v=region1';
-import {constructInvestment,investmentQuote,investmentRestriction} from './investments.js?v=district1';
+import {districtProjects,provinceDistricts} from './district-investments.js?v=detail1';
+import {constructInvestment,investmentQuote,investmentRestriction} from './investments.js?v=detail1';
 import {holidayAt,monthlyBills,nextBillDay} from './economy-calendar.js?v=wave1';
 import {foodBudget} from './market-pulse.js?v=wave1';
 import {medals} from './arcade-wallet.js?v=arcade1';
-import {holdingImage} from './holding-art.js?v=app1';
+import {holdingImage} from './holding-art.js?v=detail1';
 import {installGame} from './install.js?v=app1';
 import {cityOffer,unlockProvince} from './city-offers.js?v=region1';
 import {resolveBusinessOffer} from './operations.js?v=region1';
@@ -30,7 +30,7 @@ import {advanceClock,economy,priceAt} from './cycle.js?v=region1';
 import {Intro} from './intro.js?v=region1';
 import {boostFactor} from './finance.js?v=wave1';
 import {bids} from './growth.js?v=island1';
-import {Expansion} from './expansion.js?v=region1';
+import {Expansion} from './expansion.js?v=detail1';
 import {dayMs,nextDay,vehicles,cap,vipLevel,assetName,passportValid} from './economy.js?v=region1';
 import {provinces} from './assets/provinces.js';
 import {photos,sports,starProgress,quoteFor} from './experiences.js';
@@ -211,7 +211,7 @@ React.useEffect(()=>{
 },[s.cash,s.bank,s.day,page]);
 const economyToday=economy(s.day);
 const city=activeCity(s);
-const [districtId,DistrictId]=React.useState(null),[regionOpen,RegionOpen]=React.useState(false);
+const [districtId,DistrictId]=React.useState(null),[mapScreen,MapScreen]=React.useState('country');
 const [photoCity,PhotoCity]=React.useState(city),[giftCode,GiftCode]=React.useState('');
 const selectedCityStyle=cityStyle(photoCity);
 const activeCityStyle=cityStyle(city);
@@ -403,14 +403,42 @@ if(['Kariyer','Banka','Holding','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat'
   const matches=mapAreas.filter(([,name])=>name.toLocaleLowerCase('tr').includes(query.toLocaleLowerCase('tr')));
   const shows=name=>{
     DistrictId(null);
-    RegionOpen(false);
+    MapScreen('country');
     PhotoCity(name);
   };
   const plate=Number(provinces.find(([,name])=>name===photoCity)?.[0]);
-  content=e('div',{className:'province-board province-split'},
-    regionOpen&&areas.length?e('div',{className:'province-main'},
-      btn('← Türkiye haritası',()=>{RegionOpen(false);DistrictId(null)}),e('h2',null,photoCity+' · İlçe haritası'),
-      e(RegionMap,{key:plate,plate,name:photoCity,areas,selected:districtId,onSelect:DistrictId})):
+  const backToCountry=()=>shows(photoCity);
+  if(mapScreen==='district'&&district){
+    const opportunities=districtProjects(district,photoCity);
+    content=e('section',{key:'district-'+district.id,className:'district-screen map-arrival'},
+      e('nav',{className:'district-route','aria-label':'Harita konumu'},
+        btn('Türkiye haritası',backToCountry),btn('← '+photoCity+' ilçe haritası',()=>MapScreen('province'))),
+      e('header',{className:'district-heading glass'},
+        e('small',null,photoCity),e('h2',null,district.name+' yatırımları'),
+        e('p',null,district.population.toLocaleString('tr-TR')+' nüfus · '+opportunities.length+' proje'+(district.coastal?' · Kıyı ilçesi':''))),
+      e('div',{className:'district-investment-grid'},opportunities.map(project=>{
+        const cost=investmentQuote(s,project),gate=investmentRestriction(s,project,photoCity),owned=placed(s,project);
+        const gross=priceAt(s.day,project.income),materials=priceAt(s.day,project.materials);
+        const status=owned?(owned.ready>s.day?'İnşaat · '+(owned.ready-s.day)+' gün kaldı':'Faaliyette'):(project.featured?'Yerel fırsat · ':'')+project.days+' gün inşaat';
+        return e('article',{key:project.id,className:'district-investment glass'},
+          project.tile&&e(Photo,{tile:project.tile,lazy:true}),
+          e('small',null,project.category+' · '+status),e('h3',null,project.label),
+          e('dl',null,[['Kurulum',fmt(cost)],['Günlük brüt gelir',fmt(gross)],['Günlük malzeme gideri',fmt(materials)],['Tahmini günlük net',fmt(gross-materials)]]
+            .map(([label,value])=>e('div',{key:label},e('dt',null,label),e('dd',null,value)))),
+          e('button',{disabled:Boolean(owned||gate),onClick:()=>act(cost,v=>tally(constructInvestment(v,project,photoCity,cost),'investment',cost),null,v=>!placed(v,project)&&!investmentRestriction(v,project,photoCity))},owned?'Portföyünde':gate||'İnşa et'));
+      })),
+      opportunities.some(project=>project.tile)&&e('a',{href:'./assets/district-photos-LICENSE.txt',target:'_blank',rel:'noopener'},'Fotoğraf kaynakları'));
+  }else if(mapScreen==='province'&&areas.length){
+    content=e('section',{key:'province-'+plate,className:'province-board province-split map-arrival'},
+      e('div',{className:'province-main'},btn('← Türkiye haritası',backToCountry),
+        e('h2',null,photoCity+' · İlçe haritası'),
+        e(RegionMap,{key:plate,plate,name:photoCity,areas,selected:districtId,onSelect:DistrictId})),
+      e('aside',{className:'district-selection glass','aria-live':'polite'},
+        e('small',null,areas.length+' ilçe'),
+        district?e(React.Fragment,null,e('h3',null,district.name),
+          e('p',null,district.population.toLocaleString('tr-TR')+' nüfus'),
+          btn('İlçeye geç',()=>MapScreen('district'))):e('p',null,'Haritada bir ilçeye dokun.')));
+  }else content=e('div',{key:'country',className:'province-board province-split map-arrival'},
     e('div',{className:'province-main'},e('h2',null,'Türkiye · 81 il, 973 ilçe ve Kıbrıs'),
       e('svg',{viewBox:'0 0 880 450',className:'province-map','aria-hidden':true},
         mapAreas.map(([code,name,path])=>e('path',{key:code,d:path,transform:typeof code==='string'?'translate(0 62)':undefined,fillRule:'evenodd',className:name===photoCity?'current':cityOpen(name)||[cyprusArea,southCyprus].includes(name)?'available':'muted',
@@ -432,26 +460,10 @@ if(['Kariyer','Banka','Holding','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat'
           e('small',null,'Oyun parası ile aç'),e('strong',null,fmt(offer.price))),
         e('button',{disabled:true},e('small',null,'Gerçek para ile aç'),e('strong',null,'6,80 TL')),
         e('small',null,'Gerçek ödeme bağlantısı bekleniyor.')),
-      areas.length>0&&!regionOpen&&btn('İle geç · '+photoCity,()=>{
-        DistrictId(null);RegionOpen(true);
+      areas.length>0&&btn('İle geç · '+photoCity,()=>{
+        DistrictId(null);MapScreen('province');
         if(cityOpen(photoCity))set(v=>({...v,activeCity:photoCity}));
-      }),
-      regionOpen&&areas.length>0&&e('section',{className:'district-panel glass'},
-        e('label',{htmlFor:'province-district'},'İlçeler · '+areas.length),
-        e('select',{id:'province-district',value:districtId??'',onChange:x=>DistrictId(Number(x.target.value)||null)},
-          e('option',{value:''},'İlçe seç'),areas.map(item=>e('option',{key:item.id,value:item.id},item.name))),
-        district&&e(React.Fragment,null,e('h4',null,photoCity+' / '+district.name),
-         e('p',null,district.population.toLocaleString('tr-TR')+' nüfus · '+(district.coastal?'Kıyı yatırımları açık':'Kara yatırımları')),
-         ['Rize','İstanbul'].includes(photoCity)&&e('a',{href:'./assets/district-photos-LICENSE.txt',target:'_blank',rel:'noopener'},'Bölge fotoğrafı kaynakları'),
-         e('div',{className:'district-projects'},districtProjects(district,photoCity).map(project=>{
-           const cost=investmentQuote(s,project), gate=investmentRestriction(s,project,photoCity), owned=placed(s,project);
-           const net=priceAt(s.day,project.income)-priceAt(s.day,project.materials);
-           return e(PhotoCard,{key:project.id,title:project.label,tile:project.tile,cost,
-            description:owned?(owned.ready>s.day?'İnşaat · '+(owned.ready-s.day)+' gün kaldı':'Faaliyette · Holding portföyünde'):
-              (project.featured?'Yerel fırsat · ':'')+project.days+' gün inşaat · '+fmt(priceAt(s.day,project.income))+' brüt · '+fmt(priceAt(s.day,project.materials))+' masraf · '+fmt(net)+' net / gün',
-            button:owned?'Portföyünde':gate||'İnşa et',disabled:Boolean(owned||gate),
-            action:()=>act(cost,v=>tally(constructInvestment(v,project,photoCity,cost),'investment',cost),null,v=>!placed(v,project)&&!investmentRestriction(v,project,photoCity))});
-         }))))));
+      })));
 }else if(page==='Kıbrıs'){
   const arrived=cyprusStops.includes(s.travel?.last)&&s.lastTravel===s.day;
   const hotels=[['Girne Marina Oteli',4200,24,'cyprus-1'],['Karpaz Sahil Resort',6800,38,'cyprus-1'],['Limasol Deniz Oteli',7900,40,'manager-10'],['Girne Teras Butik Otel',5100,30,'manager-11']];

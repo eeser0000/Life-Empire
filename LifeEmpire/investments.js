@@ -1,4 +1,4 @@
-import {diversifyProjects} from './holding-art.js?v=app1';
+import {diversifyProjects} from './holding-art.js?v=detail1';
 import {growthProjects,tiers} from './growth.js?v=island1';
 import {enterprise} from './future.js?v=wave1';
 import {projects} from './world.js?v=island1';

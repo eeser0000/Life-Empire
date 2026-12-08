@@ -17,7 +17,6 @@ const photos={
  Hava:[...a(23),...b(19),...inv(14),...plant(7),...tender(40,42,43),'gallery-1','gallery-3'],
  Kara:[...a(18,20),...b(20,23),...inv(15,16,18),...plant(2,3),...tender(0,11,12,17,23,41)],
  Lojistik:[...a(19,20),...b(21,23),...inv(18),...plant(6),...tender(12,13,16,22,23,25,30,40,43)],
- 'Telefon markası':[...b(12,13),...inv(19),...plant(9,10),...tender(37,38,44),'manager-0','manager-1','manager-2','manager-3'],
  'Yurt dışı':[...a(19,22,23),...b(18,19,21),...tender(18,20,24,26,30,33,35),'asset-1','asset-4'],
  Ulaşım:[...a(18),...b(20,22),...inv(13,15,16,17),...plant(2,3,4,15),...tender(0,11,15,16)],
 };
@@ -26,11 +25,13 @@ const additional={
  Holding:cells('c',0,12),'Yurt dışı':cells('c',12,12),Plaza:cells('c',24,6),
  Hayvancılık:cells('d',0,8),Tarım:cells('d',8,2),Deniz:[...cells('d',10,2),...cells('d',22,2)],
  Maden:cells('d',12,6),Hava:[...cells('d',18,4),...cells('d',24,3)],Kara:cells('d',27,3),
- Lojistik:cells('e',0,7),'Telefon markası':cells('e',7,6),Ulaşım:cells('e',13,7),Hizmet:cells('e',20,4),
+ Lojistik:cells('e',0,7),Ulaşım:cells('e',13,7),Hizmet:cells('e',20,4),
 };
 export function diversifyProjects(projects){
  const used=new Set();
+ let phonePlant=0;
  return projects.map((project,index)=>{
+  if(project.category==='Telefon markası')return {...project,tile:'phone-plant-'+phonePlant++};
   const options=photos[project.category]||[];
   const candidates=[project.tile,...options].filter(Boolean);
   const tile=candidates.find(image=>!used.has(image))
@@ -41,6 +42,12 @@ export function diversifyProjects(projects){
  });
 }
 export function holdingImage(tile){
+ const phone=/^phone-plant-(\d+)$/.exec(tile);
+ if(phone){
+  const i=Number(phone[1]);
+  return {backgroundImage:'url(./assets/phone-plants.webp)',backgroundSize:'500% 300%',
+   backgroundPosition:(i%5)*25+'% '+Math.floor(i/5)*50+'%',backgroundRepeat:'no-repeat'};
+ }
  const data=/^holding-([a-e])-(\d+)$/.exec(tile);
  if(!data)return undefined;
  const i=Number(data[2]);
