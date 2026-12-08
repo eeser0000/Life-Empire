@@ -1,6 +1,6 @@
 import {billingDay} from './economy-calendar.js?v=wave1';
-import {cityProjectBonus} from './city-offers.js?v=city1';
-import {priceAt,isHolding} from './cycle.js?v=pulse1';
+import {cityProjectBonus} from './city-offers.js?v=region1';
+import {priceAt,isHolding} from './cycle.js?v=region1';
 import {tally} from './world.js?v=island1';
 
 export const cityAllowed=(s,city)=>city==='İstanbul'||Boolean(s.unlockedCities?.includes(city));

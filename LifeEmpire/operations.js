@@ -1,5 +1,5 @@
 import {billingDay,holidayAt,holidayDemand} from './economy-calendar.js?v=wave1';
-import {priceAt} from './cycle.js?v=pulse1';
+import {priceAt} from './cycle.js?v=region1';
 import {projectKey,fleetSpec,fleetCount,purchaseFleet} from './industry.js?v=district1';
 import {tally,upgradePrice} from './world.js?v=island1';
 export const maxProjectLevel=5;
@@ -73,7 +73,7 @@ export function updateBusinessOffers(s) {
  const titles=/fırın|pastane|lokanta|kafe|kahve|yemek/iu.test(business)?
    ['Doğum günü siparişi','Şirket yemeği']:['Kurumsal toplu sipariş','Hafta sonu hizmet anlaşması'];
  const stage=Math.max(0,s.businessStage||0);
- const expense=Math.min(750000,Math.max(500,Math.round((project?.income||550)*(.85+stage*.28))));
+ const expense=Math.min(750000,Math.max(800,Math.round((project?.income||550)*(.85+stage*.28))));
  const customers=['Ahmet A.','Elif D.','Deniz K.','Ece Y.','Mert S.','Zeynep T.','Selin B.'];
  const seed=(s.day*31+[...business].reduce((n,c)=>n+c.codePointAt(0),0))>>>0;
  const customer=customers[seed%customers.length];
@@ -82,7 +82,9 @@ export function updateBusinessOffers(s) {
    project?.category==='Fabrika'?['Üretim partisi','Kalite kontrol paketi','Sevkiyat paketi']:
    ['Standart hizmet','Ek hizmet','Teslimat'];
  const lines=products.map((product,index)=>({product,quantity:2+((seed>>>index*3)%9)}));
- const payment=Math.round((expense+Math.round(expense*(1.15+stage*.22+(campaign?.length ? .35 : 0))))*(s.licenses?.eventSales?1.05:1));
+ const orderValue=[4000,5200,6800,8400,10000][((seed^(seed>>>7))>>>0)%5];
+ const basePayment=Math.max(orderValue,Math.round(expense*(2.15+stage*.22)));
+ const payment=Math.round(basePayment*(campaign?.length?1.2:1)*(s.licenses?.eventSales?1.05:1));
  return {...state,nextBusinessOfferDay:s.day+(campaign?.length?1:Math.max(2,3-stage)),businessOffer:{id:s.day,business,title:campaign?.length?holiday.name+' toplu siparişi':titles[Math.floor(s.day/3)%titles.length],
    city:project?.city||company?.city||s.city||'İstanbul',expense,payment,customer,lines,paymentMethod:'Kart',expires:s.day+2}};
 }

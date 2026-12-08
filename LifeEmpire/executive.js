@@ -1,4 +1,4 @@
-import {isHolding,priceAt} from './cycle.js?v=pulse1';
+import {isHolding,priceAt} from './cycle.js?v=region1';
 import {tally} from './world.js?v=island1';
 
 export function executiveAssignment(s){

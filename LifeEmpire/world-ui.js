@@ -1,13 +1,13 @@
 import {projectEvent} from './market-pulse.js?v=wave1';
 import {resolveLabor,laborFactor,laborPay} from './factory-labor.js?v=bankworks';
 import {cityPhoto} from './cities.js?v=city1';
-import {canRenew,canUpgrade,changeProject,renewalCost,maxProjectLevel} from './operations.js?v=wave1';
+import {canRenew,canUpgrade,changeProject,renewalCost,maxProjectLevel} from './operations.js?v=region1';
 import {firstCompanyCost} from './pace.js?v=pace1';
 import {fleetSpec,fleetCount,projectOperatingFactor,projectKey,purchaseFleet} from './industry.js?v=district1';
 import {venues,coaches,sponsors,playerProgress,matchIncome} from './clubs.js?v=clubs2';
 import {levelFor} from './future.js?v=wave1';
 import {businessFees} from './balance.js';
-import {economy,priceAt} from './cycle.js?v=pulse1';
+import {economy,priceAt} from './cycle.js?v=region1';
 import React from 'https://esm.sh/react@18.3.1';
 import {inventoryRemaining} from './growth.js?v=island1';
 import {leadership,achievements,achievementPoints,achievementXp,roles,monthlyPayroll,companyGross,projectIncome,upgradePrice,transfers,tally} from './world.js?v=island1';
@@ -84,7 +84,7 @@ export function Companies({s,set,act,T,Photo,photoCity='İstanbul'}){
   e('div',{className:'photo-grid company-grid',key:'companies'},companies.filter(c=>(c.city||'İstanbul')===photoCity).map(c=>
     e('article',{className:'modulecard',key:c.id},
       Photo&&e(Photo,{src:cityPhoto(c.city||'İstanbul'),tile:'future-2',lazy:true}),
-      e('h3',null,c.name),e('p',null,(c.city||'İstanbul')+' · '+(c.office?'Ofis satın alındı':'Ofis bulunmuyor')),
+      e('h3',null,c.name),e('p',null,(c.city||'İstanbul')+(s.holding?((c.city||'İstanbul')==='İstanbul'?' · Merkez şirket':' · İstanbul merkezine bağlı şube'):'')+' · '+(c.office?'Ofis satın alındı':'Ofis bulunmuyor')),
       click(c.office?'Ofis aktif':'Şirket ofisi satın al · '+price(officeCost),()=>act(officeCost,v=>({...v,companies:v.companies.map(x=>x.id===c.id?{...x,office:true,capital:(x.capital||0)+officeCost}:x)})),Boolean(c.office)),e('p',null,price(priceAt(s.day,companyGross(c))*economy(s.day).demand)+' / gün brüt gelir'),
       e('p',null,price(priceAt(s.day,monthlyPayroll(c)))+' / ay maaş · günlük otomatik ödeme'),
       e('p',null,price(c.lastMaterials??Math.ceil(companyGross(c)*.19))+' / gün mal gideri · '+price(c.insured?78:0)+' / gün sigorta primi'),c.lastIncident&&e('p',null,'Son olay: '+c.lastIncident),

@@ -1,5 +1,5 @@
 import {cityAllowed,cityDevelopment,projectKey} from './industry.js?v=district1';
-import {isHolding} from './cycle.js?v=pulse1';
+import {isHolding} from './cycle.js?v=region1';
 
 export const megaProjects=[
  {name:'Boğaz Geçiş Konsorsiyumu',tile:'mega-0',diamonds:280,development:2,days:40,income:215000,materials:54000},

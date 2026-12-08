@@ -1,0 +1,7 @@
+district-rize-tea.jpg: Tea plantation in Rize, Václav Ehrlich, resized from the original; CC BY-SA 3.0.
+Source: https://commons.wikimedia.org/wiki/File:Tea_plantation_in_Rize.jpg
+License: https://creativecommons.org/licenses/by-sa/3.0/
+
+district-kadikoy.jpg: Kadıköy Moda, Erkan4135, resized from the original; CC BY-SA 4.0.
+Source: https://commons.wikimedia.org/wiki/File:Kad%C4%B1k%C3%B6y_Moda.jpg
+License: https://creativecommons.org/licenses/by-sa/4.0/

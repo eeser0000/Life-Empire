@@ -1266,3 +1266,26 @@ select { color:var(--text); background:#0c263d; border:1px solid var(--edge); bo
 .district-projects {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.45rem}
 .district-projects .photo-card > .photo {height:clamp(4.4rem,12vh,8rem)}
 .district-projects .photo-card-action {flex-wrap:wrap}
+
+.district-geography {margin:.4rem 0}
+.district-map {width:100%;height:auto;max-height:min(55dvh,32rem);background:radial-gradient(ellipse at center,#244366,#102238)}
+.district-map path {fill:#284b72;stroke:#a7cde2;stroke-width:.8;cursor:pointer;transition:fill .15s}
+.district-map path:hover,.district-map path:focus-visible {fill:#467f9f;outline:none;stroke:#fff}
+.district-map path.current {fill:#e9bf65;stroke:#fff4cc;stroke-width:1.6}
+.district-geography a {font-size:.68rem;color:#b7d3ee}
+.sponsor-sign {flex:0 1 auto;max-width:19rem;align-self:center;backdrop-filter:blur(10px);padding:.24rem .48rem;
+ background:linear-gradient(135deg,#41749b4a,#0b23367a);box-shadow:inset 0 1px 1px #a8deff65;border-color:#8ab9e563;
+ animation:sponsor-sway 5s ease-in-out infinite;transform-origin:center;}
+.sponsor-sign span {font-size:clamp(.55rem,1vw,.79rem)}
+.hud .wallet {margin-inline-start:auto}
+.hud .wallet .cash {font-size:clamp(.95rem,1.5vw,1.48rem);position:relative;min-width:clamp(5rem,11vw,10rem)}
+.hud .wallet .cash-gain {position:absolute;bottom:-.55rem;right:.36rem;background:#122b25;color:#aaffc9;border:1px solid #72ff9680;border-radius:1rem;
+ padding:.08rem .3rem;pointer-events:none;z-index:3;animation:earned-popup 2.6s ease-out both}
+.prestige-badge {color:#ffdc8b;font-weight:850}
+.opening-loading .opening-word {background-size:100% 210%;animation:region-logo-reveal 1.6s cubic-bezier(.14,.8,.2,1) both,
+ opening-metal-sweep 2.5s 1.15s ease-in-out both;animation-delay:calc(1.4s + var(--piece)*.24s),calc(2.5s + var(--piece)*.24s)}
+@keyframes sponsor-sway {0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1deg)}}
+@keyframes earned-popup {0%{opacity:0;transform:translateY(.3rem)}15%,75%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-.3rem)}}
+@keyframes region-logo-reveal {0%{opacity:0;transform:perspective(500px) rotateX(55deg) translateY(.45em) scale(.78);filter:blur(8px)}70%{opacity:1;transform:perspective(500px) rotateX(-5deg) scale(1.035)}100%{transform:none}}
+@keyframes opening-metal-sweep {from{background-position:0 0}to{background-position:0 100%}}
+@media(prefers-reduced-motion:reduce) {.opening-loading .opening-word,.sponsor-sign,.hud .wallet .cash-gain{animation:none}}
