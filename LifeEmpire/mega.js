@@ -1,4 +1,4 @@
-import {cityAllowed,cityDevelopment,projectKey} from './industry.js?v=wave1';
+import {cityAllowed,cityDevelopment,projectKey} from './industry.js?v=district1';
 import {isHolding} from './cycle.js?v=pulse1';
 
 export const megaProjects=[

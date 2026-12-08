@@ -4,7 +4,7 @@ import {enterprise} from './future.js?v=wave1';
 import {projects} from './world.js?v=island1';
 import {isHolding} from './cycle.js?v=pulse1';
 import {hardPrice} from './balance.js';
-import {cityAllowed,fleetSpec,projectPrice} from './industry.js?v=wave1';
+import {cityAllowed,fleetSpec,projectPrice} from './industry.js?v=district1';
 import {starterProjectFactor} from './pace.js?v=pace1';
 import {vipTier} from './finance.js?v=wave1';
 

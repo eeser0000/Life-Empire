@@ -1,6 +1,6 @@
 import {billingDay,holidayAt,holidayDemand} from './economy-calendar.js?v=wave1';
 import {priceAt} from './cycle.js?v=pulse1';
-import {projectKey,fleetSpec,fleetCount,purchaseFleet} from './industry.js?v=wave1';
+import {projectKey,fleetSpec,fleetCount,purchaseFleet} from './industry.js?v=district1';
 import {tally,upgradePrice} from './world.js?v=island1';
 export const maxProjectLevel=5;
 export const renewalCost=(s,p)=>priceAt(s.day,Math.ceil((p.cost||p.income*100)*.15));

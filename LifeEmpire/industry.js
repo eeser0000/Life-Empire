@@ -10,7 +10,7 @@ export function cityDevelopment(s,city){
  return (s.projects||[]).filter(p=>projectCity(p)===city&&p.ready<=s.day&&(p.level||1)>=2).length;
 }
 export const cityIncomeBonus=(s,city)=>1+Math.min(.30,cityDevelopment(s,city)*.05);
-export function projectKey(p){return JSON.stringify([projectCity(p),p.name]);}
+export function projectKey(p){return JSON.stringify(p.districtId==null?[projectCity(p),p.name]:[projectCity(p),p.name,p.districtId]);}
 
 const fleets={
  train:{label:'Tren',max:5,units:[['Yolcu treni',4200000,1],['Yük treni',7900000,1.65]]},

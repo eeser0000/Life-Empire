@@ -1,4 +1,4 @@
-import {projectKey} from './industry.js?v=wave1';
+import {projectKey} from './industry.js?v=district1';
 export const laborFactor=p=>p.unionSlowdown ? .78 : 1;
 export const laborPay=p=>p.unionPay||0;
 export function createLaborDemands(s){

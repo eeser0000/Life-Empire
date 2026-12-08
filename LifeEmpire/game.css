@@ -1258,3 +1258,11 @@ select { color:var(--text); background:#0c263d; border:1px solid var(--edge); bo
 .bill-thumb {width:4.5rem;aspect-ratio:1.45;flex:none;border-radius:.52rem}
 @media(max-width:700px) { .sponsor-sign {flex:1 1 100%} }
 @media(prefers-reduced-motion:reduce) { .cash-gain {animation:none} }
+
+.district-panel {border-radius:.85rem;padding:.65rem;margin:.7rem 0;display:grid;gap:.42rem}
+.district-panel label {font-weight:750;color:#f1e6c8}
+.district-panel select {width:100%;min-width:0;padding:.48rem .55rem;border:1px solid #85b6e5;border-radius:.55rem;background:#0b2445;color:#fff;font:inherit}
+.district-panel :is(h4,p) {margin:.15rem 0}
+.district-projects {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.45rem}
+.district-projects .photo-card > .photo {height:clamp(4.4rem,12vh,8rem)}
+.district-projects .photo-card-action {flex-wrap:wrap}
