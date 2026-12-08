@@ -35,7 +35,9 @@ export const extraCourses=[
  {id:'lease',name:'Emlak Yönetimi Sertifikası',cost:5600,days:4,photo:'extra-11',
    question:'Daire kiraya verilmeden önce hangi kayıt özellikle yararlıdır?',choices:['Kiracının sosyal medya şifresi','Binanın rastgele rengi','Kira şartları ve dairenin teslim durumu'],answer:2},
 ];
+import {extraTenders} from './tenders.js?v=island1';
 export const bids=[
+ ...extraTenders,
  {name:'Mahalle bakım sözleşmesi',tile:'industry-0',type:'Yerel',cost:152000,days:7,reward:4900,xp:0},
  {name:'Depo tedarik sözleşmesi',tile:'industry-1',type:'Ticari',cost:392000,days:10,reward:14500,xp:12},
  {name:'İETT hat işletme ihalesi',tile:'industry-2',type:'Kamu',cost:840000,days:16,reward:38000,xp:24,iett:true},

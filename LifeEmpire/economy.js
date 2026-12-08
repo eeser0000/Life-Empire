@@ -4,11 +4,11 @@ import {starterWageMultiplier} from './pace.js?v=pace1';
 import {projectOperatingFactor,periodicTax} from './industry.js?v=industry1';
 import {meals} from './experiences.js';
 import {mealEffects} from './balance.js';
-import {education,lifeEvents} from './future.js?v=industry1';
+import {education,lifeEvents} from './future.js?v=island1';
 import {jobCatalog,economy,priceAt,wageAt,nextOffer,jobGate,isHolding,shiftEnergy,shiftHunger} from './cycle.js?v=executive1';
-import {hungerDay,mineDay,extraCourses} from './growth.js?v=industry1';
+import {hungerDay,mineDay,extraCourses} from './growth.js?v=island1';
 import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor,collectDefault} from './finance.js?v=miles1';
-import {projectIncome,worldDay,tally} from './world.js?v=vip1';
+import {projectIncome,worldDay,tally} from './world.js?v=island1';
 export const dayMs=90_000;
 export const cap=(n,max=100)=>Math.min(max,Math.max(0,n));
 export const crest=['Çırak','Uzman','Yönetici','Bölge Müdürü','Holding Başkanı'];
@@ -30,6 +30,9 @@ export const vehicles=[
   ['Bora Tourer',290000,'club-10'],['Doruk Atlas 4×4',510000,'club-11'],
 ];
 export const properties=[
+ ['Moda Balkonlu Daire',128000,'house-0',510],['Ayvalık Taş Ev',276000,'house-1',1090],
+ ['Sapanca Bahçeli Villa',670000,'house-2',2650],['Sarıyer Sıra Ev',910000,'house-3',3320],
+ ['Bebek Boğaz Penthouse',1450000,'house-4',5100],
   ['Haliç Loft',95000,8,430],['Kıyı Bahçe Villa',485000,9,1850],
   ['Galata Teras Penthouse',320000,10,1300],['Levent Metro Plaza',235000,11,980],
   ['Kadıköy Stüdyo Daire',81000,8,390],['Üsküdar Aile Dairesi',175000,10,720],
@@ -59,7 +62,7 @@ const trainingScenarios={
  logistics:['Depoya sayım farkı bildirildiğinde önce neyi kontrol edersin?','Son giriş, çıkış ve sayım kayıtlarını','Yalnızca ürünün fotoğrafını'],
 };
 export const courses=[
-  {id:'driver',name:'B Sınıfı Sürücü Belgesi',cost:94000,days:9,photo:'29',
+  {id:'driver',name:'B Sınıfı Sürücü Belgesi',cost:40000,days:9,photo:'29',
     question:'Yol tutuşu azaldığında sürüşünü nasıl ayarlarsın?',choices:['Hızı düşürüp takip mesafesini artırırım','Daha yakından takip ederim','Ani hızlanırım'],answer:0},
   {id:'pilot',name:'Pilotluk Lisansı',cost:26500,days:7,photo:'extra-16',
     question:'Uçuş hazırlığında ağırlık ve denge neden kontrol edilir?',choices:['Yakıt rengini belirlemek için','Uçağın güvenli çalışma sınırlarında kalması için','Bilet fiyatını belirlemek için'],answer:1},
@@ -75,6 +78,7 @@ export const courses=[
     question:'Gelir ve gider arasındaki fark hangi sonucu verir?',choices:['Net sonucu','Mesafeyi','Oyuncu seviyesini'],answer:0},
 ];
 export const destinations=[
+ ['Larnaka','Güney Kıbrıs',870,8500,'cyprus-0'],['Limasol','Güney Kıbrıs',915,9200,'cyprus-1'],['Baf','Güney Kıbrıs',950,9900,'cyprus-1'],
  ['Girne','Kıbrıs',760,6700,'cyprus-0'],['Lefkoşa','Kıbrıs',790,7200,'cyprus-0'],['Gazimağusa','Kıbrıs',825,7900,'cyprus-0'],
  ['İzmit','Türkiye',104,420,'extra-25'],['Çanakkale','Türkiye',315,1100,'extra-24'],['Bolu','Türkiye',260,930,'extra-30'],
  ['Münih','Almanya',1600,7400,'extra-33'],['Milano','İtalya',1670,7200,'extra-32'],['Osaka','Japonya',8840,20800,'extra-23'],

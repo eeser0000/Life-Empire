@@ -6,7 +6,7 @@ export const levelFor=xp=>{
  return {level:low+1,current:xp-total(low),target:total(low+1)-total(low)};
 };
 export const education=[
- ['motor','Motosiklet ehliyeti',78000,9],
+ ['motor','Motosiklet ehliyeti',25000,9],
  ['hygiene','Hijyen belgesi',32000,6],
  ['srcBus','SRC 2 · Yolcu taşımacılığı',125000,14],
  ['srcTruck','SRC 4 · Yük taşımacılığı',155000,16],

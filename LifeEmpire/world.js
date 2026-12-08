@@ -20,6 +20,12 @@ export const projects=[
  {name:'Dubai Liman Ortaklığı',category:'Yurt dışı',cost:810000,days:27,income:14600,tile:'extra-35',foreign:true},
 ];
 export const achievements=[
+ ['bonus-countries','Dünya Gezgini','5 farklı yabancı ülkeye seyahat et',18,s=>new Set((s.travel?.countries||[]).filter(country=>!['Türkiye','Kıbrıs','Güney Kıbrıs'].includes(country))).size>=5],
+ ['bonus-cities','Şehir Koleksiyoncusu','10 farklı şehir ziyaret et',14,s=>new Set([...(s.travel?.cities||[]),...(s.travel?.recent||[]).map(t=>t.city)]).size>=10],
+ ['bonus-trips','Yüz Rota','100 seyahati tamamla',28,s=>(s.travel?.trips||0)>=100],
+ ['bonus-flights','Gökyüzü Yolcusu','100 uçuşu tamamla',35,s=>(s.travel?.flights??s.travel?.recent?.filter(t=>t.mode==='Uçak').length??0)>=100],
+ ['bonus-miles','Bin Mil','Toplam 1.000 mil kazan',12,s=>(s.travel?.milesEarned??s.travel?.miles??0)>=1000],
+
  ['bonus-fleet','Filo Amiri','Bir tesiste en az 3 filo aracı çalıştır',12,s=>(s.projects||[]).some(p=>p.ready<=s.day&&Object.values(p.fleet||{}).reduce((a,b)=>a+b,0)>=3)],
  ['bonus-city','Şehir Mimarı','Bir şehirde 3 tesisi ikinci seviyeye çıkar',20,s=>Object.values((s.projects||[]).filter(p=>p.level>=2&&p.ready<=s.day).reduce((counts,p)=>{const city=p.city||'İstanbul';return {...counts,[city]:(counts[city]||0)+1}},{})).some(n=>n>=3)],
  ['bonus-mega','Mega Proje Öncüsü','İnşaatı tamamlanmış bir mega proje işlet',30,s=>(s.projects||[]).some(p=>p.category==='Mega proje'&&p.ready<=s.day)],

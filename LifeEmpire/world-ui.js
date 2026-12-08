@@ -1,12 +1,12 @@
 import {firstCompanyCost} from './pace.js?v=pace1';
 import {fleetSpec,fleetCount,projectOperatingFactor,projectKey,purchaseFleet} from './industry.js?v=industry1';
 import {venues,coaches,sponsors,playerProgress,matchIncome} from './clubs.js?v=clubs2';
-import {levelFor} from './future.js?v=industry1';
+import {levelFor} from './future.js?v=island1';
 import {businessFees} from './balance.js';
 import {economy,priceAt} from './cycle.js?v=executive1';
 import React from 'https://esm.sh/react@18.3.1';
-import {inventoryRemaining} from './growth.js?v=industry1';
-import {leadership,achievements,achievementPoints,achievementXp,roles,monthlyPayroll,companyGross,projectIncome,upgradePrice,transfers,tally} from './world.js?v=vip1';
+import {inventoryRemaining} from './growth.js?v=island1';
+import {leadership,achievements,achievementPoints,achievementXp,roles,monthlyPayroll,companyGross,projectIncome,upgradePrice,transfers,tally} from './world.js?v=island1';
 const e=React.createElement;
 const num=n=>Math.round(n).toLocaleString('tr-TR');
 const price=n=>num(n)+' ₺';
