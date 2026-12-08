@@ -2,10 +2,10 @@ import {updateBusinessOffers} from './operations.js?v=offers1';
 import {playerProgress,coaches,matchIncome} from './clubs.js?v=clubs2';
 import {vipWageRate} from './vip.js?v=vip1';
 import {starterWageMultiplier} from './pace.js?v=pace1';
-import {projectOperatingFactor,periodicTax} from './industry.js?v=industry1';
+import {projectOperatingFactor,periodicTax} from './industry.js?v=city1';
 import {meals} from './experiences.js';
 import {mealEffects} from './balance.js';
-import {education,lifeEvents} from './future.js?v=offers1';
+import {education,lifeEvents} from './future.js?v=city1';
 import {jobCatalog,economy,priceAt,wageAt,nextOffer,jobGate,isHolding,shiftEnergy,shiftHunger} from './cycle.js?v=executive1';
 import {runDirectors,settleTenders} from './operations.js?v=offers1';
 import {investmentCatalog,investmentQuote,investmentRestriction,constructInvestment} from './investments.js?v=manager1';
@@ -78,6 +78,12 @@ export const courses=[
   {id:'captain',name:'Gemi Kaptanlığı Belgesi',cost:17500,days:6,photo:'extra-17',
     question:'Seyir planında hangisi değerlendirilir?',choices:['Yalnızca geminin rengi','Yalnızca yolcu sayısı','Hava, rota ve seyir tehlikeleri'],answer:2},
   ...extraCourses,
+  {id:'privateFlightOps',name:'Özel Uçuş Operasyon Belgesi',cost:87000,days:16,photo:'gallery-1',
+   question:'Uçuştan önce hava koşulları değişirse hangi belge yeniden incelenir?',choices:['Uçuş planı ve güncel hava raporu','Bilet makbuzu'],answer:0},
+  {id:'sailingOps',name:'Yelken ve Marina İşletme Belgesi',cost:58000,days:11,photo:'gallery-2',
+   question:'Tekneye yolcu almadan önce hangisi kontrol edilir?',choices:['Rıhtımın rengi','Kapasite ve güvenlik donanımı'],answer:1},
+  {id:'buildingOps',name:'Tesis Bakım ve Yönetim Belgesi',cost:72000,days:13,photo:'gallery-6',
+   question:'Planlı bakım önceliği nasıl belirlenir?',choices:['Kritik arıza riski ve servis takvimi','Bina numarası'],answer:0},
   ...[
     ['fleetPlanner','Filo Planlama Belgesi',79000,14,'study-19','Bir aracın yeni göreve uygunluğunu ne belirler?','Kapasite ve bakım durumu','Plakanın rengi'],
     ['foodProduction','Gıda Üretimi Yetkinlik Belgesi',46000,10,'study-7','Üretimde parti kaydı ne sağlar?','Ürünün izlenebilirliği','Teslimat ücretinin düşmesi'],
@@ -94,7 +100,7 @@ export const courses=[
 ];
 export const destinations=[
  ['Larnaka','Güney Kıbrıs',870,8500,'cyprus-0'],['Limasol','Güney Kıbrıs',915,9200,'cyprus-1'],['Baf','Güney Kıbrıs',950,9900,'cyprus-1'],
- ['Girne','Kıbrıs',760,6700,'cyprus-0'],['Lefkoşa','Kıbrıs',790,7200,'cyprus-0'],['Gazimağusa','Kıbrıs',825,7900,'cyprus-0'],
+ ['Girne','Kıbrıs',760,6700,'cyprus-0'],['Lefkoşa','Kıbrıs',790,7200,'cyprus-market'],['Gazimağusa','Kıbrıs',825,7900,'cyprus-varosha'],
  ['İzmit','Türkiye',104,420,'extra-25'],['Çanakkale','Türkiye',315,1100,'extra-24'],['Bolu','Türkiye',260,930,'extra-30'],
  ['Münih','Almanya',1600,7400,'extra-33'],['Milano','İtalya',1670,7200,'extra-32'],['Osaka','Japonya',8840,20800,'extra-23'],
  ['Tekirdağ','Türkiye',140,550,'extra-24'],['Sakarya','Türkiye',155,650,'extra-25'],['Bursa','Türkiye',155,750,'extra-26'],
@@ -201,7 +207,7 @@ export function nextDay(s){
   let rentIncome=0;
   const rentNews=[];
   const assets=(v.assets||[]).map(a=>{
-    if(a.page!=='Emlak'||!a.rent||a.rented===false)return a;
+    if((a.page!=='Emlak'&&!(a.page==='Araçlar'&&a.kind&&a.rented===true))||!a.rent||a.rented===false)return a;
     const began=a.rentStarted??a.day??1;
     const age=day-began;
     const monthly=a.monthlyRent??priceAt(began,a.rent*30);

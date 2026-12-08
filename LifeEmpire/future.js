@@ -1,4 +1,3 @@
-export const cityUnlockCost=2_000_000_000;
 export const levelFor=xp=>{
  const total=n=>Math.floor(28*n+12*n*n+2*n*n*n);
  let low=0,high=10000;

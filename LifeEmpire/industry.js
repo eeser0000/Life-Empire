@@ -1,3 +1,4 @@
+import {cityProjectBonus} from './city-offers.js?v=city1';
 import {priceAt,isHolding} from './cycle.js?v=executive1';
 import {tally} from './world.js?v=island1';
 
@@ -29,7 +30,7 @@ export function projectOperatingFactor(s,p){
  if(p.paused)return 0;
  const spec=fleetSpec(p);
  const capacity=spec?spec.units.reduce((total,[name,,power])=>total+(p.fleet?.[name]||0)*power,0):1;
- return capacity*cityIncomeBonus(s,projectCity(p));
+ return capacity*cityIncomeBonus(s,projectCity(p))*cityProjectBonus(s,projectCity(p),p.category);
 }
 export function purchaseFleet(s,key,name){
  const project=(s.projects||[]).find(p=>projectKey(p)===key);

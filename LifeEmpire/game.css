@@ -1134,3 +1134,34 @@ select { color:var(--text); background:#0c263d; border:1px solid var(--edge); bo
 @keyframes casino-reveal { from { transform:translateY(-.3rem); opacity:.5; } to { transform:translateY(.25rem); opacity:1; } }
 @keyframes casino-spin { to { transform:rotate(1turn); } }
 @media (prefers-reduced-motion:reduce) { .casino-motion b { animation:none!important; } }
+
+.life-plan,.modulecontent[data-page='Araçlar'] .life-actions,.province-perks {
+ border:1px solid #c3e7ff59;
+ border-radius:1rem;
+ background:linear-gradient(155deg,#b6deff35,#183d668c 44%,#081a2ca0);
+ box-shadow:inset 0 1px 2px #d9f2ff60,0 .45rem .9rem #02091474;
+ backdrop-filter:blur(9px);
+}
+.province-perks {padding:.65rem;margin:.65rem 0}
+.province-perks :is(h4,p) { margin:.22rem 0 }
+.modulecontent[data-page='Seyahat'] .photo-frame {object-fit:cover;object-position:center}
+.casino-table { display:grid;place-items:center;min-height:9rem;padding:.8rem;margin:.7rem 0;
+ border:2px solid #aa8162;border-radius:1.7rem;
+ background:radial-gradient(ellipse at center,#21654e,#09291f);
+ box-shadow:inset 0 0 1.6rem #020906,0 .25rem 1rem #0311199c; }
+.slot-windows,.table-cards { display:flex;justify-content:center;gap:.35rem }
+.slot-windows span,.table-cards span { display:grid;place-items:center;background:#fdf0d7;color:#632033;
+ border:2px solid #ad8650;border-radius:.48rem;width:clamp(2.4rem,8vw,4.1rem);height:4.25rem;font-size:1.65rem;overflow:hidden }
+.in-play .slot-windows b { animation:table-reel .16s linear infinite }
+.in-play .table-cards span { animation:table-deal .4s ease-out alternate infinite }
+.in-play .table-cards span+span { animation-delay:.13s }
+.table-wheel { display:grid;place-items:center;position:relative;width:7rem;aspect-ratio:1;
+ border:5px solid #c5a066;border-radius:50%;background:repeating-conic-gradient(#ab3f45 0 10deg,#172427 10deg 20deg);box-shadow:0 0 0 4px #261711 }
+.table-wheel i { position:absolute;inset:0;border-radius:50%;border:7px solid transparent;border-top-color:#e8cb8e }
+.table-wheel b { display:grid;place-items:center;background:#1b392a;color:#ffe9ad;width:2.35rem;aspect-ratio:1;border-radius:50% }
+.in-play .table-wheel i { animation:casino-spin .38s linear infinite }
+.table-token { color:#fff0c0;font-size:clamp(1rem,3vw,1.6rem);text-align:center }
+.in-play .table-token {animation:table-deal .25s ease-out alternate infinite}
+@keyframes table-reel { from {transform:translateY(-160%)} to {transform:translateY(160%)} }
+@keyframes table-deal { from {transform:translateY(-.5rem) rotate(-7deg);opacity:.5} to {transform:none;opacity:1} }
+@media (prefers-reduced-motion:reduce) { .casino-table * { animation:none!important } }

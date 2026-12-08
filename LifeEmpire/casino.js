@@ -35,24 +35,39 @@ export function settleRound(s,index,choice,wager,rolls){
    if(win?multiplier>1:multiplier===0){detail=candidate;break}
  }
  const payout=win?wager*2:0;
- return {...s,cash:s.cash-wager+payout,casinoResult:{detail,payout,wager},casinoRounds:(s.casinoRounds||0)+1};
+ return {...s,cash:s.cash-wager+payout,casinoResult:{detail,payout,wager,type:index},casinoRounds:(s.casinoRounds||0)+1};
 }
+function GameTable({type,rolling,result}){
+ const symbols=['◆','♛','★','7','●'];
+ const detail=result?.detail||'';
+ const slot=detail.match(/^([0-4]) · ([0-4]) · ([0-4])$/);
+ const card=type===2||type===3||type===6;
+ const numbers=detail.match(/\d+/g)||[];
+ return e('div',{className:'casino-table'+(rolling?' in-play':''),'aria-hidden':true},
+   type===0?e('div',{className:'slot-windows'},[1,2,3].map((i)=>e('span',{key:i},
+     e('b',{style:{animationDelay:i*.085+'s'}},slot?symbols[Number(slot[i])]:symbols[i])))):
+   type===1||type===8?e('div',{className:'table-wheel'},e('i',null),e('b',null,rolling?'':numbers[0]||'–')):
+   card?e('div',{className:'table-cards'},e('span',null,numbers[0]||'♠'),type!==6&&e('span',null,numbers[1]||'♥')):
+   e('div',{className:'table-token'},rolling?['','','','','⚄','◈','','●','','▣'][type]:detail||['','','','','⚄','◈','','●','','▣'][type]));
+}
+
 export function Casino({s,set}){
  const [type,Type]=React.useState(0),[amount,Amount]=React.useState(100);
  const [rolling,Rolling]=React.useState(false);
  const timer=React.useRef(null);
  React.useEffect(()=>()=>clearTimeout(timer.current),[]);
- const [name,choices]=games[type], result=s.casinoResult;
+ const [name,choices]=games[type], result=s.casinoResult?.type===type?s.casinoResult:null;
  return e('section',{className:'modulecard cyprus-casino'},e('h3',null,'Kıbrıs Kumarhanesi'),
   e('p',null,'Her turda 1/3 kazanma olasılığı. Kazanan tur bahsin iki katını öder. Yalnızca oyun parası · 100–2.500 ₺.'),
   e('div',{className:'finTabs'},games.map(([label],i)=>e('button',{key:label,className:i===type?'selected':'','aria-pressed':i===type,disabled:rolling,onClick:()=>Type(i)},label))),
-  e('h4',null,name),e('label',null,'Bahis · '+amount+' ₺',e('input',{type:'range',min:100,max:cap,step:100,value:amount,onChange:x=>Amount(Number(x.target.value))})),
+  e('h4',null,name),e(GameTable,{type,rolling,result:rolling?null:result}),e('label',null,'Bahis · '+amount+' ₺',e('input',{type:'range',min:100,max:cap,step:100,value:amount,onChange:x=>Amount(Number(x.target.value))})),
   e('div',{className:'exp-buttons'},choices.map(option=>e('button',{key:option,disabled:rolling||amount>s.cash,onClick:()=>{
    if(timer.current)return;
    Rolling(true);
-   timer.current=setTimeout(()=>{timer.current=null;Rolling(false)},650);
+   timer.current=setTimeout(()=>{timer.current=null;Rolling(false)},850);
    const rolls=Array.from({length:2},()=>Math.random());
    set(v=>settleRound(v,type,option,amount,rolls));
   }},option))),
-  rolling?e('div',{className:'casino-motion',role:'status','aria-label':'Tur oynanıyor','data-motion':[1,5,8].includes(type)?'spin':'reveal'},e('b',{'aria-hidden':true},['◆ ◆ ◆','◉','♠ ♥','♣ ♦','⚄ ⚂','◈','♠','● ● ●','✺','▣ ▣ ▣'][type])):result&&e('p',{role:'status'},result.detail+' · '+(result.payout-result.wager>=0?'+':'')+(result.payout-result.wager)+' ₺ net'));
+  rolling?e('p',{role:'status'},'Tur oynanıyor…'):result&&e('p',{role:'status',className:result.payout?'gain':'loss'},
+   result.detail+' · '+(result.payout-result.wager>=0?'+':'')+(result.payout-result.wager)+' ₺ net'));
 }

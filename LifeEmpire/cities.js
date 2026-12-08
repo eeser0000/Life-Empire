@@ -15,3 +15,8 @@ export function cityStyle(name){
  }
  return null;
 }
+
+export function cityPhoto(name){
+ const background=cityStyle(name)?.backgroundImage;
+ return background?.slice(4,-1);
+}

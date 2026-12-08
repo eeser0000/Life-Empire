@@ -1,5 +1,5 @@
 import {priceAt} from './cycle.js?v=industry1';
-import {projectKey,fleetSpec,fleetCount,purchaseFleet} from './industry.js?v=island1';
+import {projectKey,fleetSpec,fleetCount,purchaseFleet} from './industry.js?v=city1';
 import {tally,upgradePrice} from './world.js?v=island1';
 export const maxProjectLevel=5;
 export const renewalCost=(s,p)=>priceAt(s.day,Math.ceil((p.cost||p.income*100)*.15));

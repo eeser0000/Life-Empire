@@ -1,6 +1,6 @@
 import {filterChat} from './chat-filter.js?v=vip1';
 import {achievementPoints} from './world.js?v=island1';
-import {levelFor} from './future.js?v=offers1';
+import {levelFor} from './future.js?v=city1';
 import React from 'https://esm.sh/react@18.3.1';
 const e=React.createElement;
 async function api(path,data){
