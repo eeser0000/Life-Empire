@@ -15,7 +15,7 @@ import {levelFor,worldPhase} from './future.js?v=wave1';
 import {banks,quoteLoan} from './finance.js?v=wave1';
 import {tenderGate} from './balance.js';
 import React from 'https://esm.sh/react@18.3.1';import{createRoot}from'https://esm.sh/react-dom@18.3.1/client';import {asset,phoneModels} from './assets/manifest.js?v=app1';const e=React.createElement;
-import {useCommunity,Accounts,CommunityPage,CharterMarket} from './social.js?v=test-email1';
+import {useCommunity,Accounts,CommunityPage,CharterMarket} from './social.js?v=local-email1';
 import {PlayerStats,Achievements} from './world-ui.js?v=launch1';
 import {leadership,tally} from './world.js?v=launch1';
 import {contractProfit} from './operations.js?v=launch1';
