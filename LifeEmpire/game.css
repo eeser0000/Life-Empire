@@ -1325,3 +1325,9 @@ select { color:var(--text); background:#0c263d; border:1px solid var(--edge); bo
 }
 .game.reduce-motion .sponsor-sign { animation:none; }
 @keyframes map-arrival { from { opacity:.5; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+
+.district-heading .district-panorama {
+  display:block; width:100%; height:clamp(7rem,19vw,13rem); border-radius:.7rem; margin-bottom:.75rem;
+}
+.world-investment-option { min-width:0; padding:.65rem; }
+.world-investment-option h4,.world-investment-option p { margin:.35rem 0; }

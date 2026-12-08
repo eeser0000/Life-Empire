@@ -1,13 +1,14 @@
+import {worldInvestments,worldModeActive,worldIncome,worldQuote,worldGate,worldInvest,worldTenders} from './world-investments.js?v=expanse1';
 import {settlePrestige} from './prestige.js?v=region1';
 import {RegionMap} from './region-map.js?v=region1';
-import {districtProjects,provinceDistricts} from './district-investments.js?v=detail1';
-import {constructInvestment,investmentQuote,investmentRestriction} from './investments.js?v=detail1';
+import {districtProjects,provinceDistricts} from './district-investments.js?v=expanse1';
+import {constructInvestment,investmentProjection,investmentQuote,investmentRestriction} from './investments.js?v=expanse1';
 import {holidayAt,monthlyBills,nextBillDay} from './economy-calendar.js?v=wave1';
 import {foodBudget} from './market-pulse.js?v=wave1';
 import {medals} from './arcade-wallet.js?v=arcade1';
 import {holdingImage} from './holding-art.js?v=detail1';
 import {installGame} from './install.js?v=app1';
-import {cityOffer,unlockProvince} from './city-offers.js?v=region1';
+import {cityOffer,unlockProvince} from './city-offers.js?v=expanse1';
 import {resolveBusinessOffer} from './operations.js?v=region1';
 import {levelFor,worldPhase} from './future.js?v=wave1';
 import {banks,quoteLoan} from './finance.js?v=wave1';
@@ -30,12 +31,20 @@ import {advanceClock,economy,priceAt} from './cycle.js?v=region1';
 import {Intro} from './intro.js?v=region1';
 import {boostFactor} from './finance.js?v=wave1';
 import {bids} from './growth.js?v=island1';
-import {Expansion} from './expansion.js?v=detail1';
-import {dayMs,nextDay,vehicles,cap,vipLevel,assetName,passportValid} from './economy.js?v=region1';
+import {Expansion} from './expansion.js?v=expanse1';
+import {dayMs,nextDay,vehicles,cap,vipLevel,assetName,passportValid} from './economy.js?v=expanse1';
 import {provinces} from './assets/provinces.js';
 import {photos,sports,starProgress,quoteFor} from './experiences.js';
 
 function Photo({tile,src:source,className='',lazy=false}) {
+  const expanse=/^expanse-(\d+)$/.exec(tile);
+  if(expanse){
+    const i=Number(expanse[1]);
+    return e('span',{className:'photo '+className,'aria-hidden':true,style:{
+      backgroundImage:'url(./assets/world-districts.webp)',backgroundSize:'400% 300%',
+      backgroundPosition:(i%4)*100/3+'% '+Math.floor(i/4)*50+'%',backgroundRepeat:'no-repeat',
+    }});
+  }
   const homeTile=/^home-original-(\d+)$/.exec(tile);
   const carTile=/^fiction-car-(\d+)$/.exec(tile);
   const stockCar=/^fleet-car-(\d+)$/.exec(tile);
@@ -374,24 +383,25 @@ if(['Kariyer','Banka','Holding','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat'
 }else if(page==='İhaleler'){
   const won=s.tenders||[];
   const categories=['Tümü','Yerel','Ticari','Kamu','Uluslararası','Premium'];
+  const levelGate=(v,b)=>b.playerLevel&&levelFor(v.xp).level<b.playerLevel?'Oyuncu seviyesi '+b.playerLevel+' gerekli':'';
   content=[
     e('div',{className:'finTabs',key:'bid-types'},categories.map(type=>e('button',{key:type,className:type===bidType?'selected':'',onClick:()=>BidType(type)},type))),
-    e('div',{className:'photo-grid'+(bidType==='Premium'?' premium-bids':''),key:'bids'},bids.filter(b=>(bidType==='Tümü'||b.type===bidType)&&b.name.toLocaleLowerCase('tr').includes(query.trim().toLocaleLowerCase('tr'))).sort((a,b)=>a.cost-b.cost).map(b=>{
+    e('div',{className:'photo-grid'+(bidType==='Premium'?' premium-bids':''),key:'bids'},[...bids,...worldTenders].filter(b=>(bidType==='Tümü'||b.type===bidType)&&b.name.toLocaleLowerCase('tr').includes(query.trim().toLocaleLowerCase('tr'))).sort((a,b)=>a.cost-b.cost).map(b=>{
       const {name,type,days,xp}=b;
-      const cost=priceAt(s.day,b.cost),reward=contractProfit(cost,priceAt(s.day,b.reward));
+      const cost=b.rate?b.cost:priceAt(s.day,b.cost),reward=b.rate?Math.round(cost*b.rate):contractProfit(cost,priceAt(s.day,b.reward));
       const bidKey=b.premium?name+' · '+city:name;
       const contract=won.find(item=>(item.key||item.name)===bidKey);
       const ready=contract&&s.day>=contract.due;
-      const gate=tenderGate(s,b)||passTender(s,b,city)||(s.xp<xp?xp+' XP gerekli':b.company&&!(s.companies||[]).length?'Şirket gerekli':b.passport&&!passportValid(s)?'Pasaport gerekli':'');
+      const gate=levelGate(s,b)||tenderGate(s,b)||passTender(s,b,city)||(s.xp<xp?xp+' XP gerekli':b.company&&!(s.companies||[]).length?'Şirket gerekli':b.passport&&!passportValid(s)?'Pasaport gerekli':'');
       const finished=(s.completedBids||[]).includes(bidKey);
       return e(PhotoCard,{key:name,title:name,tile:b.tile,cost,
-        description:type+' · '+(contract?Math.max(0,contract.due-s.day):days)+' gün · Vade ödemesi '+fmt((contract?.cost??cost)+(contract?.reward??reward))+' · Kâr '+fmt(contract?.reward??reward)+(b.premium?' · '+city:''),
+        description:type+' · '+(contract?Math.max(0,contract.due-s.day):days)+' gün · Vade ödemesi '+fmt((contract?.cost??cost)+(contract?.reward??reward))+' · Kâr '+fmt(contract?.reward??reward)+(b.rate?' (%'+Math.round(b.rate*100)+')':'')+(b.premium?' · '+city:''),
         button:finished?'Tahsil edildi':ready?'Bedeli tahsil et':contract?'Devam ediyor':gate||'Teklif ver',
         disabled:finished||Boolean(contract&&!ready)||Boolean(gate&&!contract),
         action:ready?()=>set(v=>v.tenders.some(t=>(t.key||t.name)===bidKey&&t.due<=v.day)?
           tally({...v,cash:v.cash+(contract.cost??cost)+(contract.reward??reward),wonIett:b.iett||v.wonIett,completedBids:[...(v.completedBids||[]),bidKey],
             tenders:v.tenders.filter(t=>(t.key||t.name)!==bidKey),xp:v.xp+3*boostFactor(v)},'earned',contract.reward??reward):v):
-          ()=>act(cost,v=>({...v,tenders:[...(v.tenders||[]),{name,key:bidKey,due:v.day+days,cost,reward,city}]}),null,v=>!v.tenders?.some(t=>(t.key||t.name)===bidKey)&&!v.completedBids?.includes(bidKey)&&!passTender(v,b,city))});
+          ()=>act(cost,v=>({...v,tenders:[...(v.tenders||[]),{name,key:bidKey,due:v.day+days,cost,reward,city}]}),null,v=>!v.tenders?.some(t=>(t.key||t.name)===bidKey)&&!v.completedBids?.includes(bidKey)&&!passTender(v,b,city)&&!levelGate(v,b)&&!tenderGate(v,b)&&(!b.xp||v.xp>=b.xp)&&(!b.company||v.companies?.length)&&(!b.passport||passportValid(v)))});
     })),
   ];
 }else if(page==='Türkiye Haritası'){
@@ -410,20 +420,22 @@ if(['Kariyer','Banka','Holding','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat'
   const backToCountry=()=>shows(photoCity);
   if(mapScreen==='district'&&district){
     const opportunities=districtProjects(district,photoCity);
+    const districtVisual=['İstanbul/Arnavutköy','İstanbul/Silivri','İstanbul/Sarıyer','İstanbul/Beşiktaş','Tekirdağ/Çorlu','Tekirdağ/Ergene','Konya/Çumra','Samsun/Bafra'].indexOf(photoCity+'/'+district.name);
     content=e('section',{key:'district-'+district.id,className:'district-screen map-arrival'},
       e('nav',{className:'district-route','aria-label':'Harita konumu'},
         btn('Türkiye haritası',backToCountry),btn('← '+photoCity+' ilçe haritası',()=>MapScreen('province'))),
       e('header',{className:'district-heading glass'},
+        districtVisual>=0&&e(Photo,{tile:'expanse-'+districtVisual,className:'district-panorama'}),
         e('small',null,photoCity),e('h2',null,district.name+' yatırımları'),
         e('p',null,district.population.toLocaleString('tr-TR')+' nüfus · '+opportunities.length+' proje'+(district.coastal?' · Kıyı ilçesi':''))),
       e('div',{className:'district-investment-grid'},opportunities.map(project=>{
         const cost=investmentQuote(s,project),gate=investmentRestriction(s,project,photoCity),owned=placed(s,project);
-        const gross=priceAt(s.day,project.income),materials=priceAt(s.day,project.materials);
+        const {gross,materials,net}=investmentProjection(s,project,cost);
         const status=owned?(owned.ready>s.day?'İnşaat · '+(owned.ready-s.day)+' gün kaldı':'Faaliyette'):(project.featured?'Yerel fırsat · ':'')+project.days+' gün inşaat';
         return e('article',{key:project.id,className:'district-investment glass'},
           project.tile&&e(Photo,{tile:project.tile,lazy:true}),
           e('small',null,project.category+' · '+status),e('h3',null,project.label),
-          e('dl',null,[['Kurulum',fmt(cost)],['Günlük brüt gelir',fmt(gross)],['Günlük malzeme gideri',fmt(materials)],['Tahmini günlük net',fmt(gross-materials)]]
+          e('dl',null,[['Kurulum',fmt(cost)],['Günlük brüt gelir',fmt(gross)],['Günlük malzeme gideri',fmt(materials)],['Tahmini günlük net',fmt(net)]]
             .map(([label,value])=>e('div',{key:label},e('dt',null,label),e('dd',null,value)))),
           e('button',{disabled:Boolean(owned||gate),onClick:()=>act(cost,v=>tally(constructInvestment(v,project,photoCity,cost),'investment',cost),null,v=>!placed(v,project)&&!investmentRestriction(v,project,photoCity))},owned?'Portföyünde':gate||'İnşa et'));
       })),
@@ -528,7 +540,24 @@ content=e('div',{className:'market-board'},
 }else if(page==='VIP Merkezi'){
   content=e(VipScreen,{s,set,Photo,founder});
 }else if(page==='Dünya'){
-  content=e('section',{className:'world-glass'},e(PlayerStats,{s,vip:founder?'∞':vipLevel(s)}));
+  content=e('section',{className:'world-glass'},e(PlayerStats,{s,vip:founder?'∞':vipLevel(s)}),
+    e('h2',null,'Uluslararası yatırımlar'),
+    e('div',{className:'district-investment-grid'},worldInvestments.map((region,index)=>e('section',{key:region.id,className:'district-investment glass'},
+      e(Photo,{tile:'expanse-'+(index+8),lazy:true}),e('h3',null,region.region),
+      ['permanent','seasonal'].map(mode=>{
+        const entry=s.worldInvestments?.[region.id]?.[mode];
+        const current=worldModeActive(entry,s.day)?entry:null;
+        const cost=worldQuote(region,mode,current?.level);
+        const gate=worldGate(s,region,mode);
+        return e('article',{key:mode,className:'modulecard world-investment-option'},
+          e('h4',null,region[mode]),
+          e('small',null,mode==='permanent'?'Kalıcı':current?Math.min(360,current.until-s.day)+' oyun günü kaldı':'360 oyun günü'),
+          current&&e('p',null,'Seviye '+current.level),
+          e('p',{className:'gain'},(current?'Günlük kazanç ':'Başlangıç günlük kazancı ')+fmt(worldIncome(region,mode,current?.level))),
+          e('button',{disabled:Boolean(gate)||(!founder&&s.cash<cost),onClick:()=>act(cost,v=>worldInvest(v,region,mode),null,
+            v=>!worldGate(v,region,mode)&&v.worldInvestments?.[region.id]?.[mode]===entry)},
+            gate||(current?'Yükselt · ':'Başlat · ')+fmt(cost)));
+      })))));
 }else if(page==='Oyun Kaynakları'){
   content=e(Resources,{s,set,restore,T,confirm:C,goAccount:()=>P('Kayıt ve Hesap',phoneMode)});
 }else if(page==='Hediye Kodu'){

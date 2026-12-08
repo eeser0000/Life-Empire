@@ -13,8 +13,8 @@ const offers=new Map(provinces.map(([code,city])=>{
  const plate=Number(code);
  const specialty=Object.keys(profiles).find(key=>profiles[key].includes(city))||'Tarım';
  const major=majors.includes(city);
- const price=city==='İstanbul'?0:(major?420:65)+plate*(major?8:3);
- return [city,{price:Math.round(price*800_000),xp:city==='İstanbul'?0:Math.round(price/5),specialty,categories:sectors[specialty],bonus:city==='İstanbul'?0:(major?8:5)+plate%4}];
+ const price=city==='İstanbul'?0:(major?110:30)+plate*(major?2:1);
+ return [city,{price:Math.round(price*1000),xp:city==='İstanbul'?0:Math.round(price/5),specialty,categories:sectors[specialty],bonus:city==='İstanbul'?0:(major?8:5)+plate%4}];
 }));
 export const cityOffer=city=>offers.get(city);
 export function cityProjectBonus(s,city,category){

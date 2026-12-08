@@ -1,5 +1,5 @@
 import {billingDay} from './economy-calendar.js?v=wave1';
-import {cityProjectBonus} from './city-offers.js?v=region1';
+import {cityProjectBonus} from './city-offers.js?v=expanse1';
 import {priceAt,isHolding} from './cycle.js?v=region1';
 import {tally} from './world.js?v=island1';
 
@@ -69,4 +69,4 @@ export function redeemWelcome(s,code){
  if(code.trim().toLocaleUpperCase('en-US')!==welcomeCode||s.redeemedCodes?.includes(welcomeCode))return s;
  return {...s,diamonds:s.diamonds+5,redeemedCodes:[...(s.redeemedCodes||[]),welcomeCode]};
 }
-export const projectPrice=(day,p,hardPrice,vip)=>priceAt(day,(p.name.includes('Metrobüs')?p.cost:p.cost*(p.cost>100000?4.5:2))*hardPrice(p)*(1-vip*.02));
+export const projectPrice=(day,p,hardPrice,vip)=>priceAt(day,p.cost*hardPrice(p)*(1-vip*.02));

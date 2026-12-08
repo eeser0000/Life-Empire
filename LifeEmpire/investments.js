@@ -2,9 +2,9 @@ import {diversifyProjects} from './holding-art.js?v=detail1';
 import {growthProjects,tiers} from './growth.js?v=island1';
 import {enterprise} from './future.js?v=wave1';
 import {projects} from './world.js?v=island1';
-import {isHolding} from './cycle.js?v=region1';
+import {economy,priceAt,isHolding} from './cycle.js?v=region1';
 import {hardPrice} from './balance.js';
-import {cityAllowed,fleetSpec,projectPrice} from './industry.js?v=district1';
+import {cityAllowed,fleetSpec,projectPrice} from './industry.js?v=expanse1';
 import {starterProjectFactor} from './pace.js?v=pace1';
 import {vipTier} from './finance.js?v=wave1';
 
@@ -55,7 +55,22 @@ export function investmentRestriction(s,p,city){
  if(p.license&&!s.licenses?.[p.license])return 'Belge gerekli';
  return '';
 }
+const paybackDays=p=>Math.max(1,Math.min(200-(p.days||0),p.reserve?Math.ceil(p.reserve/(p.extraction||1)):200));
+export function projectBaseGross(p){
+ const cost=p.baseInvestment??(p.invested||p.cost||0)/economy(Math.max(1,p.ready-(p.days||0))).inflation;
+ return Math.max(p.income,(p.materials||0)+Math.ceil(cost/paybackDays(p)));
+}
+export function investmentProjection(s,p,cost=investmentQuote(s,p)){
+ const materials=priceAt(s.day,p.materials||0);
+ const gross=Math.max(priceAt(s.day,p.income),materials+Math.ceil(cost/paybackDays(p)));
+ return {gross,materials,net:gross-materials};
+}
+export function starterBusinessBonus(s,p){
+ const bonus=p.starterBonusUntil??(p.ready+45);
+ return p.category==='Küçük işletme'&&s.day<bonus&&(p.starterBonusUntil!=null||(s.projects||[]).find(item=>item.category==='Küçük işletme')?.name===p.name)?1.5:1;
+}
 export function constructInvestment(s,p,city,cost){
- return {...s,projects:[...(s.projects||[]),{...p,city,cost,invested:cost,ready:s.day+(starterProjectFactor(s,p)<1?Math.min(2,p.days):p.days),
+ return {...s,projects:[...(s.projects||[]),{...p,city,cost,invested:cost,baseInvestment:cost/economy(s.day).inflation,
+  ...(starterProjectFactor(s,p)<1?{starterBonusUntil:s.day+47}:{}),ready:s.day+(starterProjectFactor(s,p)<1?Math.min(2,p.days):p.days),
   level:1,...(p.reserve?{remaining:p.reserve}:{})}],xp:s.xp+5};
 }

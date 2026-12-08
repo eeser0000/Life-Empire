@@ -1,3 +1,5 @@
+import {worldDailyIncome} from './world-investments.js?v=expanse1';
+import {projectBaseGross,starterBusinessBonus} from './investments.js?v=expanse1';
 import {prestigeFactor} from './prestige.js?v=region1';
 import {holidayFactor,announceHoliday} from './economy-calendar.js?v=wave1';
 import {projectEvent,reportBusinessEvents,settleMeals} from './market-pulse.js?v=wave1';
@@ -13,7 +15,7 @@ import {projectOperatingFactor,periodicTax} from './industry.js?v=district1';
 import {education,lifeEvents} from './future.js?v=wave1';
 import {dayDuration,jobCatalog,economy,priceAt,wageAt,nextOffer,jobGate,isHolding,} from './cycle.js?v=region1';
 import {runDirectors,settleTenders} from './operations.js?v=region1';
-import {investmentCatalog,investmentQuote,investmentRestriction,constructInvestment} from './investments.js?v=district1';
+import {investmentCatalog,investmentQuote,investmentRestriction,constructInvestment} from './investments.js?v=expanse1';
 import {mineDay,extraCourses} from './growth.js?v=island1';
 import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor,collectDefault} from './finance.js?v=wave1';
 import {projectIncome,worldDay,tally} from './world.js?v=island1';
@@ -227,9 +229,9 @@ export function nextDay(s){
         loans:v.loans.map(l=>l.id===loan.id?{...l,balance:l.balance+Math.ceil(l.balance*.015),lateAt:day}:l)};
     }
   }
-  const projects=(v.projects||[]).map(p=>p.ready<=day?mineDay(p):{project:p,income:0});
+  const projects=(v.projects||[]).map(p=>p.ready<=day?mineDay({...p,income:projectBaseGross(p)}):{project:p,income:0});
   const market=economy(day);
-  const production=projects.reduce((sum,{project,income})=>sum+Math.round(priceAt(day,projectIncome({...project,income}))*market.demand*projectOperatingFactor(v,project)
+  const production=projects.reduce((sum,{project,income})=>sum+Math.round(priceAt(day,projectIncome({...project,income}))*market.demand*starterBusinessBonus(v,project)*projectOperatingFactor(v,project)
     *prestigeFactor(v,day)*holidayFactor(day,project)*productionFactor(v,project)*laborFactor(project)*(projectEvent(project,day)?.rate||1)
     *((v.research?.automation??Infinity)<=day?1.12:1)
     *((v.research?.soil??Infinity)<=day&&['Tarım','Hayvancılık'].includes(project.category)?1.18:1)
@@ -252,7 +254,7 @@ export function nextDay(s){
     if(age>0&&age%30===0)rentIncome+=Math.round(revised*rentFactor(v,a));
     return {...a,rentStarted:began,monthlyRent:revised};
   });
-  const income=production+rentIncome
+  const income=production+rentIncome+worldDailyIncome(v)
     +v.sites.reduce((sum,count,i)=>sum+count*priceAt(day,[390,1850,1300][i]),0);
   v={...v,assets,messages:[...rentNews,...v.messages].slice(0,50),projects:projects.map(item=>item.project)};
   v={...v,cash:Math.max(0,v.cash+income),liabilities:(v.liabilities||0)+Math.max(0,-(v.cash+income)),lastIncome:income,

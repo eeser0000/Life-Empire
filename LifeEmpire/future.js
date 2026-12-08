@@ -21,8 +21,8 @@ export const education=[
  ['logistics','Depo ve stok yönetimi',116000,11],
 ];
 export const businessStages=[
- ['Mahalle işletmesi',140000,0,0],['Kurumsal şirket',950000,140,60],
- ['Plaza',9500000,450,150],['Holding',85000000,1100,320],
+ ['Mahalle işletmesi',140000,0,0],['Kurumsal şirket',320000,140,60],
+ ['Plaza',1500000,450,150],['Holding',6500000,650,140],
 ];
 export const research=[
  ['automation','Üretim otomasyonu',14000000,32,'İşletme üretim gelirine %12 katkı'],

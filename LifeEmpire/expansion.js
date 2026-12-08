@@ -1,15 +1,15 @@
 import {Prestige} from './prestige-ui.js?v=region1';
 import {credentialBenefits,fareFactor,rentFactor} from './credentials.js?v=wave1';
-import {extraDomesticRoutes} from './city-offers.js?v=region1';
+import {extraDomesticRoutes} from './city-offers.js?v=expanse1';
 import {cityPhoto} from './cities.js?v=city1';
-import {investmentCatalog,investmentQuote,investmentRestriction,constructInvestment} from './investments.js?v=detail1';
+import {investmentCatalog,projectBaseGross,investmentProjection,investmentQuote,investmentRestriction,constructInvestment} from './investments.js?v=expanse1';
 import {canBookTravel,cyprusArea,southCyprus,leaveDecision,cyprusStops,mileBalance,mileFare} from './miles.js?v=island1';
 import {vipPacks} from './vip.js?v=vip1';
 import {starterWageMultiplier,starterProjectFactor,firstCompanyCost} from './pace.js?v=pace1';
 import {megaProjects,megaGate,startMega} from './mega.js?v=glass1';
 import {courseDiscount,cityDevelopment,cityIncomeBonus,fleetSpec} from './industry.js?v=district1';
 import {executiveAssignment,completeAssignment,driveVehicle,kaskoPremium} from './executive.js?v=wave1';
-import {businessStages,research} from './future.js?v=wave1';
+import {businessStages,research} from './future.js?v=expanse1';
 import React from 'https://esm.sh/react@18.3.1';
 import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip,playerWage} from './economy.js?v=region1';
 import {tripModes,tally} from './world.js?v=island1';
@@ -284,9 +284,9 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
         const price=investmentCost(p);
         const fleet=fleetSpec(p);
         return itemPhoto(Card,p.name,p.tile,price,
-          own?(own.ready>s.day?'Kalan '+(own.ready-s.day)+' gün':'Faaliyette')+' · '+cash(priceAt(s.day,p.income))+' / gün':
-          (starterProjectFactor(s,p)<1?Math.min(2,p.days):p.days)+' gün inşaat · '+cash(priceAt(s.day,p.income))+' brüt / gün'+(fleet?' · '+fleet.label+' satın alınmadan gelir yok':'')
-          +(p.materials?' · '+cash(priceAt(s.day,p.materials))+' malzeme / gün':'')+(p.reserve?' · '+p.reserve+' ton rezerv':''),
+          own?(own.ready>s.day?'Kalan '+(own.ready-s.day)+' gün':'Faaliyette')+' · '+cash(priceAt(s.day,projectBaseGross(own)))+' brüt / gün':
+          (starterProjectFactor(s,p)<1?Math.min(2,p.days):p.days)+' gün inşaat · '+cash(investmentProjection(s,p,price).gross)+' brüt / gün'+(fleet?' · '+fleet.label+' satın alınmadan gelir yok':'')
+          +(p.materials?' · '+cash(priceAt(s.day,p.materials))+' malzeme / gün':'')+(p.reserve?' · '+p.reserve+' ton rezerv':'')+(starterProjectFactor(s,p)<1?' · İlk 45 gün %50 satış bonusu':''),
           own?'Portföyünde':!allowed?restriction:'İnşa et',
           ()=>act(price,v=>constructInvestment(v,p,photoCity,price),null,v=>!investmentRestriction(v,p,photoCity)&&!v.projects?.some(item=>(item.city||'İstanbul')===photoCity&&item.name===p.name)),Boolean(own)||!allowed);
       })),
