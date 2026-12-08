@@ -31,7 +31,7 @@ export function holidayFactor(day,p){
  return holidayDemand(p)?holiday?.bonus??1:1;
 }
 export function holidayDescription(holiday){
- if(holiday===publicHoliday)return 'Bugün işletmeler ve vardiyalar kapalı. Satış geliri ve vardiya ücreti yok.';
+ if(holiday===publicHoliday)return 'Bugün işletmeler kapalı. Satış ve üretim geliri yok.';
  if(holiday===newYear)return 'Perakende, hizmet, ulaşım ve lojistikte günlük net kazanç %80 artar. Yarın resmî tatil.';
  return holiday.duration+' gün boyunca uygun sektörlerde talep %'+Math.round((holiday.bonus-1)*100)+' artar.';
 }

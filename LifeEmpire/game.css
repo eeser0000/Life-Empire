@@ -1335,3 +1335,11 @@ select { color:var(--text); background:#0c263d; border:1px solid var(--edge); bo
 .district-investment .district-business-photo { min-height:0; aspect-ratio:5 / 4; }
 .calendar-event { display:grid; gap:.25rem; max-width:min(23rem,100%); margin-bottom:.55rem; }
 .calendar-event small { line-height:1.3; font-weight:500; }
+
+.launch-panel { display:grid; gap:.75rem; }
+.launch-panel h2,.launch-panel p { margin:.2rem 0; }
+.starter-overlay { position:absolute; inset:var(--module-inset,0); z-index:12; overflow:auto; padding:clamp(.75rem,2vw,1.5rem); background:#091d36f2; }
+.starter-heading { margin-bottom:1rem; }
+.starter-heading h2,.starter-heading p { margin:.35rem 0; }
+.scene:has(.starter-overlay) { position:relative; }
+.scene > .confirmbox { z-index:20; }

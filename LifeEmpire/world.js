@@ -1,4 +1,5 @@
-import {holidayAt,holidayFactor,officialClosure} from './economy-calendar.js?v=newyear1';
+import {advertisedIncome,businessDays} from './business-launch.js?v=launch1';
+import {holidayAt,holidayFactor,officialClosure} from './economy-calendar.js?v=launch1';
 import {coaches} from './clubs.js?v=clubs2';
 import {economy,priceAt} from './cycle.js?v=region1';
 export const ledgerKeys=['spent','investment','vacation','flight','sea','earned'];
@@ -30,14 +31,14 @@ export const achievements=[
  ['bonus-fleet','Filo Amiri','Bir tesiste en az 3 filo aracı çalıştır',12,s=>(s.projects||[]).some(p=>p.ready<=s.day&&Object.values(p.fleet||{}).reduce((a,b)=>a+b,0)>=3)],
  ['bonus-city','Şehir Mimarı','Bir şehirde 3 tesisi ikinci seviyeye çıkar',20,s=>Object.values((s.projects||[]).filter(p=>p.level>=2&&p.ready<=s.day).reduce((counts,p)=>{const city=p.city||'İstanbul';return {...counts,[city]:(counts[city]||0)+1}},{})).some(n=>n>=3)],
  ['bonus-mega','Mega Proje Öncüsü','İnşaatı tamamlanmış bir mega proje işlet',30,s=>(s.projects||[]).some(p=>p.category==='Mega proje'&&p.ready<=s.day)],
- ['firstShift','İlk Vardiya','1 vardiya tamamla',3,s=>(s.shifts||0)>=1],
+ ['firstShift','İlk İşletme Günü','İşletmeni 1 gün çalıştır',3,s=>businessDays(s)>=1],
  ['fitness','Düzenli Sporcu','10 antrenman tamamla',5,s=>(s.assets||[]).filter(a=>a.page==='Spor').length>=10],
  ['founder','Kurucu','İlk şirketini kur',6,s=>(s.companies||[]).length>=1],
  ['investor','Yatırımcı','3 proje tamamla',7,s=>(s.projects||[]).filter(p=>p.ready<=s.day).length>=3],
  ['traveler','Gezgin','5.000 km seyahat et',7,s=>(s.travel?.km||0)>=5000],
  ['titleRace','Kulüp Başkanı','Bir lig sezonu tamamla',10,s=>Object.values(s.clubs||{}).some(c=>c.season>=2)],
  ['leader','Lider','250 XP kazan',10,s=>s.xp>=250],
- ['seasoned','Kıdemli Çalışan','60 vardiya tamamla',12,s=>(s.shifts||0)>=60],
+ ['seasoned','Deneyimli İşletmeci','İşletmeni 60 gün çalıştır',12,s=>businessDays(s)>=60],
  ['academy','Akademi Mezunu','5 farklı belge edin',14,s=>Object.values(s.licenses||{}).filter(Boolean).length>=5],
  ['landlord','Mülk Yöneticisi','3 mülkü aktif kiraya ver',16,s=>(s.assets||[]).filter(a=>a.page==='Emlak'&&a.rented!==false).length>=3],
  ['globetrotter','Kıtalar Arası','25.000 km seyahat et',20,s=>(s.travel?.km||0)>=25000],
@@ -68,7 +69,7 @@ export function companyGross(c){
  return Math.round(920*(1+(c.staff?.worker||0)*.12+(c.staff?.manager||0)*.22+(c.staff?.director||0)*.36));
 }
 export const riskGrade=(day,i,salt)=>((day*113+i*71+salt*103)**2+day*29+i*13)%997;
-export function worldDay(s){
+export function worldDay(s,marketing=0){
  const messages=[];
  let gain=0,charge=0;
  const closed=officialClosure(s.day);
@@ -80,14 +81,15 @@ export function worldDay(s){
    const materials=Math.ceil(revenue*.19);
    const premium=c.insured?78:0;
    const bonus=newYear?Math.round(Math.max(0,revenue-wage-materials-premium)*(holidayFactor(s.day,{category:c.category||'Küçük işletme'})-1)):0;
-   gain+=revenue+bonus; charge+=wage+materials+premium;
+   const adGain=advertisedIncome(revenue+bonus-wage-materials-premium,marketing)-(revenue+bonus-wage-materials-premium);
+   gain+=revenue+bonus+adGain; charge+=wage+materials+premium;
    const roll=riskGrade(s.day,i+1,23);
    const issue=roll<Math.max(9,44-(c.staff?.manager||0)*11)?'İş kazası':
      roll>Math.min(990,946+(c.staff?.director||0)*18)?'Hırsızlık':'';
    const fee=issue?(c.insured?120:c.protected?350:1780):0;
    charge+=fee;
    if(issue)messages.push(c.name+' · '+issue+' · '+fee+' ₺');
-   return {...c,lastRevenue:revenue+bonus,lastPayroll:wage,lastMaterials:materials,lastPremium:premium,lastIncident:issue||c.lastIncident};
+   return {...c,lastRevenue:revenue+bonus+adGain,lastPayroll:wage,lastMaterials:materials,lastPremium:premium,lastIncident:issue||c.lastIncident};
  });
  for(const [i,a] of (s.assets||[]).entries()){
    if(a.page==='Emlak'&&riskGrade(s.day,i+2,61)<28){

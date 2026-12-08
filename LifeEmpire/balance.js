@@ -1,3 +1,4 @@
+import {businessDays} from './business-launch.js?v=launch1';
 export const businessFees={company:65000,brand:42500,holding:380000};
 export const hardPrice=({tier=0,reserve,foreign})=>foreign?2.35:reserve?2.15:[1.7,2.15,2.3,2.65][tier]||2.15;
 export const holdingEligible=s=>Boolean(s.holding);
@@ -11,7 +12,7 @@ export function mealEffects(s,meal){
 }
 export function tenderGate(s,b){
  if(!s.brand)return 'Marka tescili gerekli';
- if((s.shifts||0)<45)return '45 vardiya deneyimi gerekli';
+ if(businessDays(s)<45)return '45 işletme günü gerekli';
  if((b.type==='Kamu'||b.type==='Uluslararası')&&!holdingEligible(s))return 'Holding gerekli';
  return '';
 }
@@ -19,7 +20,7 @@ export function economyNews(s,clock){
  const period=Math.floor(clock/20000);
  const headlines=[
   ['Piyasa bülteni','Bankalar ve şirketler yeni oyun günü bilançolarını hazırlıyor.'],
-  ['İş gücü','Son vardiya ücreti '+(s.lastWage||0).toLocaleString('tr-TR')+' ₺. Yeni meslekler deneyim ve belge istiyor.'],
+  ['İşletme gelişimi',businessDays(s)+' işletme günü tamamlandı. Eğitim belgeleri yatırım gelirini artırabilir.'],
   ['Yatırım masası','Son günlük işletme sonucu '+(s.lastIncome||0).toLocaleString('tr-TR')+' ₺.'],
   ['Ulaşım ve ticaret','Kamu ihaleleri ve büyük üretim tesislerinde Holding şartı uygulanıyor.'],
  ];

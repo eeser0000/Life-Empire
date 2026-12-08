@@ -1,25 +1,25 @@
-import {officialClosure} from './economy-calendar.js?v=newyear1';
+import {businessDays} from './business-launch.js?v=launch1';
 import {Prestige} from './prestige-ui.js?v=region1';
-import {credentialBenefits,fareFactor,rentFactor} from './credentials.js?v=wave1';
+import {investmentCredentialText,credentialBenefits,fareFactor,rentFactor} from './credentials.js?v=launch1';
 import {extraDomesticRoutes} from './city-offers.js?v=expanse1';
 import {cityPhoto} from './cities.js?v=city1';
 import {investmentCatalog,projectBaseGross,investmentProjection,investmentQuote,investmentRestriction,constructInvestment} from './investments.js?v=expanse1';
-import {canBookTravel,cyprusArea,southCyprus,leaveDecision,cyprusStops,mileBalance,mileFare} from './miles.js?v=island1';
+import {canBookTravel,cyprusArea,southCyprus,cyprusStops,mileBalance,mileFare} from './miles.js?v=island1';
 import {vipPacks} from './vip.js?v=vip1';
-import {starterWageMultiplier,starterProjectFactor,firstCompanyCost} from './pace.js?v=pace1';
+import {starterProjectFactor,firstCompanyCost} from './pace.js?v=pace1';
 import {megaProjects,megaGate,startMega} from './mega.js?v=glass1';
 import {courseDiscount,cityDevelopment,cityIncomeBonus,fleetSpec} from './industry.js?v=district1';
-import {executiveAssignment,completeAssignment,driveVehicle,kaskoPremium} from './executive.js?v=wave1';
+import {driveVehicle,kaskoPremium} from './executive.js?v=wave1';
 import {businessStages,research} from './future.js?v=expanse1';
 import React from 'https://esm.sh/react@18.3.1';
-import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip,playerWage} from './economy.js?v=newyear1';
+import {vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,cap,passportValid,studyPhotos} from './economy.js?v=launch1';
 import {tripModes,tally} from './world.js?v=island1';
 import {bundles} from './finance.js?v=wave1';
 import {inventoryRemaining} from './growth.js?v=island1';
-import {economy,priceAt,wageAt,jobGate,holdingGate,isHolding} from './cycle.js?v=region1';
+import {economy,priceAt,holdingGate,isHolding} from './cycle.js?v=launch1';
 import {musicTracks} from './audio.js?v=industry1';
 import {Bank} from './bank.js?v=wave1';
-import {Companies,ProjectLedger,ClubOperations,ClubCrest} from './world-ui.js?v=region1';
+import {Companies,ProjectLedger,ClubOperations,ClubCrest} from './world-ui.js?v=launch1';
 const e=React.createElement;
 const number=n=>Math.round(n).toLocaleString('tr-TR');
 const cash=n=>number(n)+' ₺';
@@ -36,13 +36,12 @@ function itemPhoto(Card,title,tile,cost,description,label,action,disabled=false)
   return e(Card,{key:title,title,tile,cost,description,button:label,action,disabled});
 }
 const settings=[
- ['autoShift','Otomatik vardiya','Yeni gün başladığında enerji yeterliyse otomatik çalış.'],
  ['autoPay','Otomatik kredi ödemesi','Taksit günü geldiğinde yeterli nakit varsa öde.'],
  ['reduceMotion','Hareketi azalt','Geçiş animasyonlarını azalt.'],
  ['quiet','Bildirim işaretini gizle','Üst paneldeki bildirim sayacını gizle.'],
 ];
 export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen,open,sound,founder,holdingFocus,holdingCategory,audioSettings,photoCity}){
-  const [careerFilter,CareerFilter]=React.useState('Uygun işler'),[shopCategory,ShopCategory]=React.useState('Oyun içi');
+  const [shopCategory,ShopCategory]=React.useState('Oyun içi');
   const [settingsPane,SettingsPane]=React.useState('Hesap ve kayıt');
   const [vehicleTab,VehicleTab]=React.useState('car');
   const [filter,Filter]=React.useState('Tümü');
@@ -58,43 +57,6 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
   const has=(p,name)=>assets.some(a=>a.page===p&&a.name===name);
   const buy=(name,cost,extra={})=>act(cost,v=>({...v,xp:v.xp+2,assets:[...(v.assets||[]),{name,page,day:v.day,cost,...extra}]}));
   const title=(name,description)=>note(name,description);
-  if(page==='Kariyer'){
-    const selected=s.job??0, market=economy(s.day);
-    const shift=careers[selected]||careers[0];
-    const offer=s.offer&&careers[s.offer.job];
-    const salary=playerWage(s,shift);
-    const owner=isHolding(s);
-    const mission=executiveAssignment(s);
-    return [
-      metrics(['Görev',owner?'Holding Patronu':s.resigned?'İş arıyor':shift[0]],['Bugünkü ücret',owner||s.resigned?'—':cash(salary)],['Tamamlanan vardiya',number(s.shifts||0)],
-        ['Ekonomi',market.crisis?'Kriz':'Normal'],['Yeni ücret güncellemesi',market.nextReview+'. gün']),
-      mission&&note('Yönetici görevi · '+mission.destination,
-        'Bugünkü iş ziyareti · ' + cash(mission.fee)+' görev geliri · +'+mission.xp+' XP',
-        button(s.executiveAt===s.day?'Ziyaret tamamlandı':'İş ziyaretine git',()=>C({
-          title:'İş ziyareti · '+mission.destination,art:'club-15',description:'Günlük yönetici ziyareti tamamlanacak.',
-          confirmLabel:'Ziyareti tamamla',run:()=>{set(v=>completeAssignment(v,s.day));C(null)}
-        }),s.executiveAt===s.day)),
-      offer&&!jobGate(s,offer)&&note('Yeni iş teklifi',offer[0]+' · '+cash(playerWage(s,offer))+' / vardiya',
-        button('Teklifi kabul et',()=>set(v=>({...v,job:v.offer.job,offer:null,resigned:false})))),
-      !owner&&starterWageMultiplier(s)>1&&note('Başlangıç vardiya desteği','İlk 18 vardiyada azalan ek ödeme. Şu an +%'+Math.round((starterWageMultiplier(s)-1)*100)+'.'),
-      !owner&&!s.resigned&&note('Vardiya',s.lastShift===s.day?'Bugünkü vardiya tamamlandı.':
-        market.crisis?
-        'Kriz nedeniyle ücret teklifi %18 daha düşük.':'Otomatik vardiya yeni gün başında çalışır.',
-      e('div',{className:'exp-buttons'},
-        button(s.autoShift===false?'Otomatiği aç':'Otomatiği kapat',()=>set(v=>({...v,autoShift:v.autoShift===false}))),
-        button(officialClosure(s.day)?'Resmî tatil':'Bugün çalış',()=>set(workShift),officialClosure(s.day)||s.lastShift===s.day||Boolean(jobGate(s,shift))))),
-      !owner&&!s.resigned&&Boolean(s.companies?.length)&&note('İstifa','Şirket yönetimine odaklan. Sonradan yeniden bir meslek seçebilirsin.',button('İstifa et',()=>C({description:'Maaşlı görevinden ayrılacaksın.',confirmLabel:'İstifayı onayla',run:()=>{set(v=>({...v,resigned:true,offer:null}));C(null)}}))),
-      !owner&&e('div',{className:'finTabs',key:'job-filters'},['Uygun işler','Tüm meslekler'].map(name=>e('button',{key:name,className:careerFilter===name?'selected':'',onClick:()=>CareerFilter(name)},name))),
-      !owner&&grid(careers.map((job,i)=>({job,i})).filter(({job,i})=>careerFilter==='Tüm meslekler'||i===selected||!jobGate(s,job)).sort((a,b)=>a.job[2]-b.job[2]).map(({job,i})=>{
-        const [name,xp,,,visual,experience]=job;
-        const gate=jobGate(s,job);
-        return e(Card,{key:name,title:name,tile:typeof visual==='number'?'career-'+visual:visual,cost:playerWage(s,job),costLabel:' / vardiya',
-          description:xp+' XP · '+experience+' vardiya deneyimi'+(job[6]?' · '+[job[6]].flat().map(id=>courses.find(course=>course.id===id)?.name||id).join(', '):''),
-          button:i===selected&&!s.resigned?'Aktif görev':gate||'Göreve geç',disabled:(i===selected&&!s.resigned)||Boolean(gate),
-          action:()=>set(v=>jobGate(v,job)?v:{...v,job:i,offer:null,resigned:false})});
-      })),
-    ];
-  }
   if(page==='Araçlar'||page==='Emlak'){
     const housing=page==='Emlak';
     const catalog=housing?properties:vehicles.filter(v=>(v[4]||'car')===vehicleTab);
@@ -142,6 +104,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
           e(Photo,{tile:studyPhotos.includes(course.id)?'study-'+studyPhotos.indexOf(course.id):course.photo,lazy:true}),e('h3',null,course.name),
           e('p',null,course.days+' gün · '+cash(cost)+(courseDiscount(s,course.id)<1?' · Taksi indirimi %50':'')),
           credentialBenefits[course.id]&&e('p',{className:'gain'},(licensed?'Aktif bonus · ':'Belge bonusu · ')+credentialBenefits[course.id]),
+          investmentCredentialText(course.id)&&e('p',{className:'gain'},investmentCredentialText(course.id)),
           licensed?e('strong',{className:'gain'},'Belge alındı'):!enrolled?
           button('Eğitime kaydol',()=>act(cost,v=>({...v,enrollments:{...v.enrollments,[course.id]:v.day+course.days}}))):
           s.day<enrolled?e('p',null,'Eğitimin bitmesine '+(enrolled-s.day)+' gün kaldı'):
@@ -175,13 +138,11 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
     rows.sort((a,b)=>sort==='price'?a.cost-b.cost:sort==='name'?a.city.localeCompare(b.city,'tr'):a.km-b.km);
     const selected=rows.find(item=>item.city===route);
     const booked=s.lastTravel===s.day;
-    const employed=Boolean(!isHolding(s)&&!s.resigned&&s.shifts&&(s.unemployedUntil||0)<=s.day);
-    const needsLeave=employed&&(s.leaveUntil||0)<s.day;
-    const income=employed?wageAt(s.day,(careers[s.job??0]||careers[0])[2]):0;
+    const income=s.lastIncome||0;
     function applyVisa(item){
       const minimum=priceAt(s.day,Math.max(1800,Math.round(item.cost/5)));
-      if(Math.max(income,isHolding(s)?s.lastIncome||0:0)<minimum){
-        C({description:'Oyun içi vize başvurusu reddedildi. Günlük ücretin en az '+cash(minimum)+' olmalı.',
+      if(income<minimum){
+        C({description:'Oyun içi vize başvurusu reddedildi. Günlük işletme gelirin en az '+cash(minimum)+' olmalı.',
           confirmLabel:'Anladım',run:()=>C(null)});
         return;
       }
@@ -190,12 +151,6 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
     }
     function book(item,useMiles=false){
       if(!canBookTravel(s,item,mode,useMiles,s.day))return;
-      if(needsLeave){
-        if(s.leaveDeniedOn===s.day){T('Bugünkü izin talebin reddedildi. Yarın tekrar başvurabilirsin.');return}
-        C({title:'Seyahat izni',art:'club-12',description:item.city+' seyahati için işverenden izin gerekiyor. 14 oyun gününde 4 seyahat iş sözleşmeni sona erdirir.',
-          confirmLabel:'Bir günlük izin iste',run:()=>{const approved=leaveDecision(s);set(v=>v.day!==s.day?v:approved?{...v,leaveUntil:v.day}:{...v,leaveDeniedOn:v.day});C(null);T(approved?'Seyahat izni onaylandı':'İşveren bugün izin vermedi')}});
-        return;
-      }
       const debit=useMiles?mileFare(item,mode):0;
       const paid=useMiles?0:item.cost;
       act(paid,v=>{
@@ -206,8 +161,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
             cities:[...new Set([...(old.cities||old.recent?.map(t=>t.city)||[]),item.city])],countries:[...new Set([...(old.countries||old.recent?.map(t=>t.country).filter(Boolean)||[]),item.country])],
             flights:(old.flights??old.recent?.filter(t=>t.mode==='Uçak').length??0)+(mode==='air'?1:0),milesEarned:(old.milesEarned??old.miles)+(useMiles?0:item.miles),
             recent:[{city:item.city,km:item.km,cost:paid,milesSpent:debit,day:v.day,country:item.country,mode:method.label},...(old.recent||[])].slice(0,8)}};
-        const employeeTrip=workTrip(trip,old.recent||[]);
-        return mode==='road'?employeeTrip:tally(employeeTrip,mode==='air'?'flight':'sea',item.miles);
+        return mode==='road'?trip:tally(trip,mode==='air'?'flight':'sea',item.miles);
       },null,v=>canBookTravel(v,item,mode,useMiles,s.day));
     }
     return [
@@ -238,7 +192,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
     const stage=holding?3:(s.businessStage??((s.companies||[]).length?0:-1));
     const next=businessStages[stage+1];
     const group=businessStages[Math.max(0,stage)][0];
-    const reason=next&&(s.xp<next[2]?next[2]+' XP gerekli':(s.shifts||0)<next[3]?next[3]+' vardiya gerekli':
+    const reason=next&&(s.xp<next[2]?next[2]+' XP gerekli':businessDays(s)<next[3]?next[3]+' işletme günü gerekli':
        stage===2?(photoCity!=='İstanbul'?'Holding merkezi İstanbul’da kurulabilir':gate):stage>=0&&!s.brand?'Marka tescili gerekli':'');
     const categories=['Tümü',...new Set(expanded.map(item=>item.category).filter(Boolean))];
     const investmentCost=p=>investmentQuote(s,p);
@@ -251,7 +205,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
       holdingPane==='Genel Bakış'&&e('ol',{className:'holding-roadmap',key:'roadmap'},businessStages.map(([name,cost,xp,shifts],i)=>
         e('li',{key:name,'data-stage':i===stage?'current':i<stage?'complete':'locked'},
           e('span',null,'0'+(i+1)),e('strong',null,name),
-          e('small',null,i<=stage?'Kazanıldı':cash(priceAt(s.day,i===0?firstCompanyCost(s):cost))+' · '+xp+' XP · '+shifts+' vardiya')))),
+          e('small',null,i<=stage?'Kazanıldı':cash(priceAt(s.day,i===0?firstCompanyCost(s):cost))+' · '+xp+' XP · '+shifts+' işletme günü')))),
       holdingPane==='Prestij Ligi'&&e(Prestige,{key:'prestige',s,set,C}),
       holdingPane==='Şirketler'&&e(Companies,{key:'companies-panel',s,set,act,T,Photo,photoCity}),
       holdingPane==='Genel Bakış'&&e('div',{className:'holding-dashboard',key:'holding-dashboard'},e(Photo,{tile:'club-15'}),note(stage<0?'İşletme kurulmadı':group,
@@ -353,7 +307,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
           button('4 elmas',()=>redeem(4,v=>({...v,enrollments:Object.fromEntries(Object.entries(v.enrollments||{}).map(([k,day])=>[k,day>v.day?day-1:day]))})),
             !Object.values(s.enrollments||{}).some(day=>day>s.day))),
       ]),
-      title('Gelişim paketleri',s.boost?.until>Date.now()?'Aktif XP çarpanı ×'+s.boost.factor:'Gelişim paketleri belirtilen süre boyunca işlem ve vardiya XP’sini çarpar.'),
+      title('Gelişim paketleri',s.boost?.until>Date.now()?'Aktif XP çarpanı ×'+s.boost.factor:'Gelişim paketleri belirtilen süre boyunca işlem XP’sini çarpar.'),
       grid(boosts.map(([minutes,factor,price])=>e('article',{className:'modulecard',key:minutes+'-'+factor},
         e(Photo,{tile:'store-4'}),e('h3',null,minutes+' dakika ×'+factor+' XP'),
         button(price+' elmas',()=>redeem(price,v=>({...v,boost:{until:Date.now()+minutes*60000,factor}})),

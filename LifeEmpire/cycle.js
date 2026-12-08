@@ -1,3 +1,4 @@
+import {businessDays} from './business-launch.js?v=launch1';
 import {worldPhase} from './future.js?v=wave1';
 export const cycleDays=180;
 export const dayDuration=60_000;
@@ -57,15 +58,15 @@ export function advanceClock(s,now,offline,step,idleSince){
  const overdue=Math.floor((now-s.nextDayAt)/dayDuration)+1;
  const maximum=offline?Math.floor(limit/dayDuration):4;
  const count=Math.max(0,Math.min(maximum,overdue,Math.floor((cutoff-s.nextDayAt)/dayDuration)+1));
- for(let n=0;n<count;n++)current=step(current);
+ for(let n=0;n<count;n++)current=step(current,s.nextDayAt+n*dayDuration);
  const nextDayAt=overdue>count?now+dayDuration:s.nextDayAt+count*dayDuration;
  return {...current,nextDayAt,...(offline?{lastOfflineDays:count}:{})};
 }
 export function holdingGate(s){
  if(s.xp<260)return '260 XP gerekli';
- if((s.shifts||0)<85)return '85 vardiya deneyimi gerekli';
+ if(businessDays(s)<85)return '85 işletme günü gerekli';
  if(!s.brand)return 'Marka tescili gerekli';
- if(!(s.companies||[]).some(c=>(c.city||'İstanbul')==='İstanbul'))return 'İstanbul’da merkez şirketi kur';
+ if(!s.starterBusiness&&!(s.companies||[]).some(c=>(c.city||'İstanbul')==='İstanbul'))return 'İstanbul’da merkez şirketi kur';
  const active=(s.projects||[]).filter(p=>p.ready<=s.day);
  if(!active.some(p=>p.tier>=2||p.category==='Plaza'||/Plaza|İş Merkezleri/.test(p.name)))return 'Faaliyette bir kurumsal plaza gerekli';
  if(active.length<3)return 'En az 3 faal yatırım gerekli';

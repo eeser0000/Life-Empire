@@ -10,7 +10,7 @@ import {businessFees} from './balance.js';
 import {economy,priceAt} from './cycle.js?v=region1';
 import React from 'https://esm.sh/react@18.3.1';
 import {inventoryRemaining} from './growth.js?v=island1';
-import {leadership,achievements,achievementPoints,achievementXp,roles,monthlyPayroll,companyGross,projectIncome,upgradePrice,transfers,tally} from './world.js?v=island1';
+import {leadership,achievements,achievementPoints,achievementXp,roles,monthlyPayroll,companyGross,projectIncome,upgradePrice,transfers,tally} from './world.js?v=launch1';
 const e=React.createElement;
 const num=n=>Math.round(n).toLocaleString('tr-TR');
 const price=n=>num(n)+' ₺';

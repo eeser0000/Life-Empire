@@ -1,6 +1,6 @@
 import {economy} from './cycle.js';
 export const photos = {
-  'Ana Sayfa': 33, 'Yaşam': 30, 'Kariyer': 28, 'Şirketlerim': 26, 'Yatırımlar': 35,
+  'Ana Sayfa': 33, 'Yaşam': 30, 'Reklam Ver': 28, 'Devam Eden İnşaatlar': 26, 'Şirketlerim': 26, 'Yatırımlar': 35,
   'Emlak': 25, 'Araçlar': 17, 'Eğitim & Ehliyet': 29, 'Seyahat': 22,
   'Türkiye Haritası': 21, 'Telefon': 8, 'Ayarlar': 31, 'Banka': 18, 'Borsa': 19,
   'Market': 20, 'Spor': 12, 'Kulüpler': 15, 'İhaleler': 23, 'Dünya': 24,

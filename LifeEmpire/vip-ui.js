@@ -12,7 +12,7 @@ export function VipScreen({s,set,Photo,founder}){
    const level=index+1,claimed=s.vipClaimed?.includes(level);
    return e('article',{className:'modulecard vip-level',key:threshold,'data-active':level===active},
      e('h3',null,'VIP '+level+' · '+vipNames[index]),e('small',null,threshold+' puan'),
-     e('p',null,'%'+(level*2)+' tesis ve yurt dışı bilet indirimi · +%'+level+' vardiya ücreti'),
+     e('p',null,'%'+(level*2)+' tesis ve yurt dışı bilet indirimi'),
      e('p',null,'7 oyun gününde '+(2+Math.floor(level/2))+' elmas'),
      e('button',{disabled:level>active||claimed,onClick:()=>set(v=>claimVip(v,level))},claimed?'Ödül alındı':'Seviye ödülü · '+vipWelcome(level)+' elmas'));
   })),

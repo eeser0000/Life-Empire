@@ -1,40 +1,41 @@
+import {startingBusinesses,prepareBusinessStart,startBusiness,adChannels,adPrice,activeAd,launchAd,workInProgress,rushProjects,rushUnit} from './business-launch.js?v=launch1';
 import {worldInvestments,worldModeActive,worldIncome,worldQuote,worldGate,worldInvest,worldTenders} from './world-investments.js?v=expanse1';
 import {settlePrestige} from './prestige.js?v=region1';
 import {RegionMap} from './region-map.js?v=region1';
 import {districtProjects,provinceDistricts} from './district-investments.js?v=expanse1';
 import {constructInvestment,investmentProjection,investmentQuote,investmentRestriction} from './investments.js?v=expanse1';
-import {holidayAt,holidayDescription,monthlyBills,nextBillDay} from './economy-calendar.js?v=newyear1';
+import {holidayAt,holidayDescription,monthlyBills,nextBillDay} from './economy-calendar.js?v=launch1';
 import {foodBudget} from './market-pulse.js?v=wave1';
 import {medals} from './arcade-wallet.js?v=arcade1';
 import {holdingImage} from './holding-art.js?v=detail1';
 import {installGame} from './install.js?v=app1';
 import {cityOffer,unlockProvince} from './city-offers.js?v=expanse1';
-import {resolveBusinessOffer} from './operations.js?v=region1';
+import {resolveBusinessOffer} from './operations.js?v=launch1';
 import {levelFor,worldPhase} from './future.js?v=wave1';
 import {banks,quoteLoan} from './finance.js?v=wave1';
 import {tenderGate} from './balance.js';
 import React from 'https://esm.sh/react@18.3.1';import{createRoot}from'https://esm.sh/react-dom@18.3.1/client';import {asset,phoneModels} from './assets/manifest.js?v=app1';const e=React.createElement;
 import {useCommunity,Accounts,CommunityPage,CharterMarket} from './social.js?v=wave1';
-import {PlayerStats,Achievements} from './world-ui.js?v=region1';
-import {leadership,tally} from './world.js?v=island1';
-import {contractProfit} from './operations.js?v=region1';
+import {PlayerStats,Achievements} from './world-ui.js?v=launch1';
+import {leadership,tally} from './world.js?v=launch1';
+import {contractProfit} from './operations.js?v=launch1';
 import {Casino} from './casino.js?v=pulse1';
 import {cyprusArea,southCyprus,cyprusStops} from './miles.js?v=island1';
-import {VipScreen} from './vip-ui.js?v=vip1';
+import {VipScreen} from './vip-ui.js?v=launch1';
 import {Resources} from './resources.js?v=glass1';
 import {activeCity,cityAllowed,cityDevelopment,cityIncomeBonus,passTender,redeemWelcome,welcomeCode} from './industry.js?v=district1';
 import {moneySlider} from './bank.js?v=wave1';
 import {cityStyle} from './cities.js?v=city1';
 import {tap,music} from './audio.js?v=industry1';
 import {PhoneHome} from './phone.js?v=pulse1';
-import {advanceClock,economy,priceAt} from './cycle.js?v=region1';
+import {advanceClock,economy,priceAt} from './cycle.js?v=launch1';
 import {Intro} from './intro.js?v=region1';
 import {boostFactor} from './finance.js?v=wave1';
 import {bids} from './growth.js?v=island1';
-import {Expansion} from './expansion.js?v=newyear1';
-import {dayMs,nextDay,vehicles,cap,vipLevel,assetName,passportValid} from './economy.js?v=newyear1';
+import {Expansion} from './expansion.js?v=launch1';
+import {dayMs,nextDay,vehicles,cap,vipLevel,assetName,passportValid} from './economy.js?v=launch1';
 import {provinces} from './assets/provinces.js';
-import {photos,sports,starProgress,quoteFor} from './experiences.js';
+import {photos,sports,starProgress,quoteFor} from './experiences.js?v=launch1';
 
 function Photo({tile,src:source,className='',lazy=false}) {
   const districtArt=/^district-business-(\d+)$/.exec(tile);
@@ -145,7 +146,7 @@ function Chart({data,detail=false}) {
     detail&&e('circle',{cx:maxX-2,cy:vertices.at(-1)[1],r:3.5,fill:color}));
 }
 
-const initial={nextDayAt:Date.now()+dayMs,cash:5000,diamonds:10,day:1,health:100,hunger:80,happy:65,energy:100,xp:0,sites:[0,0,0],messages:[],bank:0};let saved;try{saved=JSON.parse(localStorage.getItem('life-rebuild-v1'))}catch{}const menu=['Ana Sayfa','Kariyer','Holding','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat','Türkiye Haritası','Telefon','Mağaza','Oyun Salonu','Ayarlar'];const dock=['Banka','Borsa','Market','Türkiye Haritası','Seyahat','Telefon','Spor','Kulüpler','İhaleler','Dünya'];const fmt=n=>Math.round(n).toLocaleString('tr-TR')+' ₺';
+const initial={nextDayAt:Date.now()+dayMs,cash:50000,diamonds:10,day:1,health:100,hunger:80,happy:65,energy:100,xp:0,sites:[0,0,0],messages:[],bank:0};let saved;try{saved=JSON.parse(localStorage.getItem('life-rebuild-v1'))}catch{}const menu=['Ana Sayfa','Reklam Ver','Holding','Devam Eden İnşaatlar','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat','Türkiye Haritası','Telefon','Mağaza','Oyun Salonu','Ayarlar'];const dock=['Banka','Borsa','Market','Türkiye Haritası','Seyahat','Telefon','Spor','Kulüpler','İhaleler','Dünya'];const fmt=n=>Math.round(n).toLocaleString('tr-TR')+' ₺';
 const sidebarPaths={
   home:'M2 14 16 2l14 12h-4v15h-7V19h-6v10H6V14Z',
   health:'M16 29C12 25 2 18 2 10 2 1 13 0 16 8 19 0 30 1 30 10c0 8-10 15-14 19Z',
@@ -158,7 +159,7 @@ const sidebarPaths={
   paper:'M6 2h15l6 6v22H6Zm15 0v6h6M10 13h13m-13 5h13m-13 5h10',
 };
 const keys={
-  'Ana Sayfa':'home','Kariyer':'brief','Şirketlerim':'office','Yatırımlar':'chart',
+  'Ana Sayfa':'home','Reklam Ver':'brief','Devam Eden İnşaatlar':'office','Şirketlerim':'office','Yatırımlar':'chart',
   'Emlak':'home','Araçlar':'car','Eğitim & Ehliyet':'school','Seyahat':'plane','Türkiye Haritası':'map',
   'Oyun Salonu':'cup','Telefon':'phone','Ayarlar':'gear','Banka':'bank','Borsa':'chart','Market':'cart','Spor':'ball',
   'Kulüpler':'cup','İhaleler':'gavel','Dünya':'globe','Fabrika':'factory','Holding':'office',
@@ -188,7 +189,7 @@ function Goal({title,done}) {
     e('span',null,title),e('b',null,done?'1 / 1':'0 / 1'));
 }
 
-function App(){const [deferredOffer,DeferOffer]=React.useState(null),[installHint,InstallHint]=React.useState('');const[s,set]=React.useState({...initial,...saved,city:'İstanbul'}),[page,setPage]=React.useState('Ana Sayfa'),[tab,Tab]=React.useState('Hisseler'),[period,Period]=React.useState(30),[query,Q]=React.useState(''),[buyAmount,BuyAmount]=React.useState(0),[sellAmount,SellAmount]=React.useState(0),[pending,C]=React.useState(null),[toast,T]=React.useState(''),[phoneMode,phoneSet]=React.useState(false),[phoneShop,shopSet]=React.useState(false),[selectedAsset,selectAsset]=React.useState(''),[menuOpen,menuSet]=React.useState(false);
+function App(){const [deferredOffer,DeferOffer]=React.useState(null),[installHint,InstallHint]=React.useState('');const[s,set]=React.useState(()=>prepareBusinessStart({...initial,...saved,city:'İstanbul'})),[page,setPage]=React.useState('Ana Sayfa'),[tab,Tab]=React.useState('Hisseler'),[period,Period]=React.useState(30),[query,Q]=React.useState(''),[buyAmount,BuyAmount]=React.useState(0),[sellAmount,SellAmount]=React.useState(0),[pending,C]=React.useState(null),[toast,T]=React.useState(''),[phoneMode,phoneSet]=React.useState(false),[phoneShop,shopSet]=React.useState(false),[selectedAsset,selectAsset]=React.useState(''),[menuOpen,menuSet]=React.useState(false);
 const [isFullscreen,Full]=React.useState(Boolean(document.fullscreenElement));
 const [clock,Clock]=React.useState(Date.now());
 const [cashFlash,CashFlash]=React.useState(0);
@@ -258,7 +259,7 @@ function restore(data){
    T('Oyun dosyası geçersiz');return false;
  }
  try{localStorage.setItem('life-previous-backup',JSON.stringify(s))}catch{}
- const restored={...initial,...data,city:'İstanbul',nextDayAt:Date.now()+dayMs};
+ const restored=prepareBusinessStart({...initial,...data,city:'İstanbul',nextDayAt:Date.now()+dayMs});
  set(restored);PhotoCity(activeCity(restored));music(false);
  return true;
 }
@@ -291,11 +292,12 @@ React.useEffect(()=>{
     set(v=>advanceClock(v,now,resumed,nextDay,lastInput.current));
   }
   const resume=()=>{if(!document.hidden)tick(true)};
+  const pageShow=event=>{if(event.persisted)P('Ana Sayfa');resume()};
   tick(true);
   const timer=setInterval(()=>tick(false),1000);
   document.addEventListener('visibilitychange',resume);
-  window.addEventListener('pageshow',resume);
-  return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',resume);window.removeEventListener('pageshow',resume)};
+  window.addEventListener('pageshow',pageShow);
+  return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',resume);window.removeEventListener('pageshow',pageShow)};
 },[]);
 const seconds=Math.max(0,Math.ceil((s.nextDayAt-clock)/1000));
 function P(n,insidePhone=false,category='Tümü'){
@@ -316,7 +318,34 @@ function P(n,insidePhone=false,category='Tümü'){
   page==='Seyahat'?tally(after,'vacation',cost):after;
  });T('İşlem tamamlandı');C(null);after?.()};if(cost>=2500)C({cost,run});else run()}const btn=(label,fn)=>e('button',{key:label,onClick:fn},keys[label]?ico(keys[label]):null,label);
 let content;
-if(['Kariyer','Banka','Holding','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat','Ayarlar','Mağaza','Oyuna Destek','Kulüpler'].includes(page)){
+const queue=workInProgress(s);
+const canStart=v=>!v.starterBusiness&&!(v.projects||[]).length&&!(v.companies||[]).length;
+const rush=items=>C({title:'İnşaatı tamamla',description:items.length+' inşaat hemen bitecek. Bedel '+items.length*rushUnit+' elmas.',
+ confirmLabel:'Elmasla tamamla',run:()=>{set(v=>rushProjects(v,items));C(null)}});
+if(page==='Reklam Ver'){
+ const campaign=activeAd(s,clock);
+ const remaining=campaign?Math.ceil((campaign.until-clock)/1000):0;
+ content=e('section',{className:'launch-panel'},
+   e('h2',null,'Reklam kampanyaları'),
+   e('p',null,campaign?adChannels.find(item=>item.id===campaign.channel).name+' yayında · '+Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0')+' kaldı':
+     '20 dakika boyunca portföyündeki işletme, kira ve yatırım gelirlerine bonus eklenir. Kampanya bitince yeniden reklam verebilirsin.'),
+   e('div',{className:'district-investment-grid'},adChannels.map(channel=>{
+     const cost=adPrice(s,channel);
+     return e('article',{className:'district-investment glass',key:channel.id},e('h3',null,channel.name),
+       e('p',null,'20 dakika · +%'+Math.round(channel.bonus*100)+' gelir'),
+       e('small',null,'Kasanın %'+Math.round(channel.price*100)),
+       e('button',{disabled:Boolean(campaign)||s.cash<=0,onClick:()=>act(cost,v=>launchAd(v,channel,Date.now()),null,
+         v=>!activeAd(v,Date.now())&&adPrice(v,channel)===cost)},fmt(cost)+' · Reklam ver'));
+   })));
+}else if(page==='Devam Eden İnşaatlar'){
+ content=e('section',{className:'launch-panel'},
+   e('h2',null,'Devam eden inşaatlar'),
+   e('p',null,queue.length?queue.length+' proje yapım aşamasında.':'Şu anda devam eden inşaatın yok.'),
+   queue.length>=2&&e('button',{disabled:s.diamonds<queue.length*rushUnit,onClick:()=>rush(queue)},'Tümünü tamamla · '+queue.length*rushUnit+' elmas'),
+   e('div',{className:'district-investment-grid'},queue.map(item=>e('article',{key:item.index,className:'district-investment glass'},
+      e('h3',null,item.project.name),e('p',null,(item.project.city||'İstanbul')+' · '+(item.project.ready-s.day)+' oyun günü kaldı'),
+      e('button',{disabled:s.diamonds<rushUnit,onClick:()=>rush([item])},'Hemen tamamla · 20 elmas')))));
+}else if(['Banka','Holding','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat','Ayarlar','Mağaza','Oyuna Destek','Kulüpler'].includes(page)){
   content=e(Expansion,{key:page==='Holding'?page+holdingFocus+holdingCategory:page,page,s,set,act,T,C,Card:PhotoCard,Photo,fullscreen,isFullscreen,open:P,sound,founder,holdingFocus,holdingCategory,audioSettings,photoCity:city});
   if(page==='Ayarlar')content=[content,e(SettingsFeedback,{key:'feedback',s,set}),e('section',{className:'life-actions glass',key:'install'},
     e('div',null,e('h2',null,'LIFE: EMPIRE uygulaması'),installHint&&e('p',{role:'status'},installHint)),
@@ -652,10 +681,10 @@ else content=null;
       e('h1',{className:'scene-title'},city,e('small',null,'Gün '+s.day+' · Sonraki gün '+seconds+' sn')),
       e('span',{className:'economy-tag'+(economyToday.crisis?' crisis':'')},worldPhase(s.day)?.title||'Ekonomi dengede'),
       s.lastOfflineDays>0&&e('small',{className:'offline-result'},'Son dönüş: '+s.lastOfflineDays+' oyun günü'),
-      s.offer&&e('button',{className:'job-offer',onClick:()=>P('Kariyer')},'Yeni iş teklifi')),
+      queue.length>0&&e('button',{className:'job-offer',onClick:()=>P('Devam Eden İnşaatlar')},queue.length+' devam eden inşaat')),
     e('div',{className:'dashboard-side'},
       e('section',{className:'dashboard-panel glass'},e('h2',null,ico('target'),'Günün Hedefleri',e('small',{className:'goal-timer'},seconds+' sn')),
-        e(Goal,{title:'Vardiyanı tamamla',done:s.lastShift===s.day}),
+        e(Goal,{title:'İşletmeni çalıştır',done:s.lastOperation===s.day}),
         e(Goal,{title:'Spor yap',done:hasSport}),
         e(Goal,{title:'İlk yatırımını yap',done:s.sites.some(Boolean)||(s.projects||[]).length>0})),
       e('section',{className:'dashboard-panel glass'},e('h2',null,ico('turkey'),'Türkiye İmparatorluğum'),
@@ -675,7 +704,14 @@ else content=null;
               e('span',{className:'carousel-caption'},e('strong',null,label),e('small',null,e('b',null,count),' '+unit))))),
           e('button',{className:'carousel-arrow',onClick:()=>Carousel(i=>(i+1)%3),'aria-label':'Sonraki yatırım sayfası'},'›')),
         e('div',{className:'carousel-pages'},slides.map((_,i)=>e('button',{key:i,onClick:()=>Carousel(i),'aria-label':'Yatırım sayfası '+(i+1),'aria-current':carousel===i?'page':undefined}))))));
-  const module=isHome?null:e('section',{className:'overlay glass'+(phoneMode?' phone-screen':'')+(page==='Ekonomi Haberleri'?' finance-overlay':''),'aria-labelledby':'module-title'},
+  const starter=isHome&&canStart(s)&&e('section',{className:'starter-overlay glass','aria-labelledby':'starter-title'},
+    e('div',{className:'starter-heading'},e('h2',{id:'starter-title'},'İlk işletmeni seç'),e('p',null,'Başlangıç sermayen '+fmt(s.cash)+' · İşletmen hemen faaliyete geçer.')),
+    e('div',{className:'district-investment-grid'},startingBusinesses.map(business=>e(PhotoCard,{
+      key:business.id,title:business.name,tile:business.tile,cost:business.cost,
+      description:fmt(business.income-business.materials)+' taban günlük net gelir · Yaklaşık 45–50 oyun gününde geri dönüş',
+      disabled:!founder&&s.cash<business.cost,button:'İşletmeyi aç',action:()=>act(business.cost,v=>startBusiness(v,business),null,canStart),
+    }))));
+  const module=isHome?starter:e('section',{className:'overlay glass'+(phoneMode?' phone-screen':'')+(page==='Ekonomi Haberleri'?' finance-overlay':''),'aria-labelledby':'module-title'},
     e('div',{className:'moduleheading'},
       phoneMode&&e('button',{className:'phone-fullscreen','aria-label':isFullscreen?'Tam ekrandan çık':'Tam ekran',onClick:fullscreen},isFullscreen?'⤡':'⛶'),
       phoneMode&&page!=='Telefon'&&e('button',{className:'phone-back','aria-label':'Telefon ana ekranı',onClick:()=>P('Telefon')},'‹'),
@@ -688,10 +724,10 @@ else content=null;
     !phoneMode&&!['Borsa','Türkiye Haritası','Ekonomi Haberleri','Holding','Kayıt ve Hesap','Dünya','Hediye Kodu','İhaleler','Ayarlar','Oyun Kaynakları','VIP Merkezi','Kıbrıs'].includes(page)&&e('div',{className:'module-hero'},e(Photo,{tile:photos[page]??33}),
        page==='Türkiye Haritası'&&e('span',null,'81 il · '+(s.city||'İstanbul'))),
     e('div',{className:'modulecontent','data-page':page},content),
-    phoneMode&&e('button',{className:'phone-home-button',onClick:()=>P('Telefon'),'aria-label':'Telefon ana ekranına dön'},e('span')),
-    pending&&e('div',{className:'confirmbox',role:'dialog','aria-modal':'true','aria-label':'İşlemi onayla'},
+    phoneMode&&e('button',{className:'phone-home-button',onClick:()=>P('Telefon'),'aria-label':'Telefon ana ekranına dön'},e('span')));
+  const confirmation=pending&&e('div',{className:'confirmbox',role:'dialog','aria-modal':'true','aria-label':'İşlemi onayla'},
       e('div',{className:'glass'},pending.art&&e(Photo,{tile:pending.art,className:'incident-photo'}),e('h2',null,pending.title||'İşlemi onayla'),e('p',null,pending.description||fmt(pending.cost)+' harcanacak.'),
-        btn(pending.confirmLabel||'Onayla',pending.run),btn('Vazgeç',()=>C(null)))));
+        btn(pending.confirmLabel||'Onayla',pending.run),btn('Vazgeç',()=>C(null))));
   const fresh=(s.incidents||[]).find(item=>!(s.readIncidents||[]).includes(item.id));
   const notice=!pending&&([
     fresh&&{id:fresh.id,show:true,title:fresh.title,message:fresh.message,art:fresh.art,tile:fresh.tile,label:'Anladım',
@@ -708,11 +744,11 @@ else content=null;
   const invoice=!pending&&!notice&&s.businessOffer&&deferredOffer!==s.businessOffer.id&&
     e(OfferInvoice,{key:s.businessOffer.id,offer:s.businessOffer,cash:s.cash,
       decide:accept=>set(v=>resolveBusinessOffer(v,s.businessOffer.id,accept)),later:()=>DeferOffer(s.businessOffer.id)});
-  if(phoneMode) return e('div',{className:'phone-shell'+(isFullscreen?' is-fullscreen':''),onClickCapture:capture},module,fresh&&noticeCard,invoice,
+  if(phoneMode) return e('div',{className:'phone-shell'+(isFullscreen?' is-fullscreen':''),onClickCapture:capture},module,confirmation,fresh&&noticeCard,invoice,
     toast&&e('div',{className:'toast glass',role:'status'},toast));
   return e('div',{className:'game'+(s.reduceMotion?' reduce-motion':''),onClickCapture:capture},
     e('div',{className:'backdrop','aria-hidden':true},activeCityStyle&&city!=='İstanbul'&&e('div',{className:'city-background',style:activeCityStyle})),side,hud,noticeCard,invoice,
-    e('main',{className:'scene'+(isHome?'':' module-open')},isHome?home:module),
+    e('main',{className:'scene'+(isHome?'':' module-open')},isHome?e(React.Fragment,null,home,starter):module,confirmation),
     toast&&e('div',{className:'toast glass',role:'status'},toast),
     e('nav',{className:'dock glass','aria-label':'Kısayollar'},dock.map(name=>
       e('button',{key:name,className:page===name?'selected':'',onClick:()=>P(name)},e(Photo,{tile:photos[name]??34,className:'navigation-photo'}),ico(name==='Türkiye Haritası'?'pin':keys[name]),name==='Türkiye Haritası'?'Harita':name))));

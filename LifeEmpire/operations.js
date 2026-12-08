@@ -1,3 +1,4 @@
+import {advertisedIncome} from './business-launch.js?v=launch1';
 import {billingDay,holidayAt,holidayDemand} from './economy-calendar.js?v=wave1';
 import {priceAt} from './cycle.js?v=region1';
 import {projectKey,fleetSpec,fleetCount,purchaseFleet} from './industry.js?v=district1';
@@ -56,7 +57,7 @@ export function runDirectors(s,catalog,quote,gate,start){
  return result;
 }
 
-export function updateBusinessOffers(s) {
+export function updateBusinessOffers(s,marketing=0) {
  const offer=s.businessOffer;
  if(offer&&offer.expires>=s.day)return s;
  const state=offer?{...s,businessOffer:null}:s;
@@ -84,7 +85,8 @@ export function updateBusinessOffers(s) {
  const lines=products.map((product,index)=>({product,quantity:2+((seed>>>index*3)%9)}));
  const orderValue=[4000,5200,6800,8400,10000][((seed^(seed>>>7))>>>0)%5];
  const basePayment=Math.max(orderValue,Math.round(expense*(2.15+stage*.22)));
- const payment=Math.round(basePayment*(campaign?.length?1.2:1)*(s.licenses?.eventSales?1.05:1));
+ const ordinaryPayment=Math.round(basePayment*(campaign?.length?1.2:1)*(s.licenses?.eventSales?1.05:1));
+ const payment=expense+advertisedIncome(ordinaryPayment-expense,marketing);
  return {...state,nextBusinessOfferDay:s.day+(campaign?.length?1:Math.max(2,3-stage)),businessOffer:{id:s.day,business,title:campaign?.length?holiday.name+' toplu siparişi':titles[Math.floor(s.day/3)%titles.length],
    city:project?.city||company?.city||s.city||'İstanbul',expense,payment,customer,lines,paymentMethod:'Kart',expires:s.day+2}};
 }
