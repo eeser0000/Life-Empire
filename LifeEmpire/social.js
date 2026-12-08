@@ -32,6 +32,28 @@ export function useCommunity(){
  },[status,me.handle]);
  return {me,Me,status,event,count,api};
 }
+function TestEmail(){
+ const [email,Email]=React.useState(''),[status,Status]=React.useState(''),[busy,Busy]=React.useState(true);
+ React.useEffect(()=>{
+  let active=true;
+  api('test-email').then(data=>{if(active)Email(data.email||'')})
+   .catch(error=>{if(active)Status(error.message)}).finally(()=>{if(active)Busy(false)});
+  return ()=>{active=false};
+ },[]);
+ async function save(event){
+  event.preventDefault();
+  Busy(true);Status('');
+  try{
+   const result=await api('test-email',{email});
+   Email(result.email);Status('Test adresi kaydedildi.');
+  }catch(error){Status(error.message)}finally{Busy(false)}
+ }
+ return e('form',{className:'exp-buttons',onSubmit:save},
+  e('label',{htmlFor:'test-email'},'Kurucu test e-postası'),
+  e('input',{id:'test-email',type:'email',autoComplete:'email',required:true,maxLength:254,value:email,onChange:event=>Email(event.target.value)}),
+  e('button',{type:'submit',disabled:busy},'Test adresini kaydet'),
+  status&&e('p',{role:'status'},status));
+}
 export function Accounts({community,s,restore}){
  const [handle,Handle]=React.useState(''),[password,Password]=React.useState(''),[note,Note]=React.useState('');
  const [busy,Busy]=React.useState(false);
@@ -66,6 +88,7 @@ export function Accounts({community,s,restore}){
     e('input',{value:password,onChange:x=>Password(x.target.value),type:'password',minLength:10,maxLength:128,required:true,placeholder:'Şifre','aria-label':'Şifre',autoComplete:'current-password'}),
     e('button',{type:'submit',value:'login',disabled:busy},'Giriş yap'),
     e('button',{type:'submit',value:'register',disabled:busy},'Hesap aç')),
+   status==='online'&&me.founder&&e(TestEmail,{key:me.handle}),
    note&&e('p',{role:'status'},note));
 }
 export function CommunityPage({page,community,openAccount,restore,s,addFriendBonus,initialRank='xp'}){

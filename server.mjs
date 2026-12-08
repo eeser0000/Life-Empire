@@ -20,6 +20,7 @@ db.exec(`
  CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, handle TEXT UNIQUE NOT NULL, salt TEXT NOT NULL, password TEXT NOT NULL,
    save TEXT, revision INTEGER NOT NULL DEFAULT 0, xp INTEGER NOT NULL DEFAULT 0, balance INTEGER NOT NULL DEFAULT 0,
    vip INTEGER NOT NULL DEFAULT 0, name TEXT);
+ CREATE TABLE IF NOT EXISTS private_test_contacts(uid INTEGER PRIMARY KEY, email TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, uid INTEGER NOT NULL, expire INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS posts(id INTEGER PRIMARY KEY AUTOINCREMENT, author INTEGER NOT NULL, peer INTEGER, channel TEXT NOT NULL, text TEXT NOT NULL, at INTEGER NOT NULL);
  CREATE INDEX IF NOT EXISTS post_channel ON posts(channel,id);
@@ -177,6 +178,11 @@ async function api(req,res,path,url){
    const me=user&&sql('SELECT handle,save,revision FROM users WHERE id=?',user);
    return send(res,200,{handle:me?.handle??null,save:me?.save?JSON.parse(me.save):null,revision:me?.revision??0,founder:Boolean(user&&user===founderId)});
   }
+  if(path==='/api/test-email'){
+   if(!user||user!==founderId)problem(403,'Bu alan kurucu test hesabına özel.');
+   const contact=sql('SELECT email FROM private_test_contacts WHERE uid=?',user);
+   return send(res,200,{email:contact?.email??null},{'cache-control':'no-store'});
+  }
   if(path==='/api/leaderboard'){
    const key=url.searchParams.get('sort');
    const metric=Object.hasOwn(leaderGroups,key)?leaderGroups[key]:'xp';
@@ -267,6 +273,13 @@ async function api(req,res,path,url){
   run('DELETE FROM sessions WHERE token=?',hash(token(req)));
   for(const c of clients)if(c.uid===user)c.res.end();
   return send(res,200,{ok:true},{'set-cookie':setCookie('',0,req)});
+ }
+ if(path==='/api/test-email'){
+  if(user!==founderId)problem(403,'Bu alan kurucu test hesabına özel.');
+  const email=typeof data.email==='string'?data.email.trim():'';
+  if(email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))problem(400,'Geçerli bir e-posta adresi gir.');
+  run('INSERT INTO private_test_contacts(uid,email) VALUES(?,?) ON CONFLICT(uid) DO UPDATE SET email=excluded.email',user,email);
+  return send(res,200,{email},{'cache-control':'no-store'});
  }
  if(path==='/api/save'){
   validSave(data.save);
