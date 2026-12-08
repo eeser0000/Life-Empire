@@ -1,6 +1,6 @@
 import {filterChat} from './chat-filter.js?v=vip1';
 import {achievementPoints} from './world.js?v=island1';
-import {levelFor} from './future.js?v=island1';
+import {levelFor} from './future.js?v=offers1';
 import React from 'https://esm.sh/react@18.3.1';
 const e=React.createElement;
 async function api(path,data){
@@ -177,4 +177,47 @@ export function CommunityPage({page,community,openAccount,restore,s,addFriendBon
      'aria-label':'Mesaj',placeholder:channel==='feed'?'Gönderi yaz':'Mesaj yaz'}),
      e('button',{type:'submit',disabled:busy||!draft.trim()},channel==='feed'?'Paylaş':'Gönder')),
    err&&e('p',{role:'status'},err));
+}
+
+export function CharterMarket({community,s,restore,vehicles}){
+ const {api,me,status}=community;
+ const [list,List]=React.useState([]),[notice,Notice]=React.useState(''),[busy,Busy]=React.useState(false);
+ const [choice,Choice]=React.useState(''),[rate,Rate]=React.useState(100);
+ const owned=vehicles.filter(row=>row[4]&&s.assets?.some(a=>a.page==='Araçlar'&&a.name===row[0]));
+ const model=owned.find(row=>row[0]===choice)||owned[0];
+ React.useEffect(()=>{
+   if(status!=='online'||!me.handle)return;
+   let alive=true;
+   api('charters').then(rows=>{if(alive)List(rows)}).catch(error=>{if(alive)Notice(error.message)});
+   return ()=>{alive=false};
+ },[status,me.handle,me.revision]);
+ async function submit(data){
+   if(busy)return;
+   Busy(true);Notice('');
+   try{
+    const saved=await api('save',{save:s,revision:me.revision});
+    community.Me({...me,save:s,revision:saved.revision});
+    const result=await api('charters',{...data,revision:saved.revision});
+    if(restore(result.save))community.Me({...me,save:result.save,revision:result.revision});
+    Notice(data.action==='book'?'Araç 24 saatliğine ayrıldı.':'Kiralama işlemi tamamlandı.');
+   }catch(error){Notice(error.message)}finally{Busy(false)}
+ }
+ const money=n=>n.toLocaleString('tr-TR')+' ₺';
+ return e('section',{className:'life-actions glass charter-market'},
+   e('h3',null,'Uçak ve tekne kiralama'),
+   status!=='online'?e('p',null,'Kiralama pazarı için çevrimiçi sunucu gerekir.'):
+   !me.handle?e('p',null,'Pazarı açmak için Ayarlar’dan giriş yap.'):
+   e(React.Fragment,null,
+    model&&e('div',{className:'exp-buttons'},
+     e('select',{'aria-label':'Kiralanacak araç',value:model[0],onChange:x=>{Choice(x.target.value);Rate(100)}},
+       owned.map(row=>e('option',{key:row[0]},row[0]))),
+     e('label',null,'Günlük kira · '+money(rate),e('input',{type:'range',min:100,max:Math.floor(model[1]*.005),step:10,value:rate,onChange:x=>Rate(Number(x.target.value))})),
+     e('button',{disabled:busy,onClick:()=>submit({action:'list',model:model[0],rate})},'İlan ver')),
+    list.length===0&&e('p',null,'Henüz kiralama ilanı yok.'),
+    list.map(item=>e('div',{className:'exp-buttons',key:item.id},
+     e('span',null,item.model+' · @'+item.handle+' · '+money(item.rate)),
+     item.mine&&item.receivable>0?e('button',{disabled:busy,onClick:()=>submit({action:'collect',id:item.id})},'Kazancı al'):
+     item.expires>Date.now()?e('span',null,item.booked?'Rezervasyonun aktif':'Araç rezerve edildi'):
+     e('button',{disabled:busy||(!item.mine&&s.cash<item.rate),onClick:()=>submit({action:item.mine?'remove':'book',id:item.id})},item.mine?'İlanı kaldır':'24 saat kirala')))),
+   notice&&e('p',{role:'status'},notice));
 }

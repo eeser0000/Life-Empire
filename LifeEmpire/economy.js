@@ -1,15 +1,16 @@
+import {updateBusinessOffers} from './operations.js?v=offers1';
 import {playerProgress,coaches,matchIncome} from './clubs.js?v=clubs2';
 import {vipWageRate} from './vip.js?v=vip1';
 import {starterWageMultiplier} from './pace.js?v=pace1';
 import {projectOperatingFactor,periodicTax} from './industry.js?v=industry1';
 import {meals} from './experiences.js';
 import {mealEffects} from './balance.js';
-import {education,lifeEvents} from './future.js?v=island1';
+import {education,lifeEvents} from './future.js?v=offers1';
 import {jobCatalog,economy,priceAt,wageAt,nextOffer,jobGate,isHolding,shiftEnergy,shiftHunger} from './cycle.js?v=executive1';
-import {runDirectors,settleTenders} from './operations.js?v=manager1';
+import {runDirectors,settleTenders} from './operations.js?v=offers1';
 import {investmentCatalog,investmentQuote,investmentRestriction,constructInvestment} from './investments.js?v=manager1';
 import {hungerDay,mineDay,extraCourses} from './growth.js?v=island1';
-import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor,collectDefault} from './finance.js?v=miles1';
+import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor,collectDefault} from './finance.js?v=offers1';
 import {projectIncome,worldDay,tally} from './world.js?v=island1';
 export const dayMs=90_000;
 export const cap=(n,max=100)=>Math.min(max,Math.max(0,n));
@@ -26,6 +27,8 @@ export function workTrip(s,previousTrips){
 export const studyPhotos=['driver','pilot','captain','truck','safety','lease','motor','hygiene','srcBus','srcTruck','psycho','aid','accounting','maritime','aviation','business','electrical','hospitality','software','logistics'];
 
 export const vehicles=[
+  ['Kuzey Marin 32',1860000,'gallery-0',0,'boat'],['Rota S4',4200000,'gallery-1',0,'air'],
+  ['Lodos 36 Yelkenli',1290000,'gallery-2',0,'boat'],['Atlas P6',7800000,'gallery-3',0,'air'],
   ['Kuzey S1 Sedan',68000,0],['Atlas X4 SUV',125000,1],['Sarı Rota Taksi',82000,2],
   ['Voltara E2',164000,3],['Rüzgâr GT',255000,4],['Mavi Kurye Scooter',16000,5],
   ['Poyraz E7',345000,'club-8'],['Kuzgun GT-R',620000,'club-9'],
@@ -33,6 +36,8 @@ export const vehicles=[
   ['Vela E2',185000,'manager-4'],['Orion Touring',385000,'manager-5'],['Niva Executive',510000,'manager-6'],['Teras Pickup',420000,'manager-7'],
 ];
 export const properties=[
+  ['Kuzguncuk Avlulu Ev',310000,'gallery-4',1150],['Acıbadem Çatı Dairesi',415000,'gallery-5',1520],
+  ['Büyükada Bahçeli Köşk',1230000,'gallery-6',4700],['Kilyos Sahil Villası',1840000,'gallery-7',6200],
   ['Çamlıca Teras Ev',570000,'manager-8',2450],['Şişli Modern Daire',250000,'manager-9',1150],
  ['Moda Balkonlu Daire',128000,'house-0',510],['Ayvalık Taş Ev',276000,'house-1',1090],
  ['Sapanca Bahçeli Villa',670000,'house-2',2650],['Sarıyer Sıra Ev',910000,'house-3',3320],
@@ -73,6 +78,12 @@ export const courses=[
   {id:'captain',name:'Gemi Kaptanlığı Belgesi',cost:17500,days:6,photo:'extra-17',
     question:'Seyir planında hangisi değerlendirilir?',choices:['Yalnızca geminin rengi','Yalnızca yolcu sayısı','Hava, rota ve seyir tehlikeleri'],answer:2},
   ...extraCourses,
+  ...[
+    ['fleetPlanner','Filo Planlama Belgesi',79000,14,'study-19','Bir aracın yeni göreve uygunluğunu ne belirler?','Kapasite ve bakım durumu','Plakanın rengi'],
+    ['foodProduction','Gıda Üretimi Yetkinlik Belgesi',46000,10,'study-7','Üretimde parti kaydı ne sağlar?','Ürünün izlenebilirliği','Teslimat ücretinin düşmesi'],
+    ['costControl','Maliyet Kontrolü Uzmanlığı',96000,15,'study-12','Bir sipariş için net kâr nasıl bulunur?','Gelirden ilgili giderler çıkarılır','Gidere gelir eklenir'],
+    ['boatSafety','Marina Operasyon Belgesi',68000,12,'study-13','Bağlama öncesi ne değerlendirilir?','Rüzgâr, akıntı ve boş alan','Tekne adı'],
+  ].map(([id,name,cost,days,photo,question,correct,wrong])=>({id,name,cost,days,photo,question,choices:[wrong,correct],answer:1})),
   ...education.map(([id,name,cost,days],i)=>{
     const [question,correct,distractor]=trainingScenarios[id];
     const answer=i%2;
@@ -257,7 +268,7 @@ export function nextDay(s){
   const settled=settleTenders(lifeEvents(s,hungerDay(dailyFinance(collectDefault(worldDay(v))))));
   const operated=settled.companies?.some(c=>c.staff?.director&&c.directorBudget)?
     runDirectors(settled,investmentCatalog(facilities),investmentQuote,investmentRestriction,constructInvestment):settled;
-  return periodicTax(s,operated);
+  return updateBusinessOffers(periodicTax(s,operated));
 }
 const stockNames=['Marmara Teknoloji','Kuzey Metal','Güneş Elektrik','Haliç Lojistik','Bereket Gıda','Atlas Yapı','Pera Sağlık','Rota Ulaşım','Kıyı Perakende','Mercek Medya'];
 const sectors=['Holding','Grup','Yatırım','Global','Ticaret','Endüstri','Çözümler','Varlık','Sistemleri','Girişim'];

@@ -54,3 +54,30 @@ export function runDirectors(s,catalog,quote,gate,start){
  }
  return result;
 }
+
+export function updateBusinessOffers(s) {
+ const offer=s.businessOffer;
+ if(offer&&offer.expires>=s.day)return s;
+ const state=offer?{...s,businessOffer:null}:s;
+ if(s.day<(s.nextBusinessOfferDay||5))return state;
+ const project=(s.projects||[]).filter(p=>p.ready<=s.day&&!p.paused&&p.income>0&&
+   (!p.reserve||(p.remaining??p.reserve)>0)).sort((a,b)=>(b.invested||b.cost||0)-(a.invested||a.cost||0))[0];
+ const company=(s.companies||[]).find(c=>(c.city||'İstanbul')===(project?.city||s.city||'İstanbul'));
+ if(!project&&!company)return state;
+ const business=project?.name||company.name;
+ const titles=/fırın|pastane|lokanta|kafe|kahve|yemek/iu.test(business)?
+   ['Doğum günü siparişi','Şirket yemeği']:['Kurumsal toplu sipariş','Hafta sonu hizmet anlaşması'];
+ const expense=Math.min(750000,Math.max(350,Math.round((project?.income||550)*.55)));
+ const payment=expense+Math.round(expense*.8);
+ return {...state,nextBusinessOfferDay:s.day+5,businessOffer:{id:s.day,business,title:titles[Math.floor(s.day/5)%titles.length],
+   city:project?.city||company?.city||s.city,expense,payment,expires:s.day+2}};
+}
+
+export function resolveBusinessOffer(s,id,accepted) {
+ const offer=s.businessOffer;
+ if(!offer||id!==offer.id||s.day>offer.expires||(accepted&&s.cash<offer.expense))return s;
+ const state={...s,businessOffer:null};
+ if(!accepted)return state;
+ return tally(tally({...state,cash:s.cash+offer.payment-offer.expense,
+   messages:[offer.title+' tamamlandı · '+offer.business,...s.messages].slice(0,50)},'spent',offer.expense),'earned',offer.payment);
+}

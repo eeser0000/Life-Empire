@@ -5,11 +5,11 @@ import {starterWageMultiplier,starterProjectFactor,firstCompanyCost} from './pac
 import {megaProjects,megaGate,startMega} from './mega.js?v=glass1';
 import {courseDiscount,cityDevelopment,cityIncomeBonus,fleetSpec} from './industry.js?v=industry1';
 import {executiveAssignment,completeAssignment,driveVehicle,kaskoPremium} from './executive.js?v=executive1';
-import {businessStages,research} from './future.js?v=island1';
+import {businessStages,research} from './future.js?v=offers1';
 import React from 'https://esm.sh/react@18.3.1';
-import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip,playerWage} from './economy.js?v=manager1';
+import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip,playerWage} from './economy.js?v=offers1';
 import {tripModes,tally} from './world.js?v=island1';
-import {bundles} from './finance.js?v=miles1';
+import {bundles} from './finance.js?v=offers1';
 import {inventoryRemaining} from './growth.js?v=island1';
 import {economy,priceAt,wageAt,jobGate,holdingGate,isHolding,shiftEnergy,shiftHunger} from './cycle.js?v=executive1';
 import {musicTracks} from './audio.js?v=industry1';
@@ -96,19 +96,19 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
     const catalog=housing?properties:vehicles;
     return [
       title(housing?'İstanbul Emlak Portföyü':'İstanbul Araç Galerisi',housing?'Kiralar 30 oyun gününde bir kasaya eklenir.':'Araç sahibi olmak yurt içi seyahat fiyatını %15 düşürür. 90 günlük kasko, kaza onarımının %85’ini karşılar.'),
-      grid([...catalog].sort((a,b)=>a[1]-b[1]).map(([name,base,tile,rent])=>{
+      grid([...catalog].sort((a,b)=>a[1]-b[1]).map(([name,base,tile,rent,kind])=>{
         const cost=priceAt(s.day,base*(housing?1.6:1.55));
         const owned=assets.find(item=>item.page===page&&item.name===name);
         return e('div',{key:name,className:'property-wrapper'},
           itemPhoto(Card,name,typeof tile==='string'?tile:housing?photo(tile):'product-'+tile,cost,
-            housing?cash(owned?.monthlyRent??priceAt(s.day,rent*30))+' / ay kira':tile===5?'Şehir içi ekonomik ulaşım':'Kişisel araç · yurt içi seyahat indirimi',
-            owned?'Sahipsin':'Satın al',()=>buy(name,cost,{rent,...(housing?{rented:false}:{})}),Boolean(owned)),
+            housing?cash(owned?.monthlyRent??priceAt(s.day,rent*30))+' / ay kira':kind==='air'?'Özel uçak':kind==='boat'?'Deniz aracı':tile===5?'Şehir içi ekonomik ulaşım':'Kişisel araç · yurt içi seyahat indirimi',
+            owned?'Sahipsin':'Satın al',()=>buy(name,cost,{rent,kind,...(housing?{rented:false}:{})}),Boolean(owned)),
           owned&&(housing?e('div',{className:'exp-buttons'},
             button(owned.rented!==false?'Kirayı sonlandır':'Daireyi kiraya ver',()=>set(v=>({...v,assets:v.assets.map(a=>
               a.page===page&&a.name===name?{...a,rented:a.rented===false,rentStarted:v.day,monthlyRent:priceAt(v.day,a.rent*30)}:a)}))),
             button(owned.insured?'Konut sigortalı':'Konut sigortası · 2.400 ₺',
               ()=>act(2400,v=>({...v,assets:v.assets.map(a=>a.page===page&&a.name===name?{...a,insured:true}:a)})),owned.insured)):
-            e('div',{className:'exp-buttons'},
+            !kind&&e('div',{className:'exp-buttons'},
               button((owned.kaskoUntil||0)>s.day?'Kasko · '+(owned.kaskoUntil-s.day)+' gün':'Kasko yaptır · '+cash(kaskoPremium(s.day,owned)),
                 ()=>act(kaskoPremium(s.day,owned),v=>({...v,assets:v.assets.map(a=>a.page===page&&a.name===name?{...a,kaskoUntil:v.day+90}:a)})),(owned.kaskoUntil||0)>s.day),
               button((owned.repairUntil||0)>s.day?'Serviste · '+(owned.repairUntil-s.day)+' gün':'Aracı kullan',()=>{
@@ -131,7 +131,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
         const enrolled=s.enrollments?.[course.id];
         const licensed=s.licenses?.[course.id];
         return e('article',{className:'modulecard exp-card',key:course.id},
-          e(Photo,{tile:'study-'+studyPhotos.indexOf(course.id),lazy:true}),e('h3',null,course.name),
+          e(Photo,{tile:studyPhotos.includes(course.id)?'study-'+studyPhotos.indexOf(course.id):course.photo,lazy:true}),e('h3',null,course.name),
           e('p',null,course.days+' gün · '+cash(cost)+(courseDiscount(s,course.id)<1?' · Taksi indirimi %50':'')),
           licensed?e('strong',{className:'gain'},'Belge alındı'):!enrolled?
           button('Eğitime kaydol',()=>act(cost,v=>({...v,enrollments:{...v.enrollments,[course.id]:v.day+course.days}}))):

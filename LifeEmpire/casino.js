@@ -39,14 +39,20 @@ export function settleRound(s,index,choice,wager,rolls){
 }
 export function Casino({s,set}){
  const [type,Type]=React.useState(0),[amount,Amount]=React.useState(100);
+ const [rolling,Rolling]=React.useState(false);
+ const timer=React.useRef(null);
+ React.useEffect(()=>()=>clearTimeout(timer.current),[]);
  const [name,choices]=games[type], result=s.casinoResult;
  return e('section',{className:'modulecard cyprus-casino'},e('h3',null,'Kıbrıs Kumarhanesi'),
   e('p',null,'Her turda 1/3 kazanma olasılığı. Kazanan tur bahsin iki katını öder. Yalnızca oyun parası · 100–2.500 ₺.'),
-  e('div',{className:'finTabs'},games.map(([label],i)=>e('button',{key:label,className:i===type?'selected':'','aria-pressed':i===type,onClick:()=>Type(i)},label))),
+  e('div',{className:'finTabs'},games.map(([label],i)=>e('button',{key:label,className:i===type?'selected':'','aria-pressed':i===type,disabled:rolling,onClick:()=>Type(i)},label))),
   e('h4',null,name),e('label',null,'Bahis · '+amount+' ₺',e('input',{type:'range',min:100,max:cap,step:100,value:amount,onChange:x=>Amount(Number(x.target.value))})),
-  e('div',{className:'exp-buttons'},choices.map(option=>e('button',{key:option,disabled:amount>s.cash,onClick:()=>{
+  e('div',{className:'exp-buttons'},choices.map(option=>e('button',{key:option,disabled:rolling||amount>s.cash,onClick:()=>{
+   if(timer.current)return;
+   Rolling(true);
+   timer.current=setTimeout(()=>{timer.current=null;Rolling(false)},650);
    const rolls=Array.from({length:2},()=>Math.random());
    set(v=>settleRound(v,type,option,amount,rolls));
   }},option))),
-  result&&e('p',{role:'status'},result.detail+' · '+(result.payout-result.wager>=0?'+':'')+(result.payout-result.wager)+' ₺ net'));
+  rolling?e('div',{className:'casino-motion',role:'status','aria-label':'Tur oynanıyor','data-motion':[1,5,8].includes(type)?'spin':'reveal'},e('b',{'aria-hidden':true},['◆ ◆ ◆','◉','♠ ♥','♣ ♦','⚄ ⚂','◈','♠','● ● ●','✺','▣ ▣ ▣'][type])):result&&e('p',{role:'status'},result.detail+' · '+(result.payout-result.wager>=0?'+':'')+(result.payout-result.wager)+' ₺ net'));
 }

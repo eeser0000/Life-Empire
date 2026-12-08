@@ -1109,3 +1109,28 @@ select { color:var(--text); background:#0c263d; border:1px solid var(--edge); bo
 }
 .director-control { display:grid; gap:.28rem; padding:.48rem; border:1px solid #9dccf088; border-radius:.65rem; background:#163652ad; }
 .director-control input { width:100%; accent-color:#efc178; }
+
+.modulecontent:is([data-page='Holding'],[data-page='Emlak'],[data-page='Eğitim & Ehliyet']) :is(.exp-stat,.life-actions,.property-wrapper) {
+  min-width:0;
+  border:1px solid #b9e3ff60;
+  border-radius:1rem;
+  background:linear-gradient(155deg,#bce7ff2e,#12365980 45%,#061629a6);
+  box-shadow:inset 0 1px 1px #c8eaff50,0 .38rem .85rem #020d2880;
+  backdrop-filter:blur(8px);
+  overflow-wrap:break-word;
+}
+.news-glyph { display:grid; place-items:center; flex:none; width:2.55rem; height:2.55rem; filter:drop-shadow(0 3px 4px #020914); }
+.news-glyph svg { width:100%; height:100%; }
+.news-edition header .news-glyph { grid-row:span 2; }
+.carousel-track .carousel-arrow { width:clamp(1.8rem,4vw,3.2rem); font-size:clamp(1.9rem,3.7vw,3rem); background:#06193246; backdrop-filter:blur(5px); }
+.empire-total { display:flex; justify-content:space-between; gap:.5rem; flex-wrap:wrap; padding:.38rem .65rem; }
+.business-offer { padding:.7rem .9rem; max-width:34rem; border-radius:1rem; margin-bottom:.45rem; }
+.business-offer p { margin:.2rem 0; }
+.business-offer .offer-accept { background:linear-gradient(#3bce8b95,#0a513cb5); border-color:#a1ffcd80; }
+.business-offer .offer-reject { background:linear-gradient(#d96a7595,#642331bf); border-color:#ffabaf80; }
+.casino-motion { display:grid; place-items:center; margin:.6rem 0; min-height:3.2rem; font-size:1.7rem; color:#ffd48a; }
+.casino-motion b { display:inline-block; animation:casino-reveal .22s ease-in-out alternate infinite; }
+.casino-motion[data-motion='spin'] b { animation:casino-spin .5s linear infinite; }
+@keyframes casino-reveal { from { transform:translateY(-.3rem); opacity:.5; } to { transform:translateY(.25rem); opacity:1; } }
+@keyframes casino-spin { to { transform:rotate(1turn); } }
+@media (prefers-reduced-motion:reduce) { .casino-motion b { animation:none!important; } }

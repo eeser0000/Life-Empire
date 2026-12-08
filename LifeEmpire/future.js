@@ -57,7 +57,7 @@ export function lifeEvents(previous,v){
   v=add({...v,aidRewarded:true,cash:v.cash+27500},'aid-'+day,'Bir hayat kurtardın','Oyun içi ilk yardım görevi tamamlandı. 27.500 ₺ ödül.',4);
  }
  const phone=(v.assets||[]).filter(a=>a.page==='Telefon').findLast(a=>a.name===v.activePhone)||(v.assets||[]).findLast(a=>a.page==='Telefon');
- if(phone&&day%30===0)v=add(expense(v,1250),'phone-'+day,'Telefon faturası','Aylık fatura 1.250 ₺.',5);
+ if(phone&&day%30===12)v=add(expense(v,1250),'phone-'+day,'Telefon faturası','Aylık fatura 1.250 ₺.',5);
  if(phone&&!v.phoneBroken&&day-(phone.day||1)>=90&&day%37===0)
   v=add({...v,phoneBroken:true},'repair-'+day,'Telefon arızalandı','Onarım bedeli 9.500 ₺.',5);
  if(v.lastTravel&&day===v.lastTravel+1&&day%13===0)

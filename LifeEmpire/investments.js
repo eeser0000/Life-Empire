@@ -1,11 +1,11 @@
 import {growthProjects,tiers} from './growth.js?v=island1';
-import {enterprise} from './future.js?v=island1';
+import {enterprise} from './future.js?v=offers1';
 import {projects} from './world.js?v=island1';
 import {isHolding} from './cycle.js?v=industry1';
 import {hardPrice} from './balance.js';
 import {cityAllowed,fleetSpec,projectPrice} from './industry.js?v=island1';
 import {starterProjectFactor} from './pace.js?v=pace1';
-import {vipTier} from './finance.js?v=miles1';
+import {vipTier} from './finance.js?v=offers1';
 
 const families={
  'Küçük işletme':['Mahalle dükkânı','investment-0',18000,0],

@@ -1,6 +1,6 @@
 import React from 'https://esm.sh/react@18.3.1';
-import {banks,balanceSheet,riskProfile,quoteLoan} from './finance.js?v=miles1';
-import {payLoan} from './economy.js?v=manager1';
+import {banks,balanceSheet,riskProfile,quoteLoan} from './finance.js?v=offers1';
+import {payLoan} from './economy.js?v=offers1';
 const e=React.createElement;
 const format=new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:0});
 const cash=n=>format.format(n);

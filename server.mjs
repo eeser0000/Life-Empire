@@ -1,3 +1,4 @@
+import {vehicles} from './LifeEmpire/economy.js';
 import {filterChat} from './LifeEmpire/chat-filter.js';
 import {createServer} from 'node:http';
 import {DatabaseSync} from 'node:sqlite';
@@ -25,6 +26,8 @@ db.exec(`
  CREATE TABLE IF NOT EXISTS gifts(id INTEGER PRIMARY KEY, giver INTEGER NOT NULL, receiver INTEGER NOT NULL, amount INTEGER NOT NULL, day INTEGER NOT NULL, claimed INTEGER NOT NULL DEFAULT 0);
  CREATE INDEX IF NOT EXISTS gift_giver_day ON gifts(giver,day);
  CREATE INDEX IF NOT EXISTS gift_receiver ON gifts(receiver,claimed);
+ CREATE TABLE IF NOT EXISTS charters(id INTEGER PRIMARY KEY, owner INTEGER NOT NULL, model TEXT NOT NULL, rate INTEGER NOT NULL,
+  renter INTEGER, expires INTEGER NOT NULL DEFAULT 0, claimed INTEGER NOT NULL DEFAULT 1, UNIQUE(owner,model));
  CREATE TABLE IF NOT EXISTS contacts(owner INTEGER NOT NULL, peer INTEGER NOT NULL, PRIMARY KEY(owner,peer));
  CREATE TABLE IF NOT EXISTS config(name TEXT PRIMARY KEY, value INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS rewards(period INTEGER NOT NULL, category TEXT NOT NULL, uid INTEGER NOT NULL,
@@ -196,6 +199,13 @@ async function api(req,res,path,url){
    return send(res,200,{posts:publicPosts(posts),count:sql('SELECT COUNT(*) AS count FROM posts WHERE channel=?',channel).count});
   }
   if(!user)problem(401,'Önce giriş yap.');
+  if(path==='/api/charters'){
+   return send(res,200,rows(`SELECT c.id,c.model,c.rate,c.expires,c.owner=? AS mine,c.renter=? AS booked,u.handle,
+      CASE WHEN c.owner=? AND c.claimed=0 THEN c.rate ELSE 0 END AS receivable
+      FROM charters c JOIN users u ON u.id=c.owner
+      WHERE c.owner=? OR (c.renter=? AND c.expires>?) OR (c.rate>0 AND c.claimed=1 AND c.expires<=?)
+      ORDER BY c.owner=? DESC,c.rate,c.id LIMIT 100`,user,user,user,user,user,Date.now(),Date.now(),user));
+  }
   if(path==='/api/gifts'){
    const result=rows(`SELECT gifts.id,gifts.amount,gifts.day,gifts.claimed,gifts.receiver=? AS incoming,
      sender.handle AS sender,recipient.handle AS recipient FROM gifts
@@ -267,6 +277,45 @@ async function api(req,res,path,url){
     JSON.stringify(s),integer(s.xp,1e9),integer(s.cash+s.bank),vip,typeof s.name==='string'?s.name.slice(0,24):null,integer(s.happy,100),achievementPoints(s),user,revision);
   if(!result.changes)problem(409,'Başka cihazda daha yeni kayıt var. Yüklemek için tekrar giriş yap.');
   broadcast('rank');return send(res,200,{revision:revision+1});
+ }
+ if(path==='/api/charters'){
+  if(user===founderId)problem(403,'Kurucu hesabı kiralama pazarına dahil değildir.');
+  db.exec('BEGIN IMMEDIATE');
+  let result;
+  try{
+   const account=sql('SELECT save,revision FROM users WHERE id=?',user);
+   if(!account?.save||account.revision!==data.revision)problem(409,'Önce güncel bulut kaydını yükle.');
+   const save=JSON.parse(account.save), now=Date.now();
+   const listing=sql('SELECT * FROM charters WHERE id=?',integer(data.id));
+   let delta=0;
+   if(data.action==='list'){
+    const offer=vehicles.find(v=>v[0]===data.model&&v[4]);
+    const owned=offer&&Array.isArray(save.assets)&&save.assets.some(a=>a.page==='Araçlar'&&a.name===offer[0]);
+    if(!owned||!Number.isSafeInteger(data.rate)||data.rate<100||data.rate>Math.floor(offer[1]*.005))problem(400,'Araç veya günlük kira tutarı geçersiz.');
+    const changed=run(`INSERT INTO charters(owner,model,rate) VALUES(?,?,?)
+      ON CONFLICT(owner,model) DO UPDATE SET rate=excluded.rate WHERE expires<=? AND claimed=1`,user,offer[0],data.rate,now);
+    if(!changed.changes)problem(409,'Kiralama bitmeden veya kazanç alınmadan ilan değiştirilemez.');
+   }else if(data.action==='remove'){
+    if(!listing||listing.owner!==user||listing.expires>now||!listing.claimed)problem(409,'İlan şu anda kaldırılamaz.');
+    run('DELETE FROM charters WHERE id=?',listing.id);
+   }else if(data.action==='book'){
+    if(!listing||listing.owner===user||listing.expires>now||!listing.claimed||save.cash<listing.rate)problem(409,'İlan uygun değil veya bakiye yetersiz.');
+    const source=sql('SELECT save FROM users WHERE id=?',listing.owner);
+    if(!JSON.parse(source?.save||'null')?.assets?.some(a=>a.page==='Araçlar'&&a.name===listing.model))problem(409,'Araç artık kiralanamıyor.');
+    run('UPDATE charters SET renter=?,expires=?,claimed=0 WHERE id=?',user,now+86400000,listing.id);
+    delta=-listing.rate;
+   }else if(data.action==='collect'){
+    if(!listing||listing.owner!==user||listing.claimed)problem(409,'Alınacak kazanç yok.');
+    run('UPDATE charters SET claimed=1 WHERE id=?',listing.id);delta=listing.rate;
+   }else problem(400,'Geçersiz kiralama işlemi.');
+   const revision=account.revision+1;
+   const next={...save,cash:save.cash+delta,ledger:{...save.ledger}};
+   if(delta){const key=delta<0?'spent':'earned';next.ledger[key]=(next.ledger[key]||0)+Math.abs(delta);}
+   run('UPDATE users SET save=?,revision=?,balance=? WHERE id=?',JSON.stringify(next),revision,integer(next.cash+next.bank),user);
+   result={save:next,revision,delta};
+   db.exec('COMMIT');
+  }catch(error){db.exec('ROLLBACK');throw error}
+  return send(res,200,result);
  }
  if(path==='/api/gifts'||path==='/api/gifts/claim'){
   if(user===founderId)problem(403,'Kurucu hesabı hediye sistemine dahil değildir.');
