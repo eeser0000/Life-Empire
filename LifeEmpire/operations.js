@@ -68,9 +68,17 @@ export function updateBusinessOffers(s) {
  const titles=/fırın|pastane|lokanta|kafe|kahve|yemek/iu.test(business)?
    ['Doğum günü siparişi','Şirket yemeği']:['Kurumsal toplu sipariş','Hafta sonu hizmet anlaşması'];
  const expense=Math.min(750000,Math.max(350,Math.round((project?.income||550)*.55)));
+ const customers=['Ahmet A.','Elif D.','Deniz K.','Ece Y.','Mert S.','Zeynep T.','Selin B.'];
+ const seed=(s.day*31+[...business].reduce((n,c)=>n+c.codePointAt(0),0))>>>0;
+ const customer=customers[seed%customers.length];
+ const bakery=/fırın|pastane|lokanta|kafe|kahve|yemek/iu.test(business);
+ const products=bakery?['Çikolatalı pasta','Tuzlu kurabiye','Mini sandviç','Soğuk içecek']:
+   project?.category==='Fabrika'?['Üretim partisi','Kalite kontrol paketi','Sevkiyat paketi']:
+   ['Standart hizmet','Ek hizmet','Teslimat'];
+ const lines=products.map((product,index)=>({product,quantity:2+((seed>>>index*3)%9)}));
  const payment=Math.round((expense+Math.round(expense*.8))*(s.licenses?.eventSales?1.05:1));
  return {...state,nextBusinessOfferDay:s.day+5,businessOffer:{id:s.day,business,title:titles[Math.floor(s.day/5)%titles.length],
-   city:project?.city||company?.city||s.city,expense,payment,expires:s.day+2}};
+   city:project?.city||company?.city||s.city||'İstanbul',expense,payment,customer,lines,paymentMethod:'Kart',expires:s.day+2}};
 }
 
 export function resolveBusinessOffer(s,id,accepted) {
@@ -78,6 +86,17 @@ export function resolveBusinessOffer(s,id,accepted) {
  if(!offer||id!==offer.id||s.day>offer.expires||(accepted&&s.cash<offer.expense))return s;
  const state={...s,businessOffer:null};
  if(!accepted)return state;
- return tally(tally({...state,cash:s.cash+offer.payment-offer.expense,
+ return tally(tally({...state,cash:s.cash+offer.payment-offer.expense,cardTurnover:(s.cardTurnover||0)+(offer.paymentMethod==='Kart'?offer.payment:0),
    messages:[offer.title+' tamamlandı · '+offer.business,...s.messages].slice(0,50)},'spent',offer.expense),'earned',offer.payment);
+}
+
+
+export function settleCardTax(s){
+ if(s.day%30!==0||!s.cardTurnover||s.lastCardTaxDay===s.day)return s;
+ const tax=Math.ceil(s.cardTurnover*.02);
+ const collected=Math.min(Math.max(0,s.cash),tax);
+ const message='Kart satışları için %2 oyun vergisi: '+tax.toLocaleString('tr-TR')+' ₺. Ödenen: '+collected.toLocaleString('tr-TR')+' ₺.';
+ return tally({...s,cash:s.cash-collected,liabilities:(s.liabilities||0)+tax-collected,
+   cardTurnover:0,lastCardTaxDay:s.day,messages:['Kart vergisi · '+message,...s.messages].slice(0,50),
+   incidents:[{id:'card-tax-'+s.day,title:'Kart vergisi',message},...(s.incidents||[])].slice(0,24)},'spent',collected);
 }

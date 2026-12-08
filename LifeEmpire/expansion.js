@@ -10,14 +10,14 @@ import {courseDiscount,cityDevelopment,cityIncomeBonus,fleetSpec} from './indust
 import {executiveAssignment,completeAssignment,driveVehicle,kaskoPremium} from './executive.js?v=executive1';
 import {businessStages,research} from './future.js?v=city1';
 import React from 'https://esm.sh/react@18.3.1';
-import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip,playerWage} from './economy.js?v=app1';
+import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip,playerWage} from './economy.js?v=bankworks';
 import {tripModes,tally} from './world.js?v=island1';
-import {bundles} from './finance.js?v=offers1';
+import {bundles} from './finance.js?v=bankworks';
 import {inventoryRemaining} from './growth.js?v=island1';
 import {economy,priceAt,wageAt,jobGate,holdingGate,isHolding,shiftEnergy,shiftHunger} from './cycle.js?v=executive1';
 import {musicTracks} from './audio.js?v=industry1';
-import {Bank} from './bank.js?v=executive1';
-import {Companies,ProjectLedger,ClubOperations,ClubCrest} from './world-ui.js?v=app1';
+import {Bank} from './bank.js?v=bankworks';
+import {Companies,ProjectLedger,ClubOperations,ClubCrest} from './world-ui.js?v=bankworks';
 const e=React.createElement;
 const number=n=>Math.round(n).toLocaleString('tr-TR');
 const cash=n=>number(n)+' ₺';

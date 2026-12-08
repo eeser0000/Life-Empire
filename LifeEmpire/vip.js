@@ -1,4 +1,4 @@
-import {vipThresholds,vipTier} from './finance.js?v=offers1';
+import {vipThresholds,vipTier} from './finance.js?v=bankworks';
 export const vipNames=['Bronz','Gümüş','Altın','Safir','Zümrüt','Yakut','Platin','Elmas','Kraliyet','İmparator'];
 export const vipWelcome=level=>level*2;
 export const vipWageRate=s=>vipTier(s.vipPoints)*.01;

@@ -1,5 +1,8 @@
+import {settleBankBranches} from './enterprise-banking.js?v=bankworks';
+import {createLaborDemands,laborFactor,laborPay} from './factory-labor.js?v=bankworks';
+import {settleCardTax} from './operations.js?v=bankworks';
 import {productionFactor,rentFactor} from './credentials.js?v=app1';
-import {updateBusinessOffers} from './operations.js?v=app1';
+import {updateBusinessOffers} from './operations.js?v=bankworks';
 import {playerProgress,coaches,matchIncome} from './clubs.js?v=clubs2';
 import {vipWageRate} from './vip.js?v=vip1';
 import {starterWageMultiplier} from './pace.js?v=pace1';
@@ -8,10 +11,10 @@ import {meals} from './experiences.js';
 import {mealEffects} from './balance.js';
 import {education,lifeEvents} from './future.js?v=city1';
 import {jobCatalog,economy,priceAt,wageAt,nextOffer,jobGate,isHolding,shiftEnergy,shiftHunger} from './cycle.js?v=executive1';
-import {runDirectors,settleTenders} from './operations.js?v=app1';
+import {runDirectors,settleTenders} from './operations.js?v=bankworks';
 import {investmentCatalog,investmentQuote,investmentRestriction,constructInvestment} from './investments.js?v=app1';
 import {hungerDay,mineDay,extraCourses} from './growth.js?v=island1';
-import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor,collectDefault} from './finance.js?v=offers1';
+import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor,collectDefault} from './finance.js?v=bankworks';
 import {projectIncome,worldDay,tally} from './world.js?v=island1';
 export const dayMs=90_000;
 export const cap=(n,max=100)=>Math.min(max,Math.max(0,n));
@@ -37,18 +40,18 @@ export const vehicles=[
   ['Vela E2',185000,'manager-4'],['Orion Touring',385000,'manager-5'],['Niva Executive',510000,'manager-6'],['Teras Pickup',420000,'manager-7'],
 ];
 export const properties=[
-  ['Kuzguncuk Avlulu Ev',310000,'gallery-4',1150],['Acıbadem Çatı Dairesi',415000,'gallery-5',1520],
-  ['Büyükada Bahçeli Köşk',1230000,'gallery-6',4700],['Kilyos Sahil Villası',1840000,'gallery-7',6200],
-  ['Çamlıca Teras Ev',570000,'manager-8',2450],['Şişli Modern Daire',250000,'manager-9',1150],
+  ['Kuzguncuk Avlulu Ev',310000,'home-original-6',1150],['Acıbadem Çatı Dairesi',415000,'home-original-8',1520],
+  ['Büyükada Bahçeli Köşk',1230000,'home-original-4',4700],['Kilyos Sahil Villası',1840000,'home-original-12',6200],
+  ['Çamlıca Teras Ev',570000,'home-original-11',2450],['Şişli Modern Daire',250000,'home-original-14',1150],
  ['Moda Balkonlu Daire',128000,'house-0',510],['Ayvalık Taş Ev',276000,'house-1',1090],
  ['Sapanca Bahçeli Villa',670000,'house-2',2650],['Sarıyer Sıra Ev',910000,'house-3',3320],
  ['Bebek Boğaz Penthouse',1450000,'house-4',5100],
-  ['Haliç Loft',95000,8,430],['Kıyı Bahçe Villa',485000,9,1850],
-  ['Galata Teras Penthouse',320000,10,1300],['Levent Metro Plaza',235000,11,980],
-  ['Kadıköy Stüdyo Daire',81000,8,390],['Üsküdar Aile Dairesi',175000,10,720],
-  ['Maslak Ortak Ofis Katı',385000,11,1440],['Beykoz Bahçeli Ev',580000,9,2200],
-  ['Tuzla Depo Ofisi',260000,'club-4',1000],['Karaköy Cadde Dükkânı',305000,'club-6',1230],
-  ['Çengelköy Sahil Dubleksi',740000,'club-5',2850],['Acıbadem Rezidans',435000,'club-7',1760],
+  ['Haliç Loft',95000,'home-original-2',430],['Kıyı Bahçe Villa',485000,'home-original-10',1850],
+  ['Galata Teras Penthouse',320000,'home-original-13',1300],['Levent Metro Plaza',235000,'home-original-9',980],
+  ['Kadıköy Stüdyo Daire',81000,'home-original-1',390],['Üsküdar Aile Dairesi',175000,'home-original-3',720],
+  ['Maslak Ortak Ofis Katı',385000,11,1440],['Beykoz Bahçeli Ev',580000,'home-original-15',2200],
+  ['Tuzla Depo Ofisi',260000,'club-4',1000],['Karaköy Cadde Dükkânı',305000,'home-original-0',1230],
+  ['Çengelköy Sahil Dubleksi',740000,'home-original-5',2850],['Acıbadem Rezidans',435000,'home-original-7',1760],
 ];
 export const facilities=[
   ['Boğaz Metrobüs Hattı',46000000,12,95,215000,'srcBus'],
@@ -111,7 +114,7 @@ export const destinations=[
  ['Larnaka','Güney Kıbrıs',870,8500,'dest-larnaka'],['Limasol','Güney Kıbrıs',915,9200,'dest-limasol'],['Baf','Güney Kıbrıs',950,9900,'dest-baf'],
  ['Girne','Kıbrıs',760,6700,'cyprus-0'],['Lefkoşa','Kıbrıs',790,7200,'cyprus-market'],['Gazimağusa','Kıbrıs',825,7900,'cyprus-varosha'],
  ['İzmit','Türkiye',104,420,'extra-25'],['Çanakkale','Türkiye',315,1100,'extra-24'],['Bolu','Türkiye',260,930,'extra-30'],
- ['Münih','Almanya',1600,7400,'extra-33'],['Milano','İtalya',1670,7200,'extra-32'],['Osaka','Japonya',8840,20800,'dest-osaka'],
+ ['Münih','Almanya',1600,7400,'extra-33'],['Milano','İtalya',1670,7200,'extra-32'],['Osaka','Japonya',8840,20800,'dest-osaka-original'],
  ['Tekirdağ','Türkiye',140,550,'extra-24'],['Sakarya','Türkiye',155,650,'extra-25'],['Bursa','Türkiye',155,750,'extra-26'],
  ['İzmir','Türkiye',480,1500,'extra-27'],['Ankara','Türkiye',450,1400,'extra-28'],['Trabzon','Türkiye',1070,2450,'extra-18'],
  ['Kapadokya','Türkiye',735,2250,'extra-19'],['Antalya','Türkiye',705,2050,'extra-20'],
@@ -209,11 +212,11 @@ export function nextDay(s){
   const projects=(v.projects||[]).map(p=>p.ready<=day?mineDay(p):{project:p,income:0});
   const market=economy(day);
   const production=projects.reduce((sum,{project,income})=>sum+Math.round(priceAt(day,projectIncome({...project,income}))*market.demand*projectOperatingFactor(v,project)
-    *productionFactor(v,project)
+    *productionFactor(v,project)*laborFactor(project)
     *((v.research?.automation??Infinity)<=day?1.12:1)
     *((v.research?.soil??Infinity)<=day&&['Tarım','Hayvancılık'].includes(project.category)?1.18:1)
     *((v.research?.logistics??Infinity)<=day&&['Hava','Deniz','Lojistik'].includes(project.category)?1.15:1))
-    -(project.ready<=day&&!project.paused?Math.round(priceAt(day,project.materials||0)*(v.licenses?.costControl ? .97 : 1)):0),0);
+    -(project.ready<=day&&!project.paused?Math.round(priceAt(day,project.materials||0)*(v.licenses?.costControl ? .97 : 1))+laborPay(project):0),0);
   let rentIncome=0;
   const rentNews=[];
   const assets=(v.assets||[]).map(a=>{
@@ -284,7 +287,7 @@ export function nextDay(s){
   const settled=settleTenders(lifeEvents(s,hungerDay(dailyFinance(collectDefault(worldDay(v))))));
   const operated=settled.companies?.some(c=>c.staff?.director&&c.directorBudget)?
     runDirectors(settled,investmentCatalog(facilities),investmentQuote,investmentRestriction,constructInvestment):settled;
-  return updateBusinessOffers(periodicTax(s,operated));
+  return createLaborDemands(updateBusinessOffers(settleCardTax(settleBankBranches(periodicTax(s,operated)))));
 }
 const stockNames=['Marmara Teknoloji','Kuzey Metal','Güneş Elektrik','Haliç Lojistik','Bereket Gıda','Atlas Yapı','Pera Sağlık','Rota Ulaşım','Kıyı Perakende','Mercek Medya'];
 const sectors=['Holding','Grup','Yatırım','Global','Ticaret','Endüstri','Çözümler','Varlık','Sistemleri','Girişim'];

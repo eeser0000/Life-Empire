@@ -6,7 +6,7 @@ import {isHolding} from './cycle.js?v=industry1';
 import {hardPrice} from './balance.js';
 import {cityAllowed,fleetSpec,projectPrice} from './industry.js?v=city1';
 import {starterProjectFactor} from './pace.js?v=pace1';
-import {vipTier} from './finance.js?v=offers1';
+import {vipTier} from './finance.js?v=bankworks';
 
 const families={
  'Küçük işletme':['Mahalle dükkânı','investment-0',18000,0],

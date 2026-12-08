@@ -1,6 +1,7 @@
+import {BankBusiness} from './bank-business-ui.js?v=bankworks';
 import React from 'https://esm.sh/react@18.3.1';
-import {banks,balanceSheet,riskProfile,quoteLoan} from './finance.js?v=offers1';
-import {payLoan} from './economy.js?v=app1';
+import {banks,balanceSheet,riskProfile,quoteLoan} from './finance.js?v=bankworks';
+import {payLoan} from './economy.js?v=bankworks';
 const e=React.createElement;
 const format=new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:0});
 const cash=n=>format.format(n);
@@ -44,14 +45,15 @@ export function Bank({s,set,act,T,C}){
     });C(null);T('Kredi işlemi tamamlandı');
   }});
  }
- const tabs=e('div',{className:'finTabs',key:'tabs'},['Krediler','Mevduat','Eksi Hesap'].map(name=>
+ const tabs=e('div',{className:'finTabs',key:'tabs'},['Krediler','Mevduat','Eksi Hesap','Bankam'].map(name=>
   e('button',{key:name,className:tab===name?'selected':'',onClick:()=>Tab(name)},name)));
  return [
   e('div',{className:'exp-metrics',key:'stats'},
-    metric('Net mal varlığı',cash(sheet.netAssets)),metric('%32 kredi tavanı',cash(sheet.ceiling)),
+    metric('Net mal varlığı',cash(sheet.netAssets)),metric(s.bankEnterprise?'%35 kredi tavanı':'%32 kredi tavanı',cash(sheet.ceiling)),
     metric('Kullanılabilir limit',cash(sheet.available)),metric('Kredi puanı',risk.score+' / 1000'),
     metric('Risk seviyesi',risk.band),metric('Borç / varlık',risk.load+'%')),
   tabs,
+  tab==='Bankam'&&e(BankBusiness,{key:'enterprise',s,set,act}),
   tab==='Krediler'&&e('p',{className:'bank-collection-rule'},'Oyun içi tahsilat: 15 gün geciken taksit nakit veya banka bakiyesinden alınır. Bakiye yetmezse araç ya da emlak haczedilir. Bu varlıklar yoksa maaşın en çok %20’si kesilir.'),
   tab==='Krediler'&&e(React.Fragment,{key:'loans'},
    e('section',{className:'bank-list','aria-label':'Bankalar'},banks.map(item=>

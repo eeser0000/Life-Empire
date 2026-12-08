@@ -42,11 +42,12 @@ export function balanceSheet(s){
  const projects=sum(s.projects||[],p=>safe(p.cost||p.invested));
  const company=sum(s.companies||[],c=>safe(c.capital??18000));
  const securities=sum(Object.values(s.portfolioCost||{}),safe);
- const assetValue=cash+possessions+projects+company+securities;
+ const bankAssets=safe(s.bankEnterprise?.capital)+sum(s.bankEnterprise?.branches||[],branch=>safe(branch.cost));
+ const assetValue=cash+possessions+projects+company+securities+bankAssets;
  const principal=sum(s.loans||[],loan=>safe(loan.principal??loan.balance))+safe(s.overdraft?.balance);
  const delinquent=safe(s.liabilities);
  const netAssets=Math.max(0,assetValue-principal-delinquent);
- const ceiling=Math.floor(netAssets*.32);
+ const ceiling=Math.floor(netAssets*(s.bankEnterprise ? .35 : .32));
  return {assetValue,netAssets,principal,ceiling,available:Math.max(0,Math.floor(ceiling-principal))};
 }
 export function riskProfile(s){
@@ -62,7 +63,7 @@ export function riskProfile(s){
 export function quoteLoan(s,bank,amount,months){
  const risk=riskProfile(s);
  const limit=balanceSheet(s).available;
- const percent=bank.monthly+(risk.score>=780?0:risk.score>=630?.18:risk.score>=470?.36:.55);
+ const percent=(bank.monthly+(risk.score>=780?0:risk.score>=630?.18:risk.score>=470?.36:.55))*(s.bankEnterprise ? .85 : 1);
  const monthlyRate=percent/100;
  const payment=Math.ceil(amount*(monthlyRate/(1-(1+monthlyRate)**(-months))));
  const total=payment*months;

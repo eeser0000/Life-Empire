@@ -15,7 +15,7 @@ export const games=[
  ['Rulet',['Kırmızı','Siyah','Tek','Çift','1–18','19–36'],(r,c)=>{const n=pick(r,37)-1;const red=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];const color=n===0?'Yeşil':red.includes(n)?'Kırmızı':'Siyah';const match=n!==0&&(color===c||(n%2===1?'Tek':'Çift')===c||(n<=18?'1–18':'19–36')===c);return [n+' · '+color,match?2:0]}],
  ['Blackjack',['Kart al','Pas'],blackjack],
  ['Baccarat',['Oyuncu','Banko'],(r,c)=>{const a=cards(r,4);const p=(a[0]+a[1])%10,b=(a[2]+a[3])%10;return ['Oyuncu '+p+' · Banko '+b,p===b?1:c===(p>b?'Oyuncu':'Banko')?2:0]}],
- ['Zar Düellosu',['Yüksek','Düşük'],(r,c)=>{const a=pick(r,6)+pick(r,6);return ['Toplam '+a,a===7?0:c===(a>7?'Yüksek':'Düşük')?2:0]}],
+ ['Zar Düellosu',['Yüksek','Düşük'],(r,c)=>{const left=pick(r,6),right=pick(r,6),a=left+right;return [left+' + '+right+' · Toplam '+a,a===7?0:c===(a>7?'Yüksek':'Düşük')?2:0]}],
  ['Yazı Tura',['Yazı','Tura'],(r,c)=>{const a=pick(r,2)===1?'Yazı':'Tura';return [a,a===c?1.9:0]}],
  ['Yüksek veya Düşük',['Yüksek','Düşük'],(r,c)=>{const a=pick(r,13);return ['Kart '+a,a===7?0:c===(a>7?'Yüksek':'Düşük')?2:0]}],
  ['Keno',['1','2','3','4','5'],(r,c)=>{const a=pick(r,5);return ['Çekilen numara '+a,String(a)===c?4:0]}],
@@ -45,10 +45,18 @@ function GameTable({type,rolling,result}){
  const slot=detail.match(/^([0-4]) · ([0-4]) · ([0-4])$/);
  const card=type===2||type===3||type===6;
  const numbers=detail.match(/\d+/g)||[];
+ const dieRotation=['rotateX(-20deg) rotateY(25deg)','rotateY(-65deg)','rotateY(170deg)','rotateY(75deg)','rotateX(-70deg)','rotateX(70deg)'];
  return e('div',{className:'casino-table'+(rolling?' in-play':''),'aria-hidden':true},
    type===0?e('div',{className:'slot-windows'},[1,2,3].map((i)=>e('span',{key:i},
      e('b',{style:{animationDelay:i*.085+'s'}},slot?symbols[Number(slot[i])]:symbols[i])))):
-   type===1||type===8?e('div',{className:'table-wheel'},e('i',null),e('b',null,rolling?'':numbers[0]||'–')):
+   type===1||type===8?e('div',{className:'table-wheel'},e('i',null),type===1&&e('span',{className:'roulette-ball',style:{'--ball-angle':(Number(numbers[0]||0)*360/37)+'deg'}}),
+     type===8&&e('span',{className:'wheel-pointer'}),e('b',null,rolling?'':numbers[0]||'–')):
+   type===4?e('div',{className:'dice-tray'},[0,1].map(i=>e('div',{className:'dice-scene',key:i},
+     e('div',{className:'dice-cube',style:{'--dice-turn':dieRotation[Number(numbers[i]||i+1)-1]}},['⚀','⚁','⚂','⚃','⚄','⚅'].map((face,j)=>
+       e('span',{className:'dice-face dice-face-'+j,key:face},face))),e('b',null,rolling?'':numbers[i]||'—')))):
+   type===5?e('div',{className:'coin-object'},e('span',null,detail==='Tura'?'♛':'₺'),e('small',null,rolling?'':detail||'Yazı / Tura')):
+   type===9?e('div',{className:'door-row'},[1,2,3].map(n=>e('span',{key:n,className:'game-door'+(numbers[0]===String(n)?' winning-door':'')},n))):
+   type===7?e('div',{className:'keno-dispenser'},[1,2,3,4,5].map(n=>e('span',{key:n,className:'keno-ball'+(numbers[0]===String(n)?' selected-ball':'')},n))):
    card?e('div',{className:'table-cards'},e('span',null,numbers[0]||'♠'),type!==6&&e('span',null,numbers[1]||'♥')):
    e('div',{className:'table-token'},rolling?['','','','','⚄','◈','','●','','▣'][type]:detail||['','','','','⚄','◈','','●','','▣'][type]));
 }
@@ -62,7 +70,7 @@ export function Casino({s,set}){
  return e('section',{className:'modulecard cyprus-casino'},e('h3',null,'Kıbrıs Kumarhanesi'),
   e('p',null,'Her turda 1/3 kazanma olasılığı. Kazanan tur bahsin iki katını öder. Yalnızca oyun parası · 100–2.500 ₺.'),
   e('div',{className:'finTabs'},games.map(([label],i)=>e('button',{key:label,className:i===type?'selected':'','aria-pressed':i===type,disabled:rolling,onClick:()=>Type(i)},label))),
-  e('h4',null,name),e(GameTable,{type,rolling,result:rolling?null:result}),e('label',null,'Bahis · '+amount+' ₺',e('input',{type:'range',min:100,max:cap,step:50,value:amount,onChange:x=>Amount(Number(x.target.value))})),
+  e('h4',{className:'casino-current'},name),e(GameTable,{type,rolling,result:rolling?null:result}),e('label',null,'Bahis · '+amount+' ₺',e('input',{type:'range',min:100,max:cap,step:50,value:amount,onChange:x=>Amount(Number(x.target.value))})),
   e('div',{className:'casino-stakes','aria-label':'Bahis fişleri'},[100,250,500,1000,2500].map(value=>
    e('button',{key:value,type:'button',disabled:rolling||value>s.cash,'aria-pressed':amount===value,onClick:()=>Amount(value)},value+' ₺'))),
   e('div',{className:'exp-buttons'},choices.map(option=>e('button',{key:option,disabled:rolling||amount>s.cash,onClick:()=>{

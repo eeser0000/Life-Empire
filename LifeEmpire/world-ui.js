@@ -1,5 +1,6 @@
+import {resolveLabor,laborFactor,laborPay} from './factory-labor.js?v=bankworks';
 import {cityPhoto} from './cities.js?v=city1';
-import {canRenew,canUpgrade,changeProject,renewalCost,maxProjectLevel} from './operations.js?v=app1';
+import {canRenew,canUpgrade,changeProject,renewalCost,maxProjectLevel} from './operations.js?v=bankworks';
 import {firstCompanyCost} from './pace.js?v=pace1';
 import {fleetSpec,fleetCount,projectOperatingFactor,projectKey,purchaseFleet} from './industry.js?v=city1';
 import {venues,coaches,sponsors,playerProgress,matchIncome} from './clubs.js?v=clubs2';
@@ -114,8 +115,14 @@ export function ProjectLedger({s,act,set,photoCity,Photo,artByName}){
    return e('article',{className:'modulecard',key},
      Photo&&(artByName?.[p.name]||p.tile)&&e(Photo,{tile:artByName?.[p.name]||p.tile,lazy:true}),
      e('h3',null,p.name+' · Seviye '+level+' / '+maxProjectLevel),e('p',null,'Yatırılan: '+price(p.invested||p.cost||0)),
-     e('p',null,'Öngörülen 30 günlük net işletme geliri: '+price((p.paused?0:projectIncome(p)*projectOperatingFactor(s,p)-(p.materials||0))
+     e('p',null,'Öngörülen 30 günlük net işletme geliri: '+price((p.paused?0:projectIncome(p)*projectOperatingFactor(s,p)*laborFactor(p)-(p.materials||0)-laborPay(p))
        *Math.max(0,Math.min(30-pending,inventoryRemaining(p)==null?30:Math.ceil(inventoryRemaining(p)/(p.extraction||1)))))),
+     p.unionDemand&&e('section',{className:'union-demand'},e('h4',null,'Sendika zam talebi'),
+       e('p',null,'Günlük +'+price(p.unionDemand.increase)+' işçi maliyeti. Kabul üretimi normale döndürür. Ret üretimi %22 yavaşlatır.'),
+       click('Zammı kabul et',()=>set(v=>resolveLabor(v,key,p.unionDemand.day,true))),
+       click('Zammı reddet',()=>set(v=>resolveLabor(v,key,p.unionDemand.day,false)))),
+     p.unionSlowdown&&e('p',null,'Sendika eylemi · Üretim %22 düşük.'),
+     laborPay(p)>0&&e('p',null,'Günlük ek ücret: '+price(laborPay(p))),
      spec&&e('div',{className:'fleet-card'},e('p',null,spec.label+' filosu · '+used+' / '+spec.max+(used?'':' · Gelir için araç satın al')),
        ...spec.units.map(([name,base])=>{
          const cost=priceAt(s.day,base);
