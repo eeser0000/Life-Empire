@@ -95,7 +95,7 @@ export function Accounts({community,s,restore}){
       const path=ev.nativeEvent.submitter?.value==='register'?'register':'login';
       await attempt(async()=>{Me(await api(path,{handle,password}));Password('');Note('Oturum açıldı.')})();
     }},
-    e('input',{value:handle,onChange:x=>Handle(x.target.value),minLength:3,maxLength:20,required:true,placeholder:'Hesap kullanıcı adı','aria-label':'Hesap kullanıcı adı',autoComplete:'username'}),
+    e('input',{value:handle,onChange:x=>Handle(x.target.value),minLength:3,maxLength:254,required:true,placeholder:'Kullanıcı adı veya kurucu e-postası','aria-label':'Kullanıcı adı veya kurucu e-postası',autoComplete:'username'}),
     e('input',{value:password,onChange:x=>Password(x.target.value),type:'password',minLength:10,maxLength:128,required:true,placeholder:'Şifre','aria-label':'Şifre',autoComplete:'current-password'}),
     e('button',{type:'submit',value:'login',disabled:busy},'Giriş yap'),
     e('button',{type:'submit',value:'register',disabled:busy},'Hesap aç')),

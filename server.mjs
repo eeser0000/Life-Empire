@@ -110,6 +110,7 @@ function broadcast(channel,people=[]){
 }
 const founderHandle=(process.env.FOUNDER_HANDLE||'').toLowerCase();
 const founderPassword=process.env.FOUNDER_PASSWORD;
+const founderEmail=(process.env.FOUNDER_EMAIL||'').trim().toLowerCase();
 let founderId=0;
 if(/^[-_a-z0-9]{3,20}$/.test(founderHandle)&&founderPassword?.length>=10){
  const existing=sql('SELECT id,salt,password FROM users WHERE handle=?',founderHandle);
@@ -246,9 +247,13 @@ async function api(req,res,path,url){
  if(!data||typeof data!=='object'||Array.isArray(data))problem(400,'Geçersiz veri.');
  if(path==='/api/register'||path==='/api/login'){
   throttle('auth:'+req.socket.remoteAddress,12,60000);
-  const handle=handleName(data.handle);
+  const identifier=typeof data.handle==='string'?data.handle.trim().toLowerCase():'';
+  const emailLogin=path==='/api/login'&&identifier.includes('@');
+  const handle=emailLogin
+   ?(founderId&&founderEmail&&identifier===founderEmail?founderHandle:null)
+   :handleName(data.handle);
   if(typeof data.password!=='string'||data.password.length<10||data.password.length>128)problem(400,'Şifre 10–128 karakter olmalı.');
-  let row=sql('SELECT * FROM users WHERE handle=?',handle);
+  let row=handle?sql('SELECT * FROM users WHERE handle=?',handle):null;
   if(path==='/api/register'){
    if(row||handle===founderHandle)problem(409,'Bu kullanıcı adı kullanılıyor.');
    const salt=randomBytes(24).toString('hex');
@@ -258,7 +263,7 @@ async function api(req,res,path,url){
    row={id:inserted.lastInsertRowid,save:null,revision:0};
   }else{
    const calculated=await derive(data.password,row?.salt||'missing-user-salt',64);
-   if(!row||!timingSafeEqual(calculated,Buffer.from(row.password,'hex')))problem(401,'Kullanıcı adı veya şifre yanlış.');
+   if(!row||!timingSafeEqual(calculated,Buffer.from(row.password,'hex')))problem(401,'Giriş bilgileri yanlış.');
   }
   const newToken=randomBytes(32).toString('hex');
   const age=30*86400;
