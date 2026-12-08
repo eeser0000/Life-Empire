@@ -68,7 +68,7 @@ export function updateBusinessOffers(s) {
  const titles=/fırın|pastane|lokanta|kafe|kahve|yemek/iu.test(business)?
    ['Doğum günü siparişi','Şirket yemeği']:['Kurumsal toplu sipariş','Hafta sonu hizmet anlaşması'];
  const expense=Math.min(750000,Math.max(350,Math.round((project?.income||550)*.55)));
- const payment=expense+Math.round(expense*.8);
+ const payment=Math.round((expense+Math.round(expense*.8))*(s.licenses?.eventSales?1.05:1));
  return {...state,nextBusinessOfferDay:s.day+5,businessOffer:{id:s.day,business,title:titles[Math.floor(s.day/5)%titles.length],
    city:project?.city||company?.city||s.city,expense,payment,expires:s.day+2}};
 }

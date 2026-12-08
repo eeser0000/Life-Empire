@@ -1,3 +1,4 @@
+import {diversifyProjects} from './holding-art.js?v=app1';
 import {growthProjects,tiers} from './growth.js?v=island1';
 import {enterprise} from './future.js?v=city1';
 import {projects} from './world.js?v=island1';
@@ -30,7 +31,7 @@ export function investmentCatalog(facilities){
   {name:'İstanbul Market Ağı',cost:75000,tile:'asset-6',category:'Küçük işletme',days:4,income:470,site:0},
   {name:'Tuzla Üretim Tesisi',cost:350000,tile:'future-1',category:'Fabrika',days:14,income:3950,site:1},
   {name:'Levent Holding Merkezi',cost:250000,tile:'asset-7',category:'Plaza',days:10,income:2880,site:2}];
- return [...base,...Object.entries(families).flatMap(([category,[title,tile,baseCost,tier,fleetType]])=>{
+ return diversifyProjects([...base,...Object.entries(families).flatMap(([category,[title,tile,baseCost,tier,fleetType]])=>{
   const missing=15-base.filter(p=>p.category===category).length;
   return areas.slice(0,missing).map((name,i)=>{
    const cost=Math.round(baseCost*(1+i*.19));
@@ -38,7 +39,7 @@ export function investmentCatalog(facilities){
     materials:Math.round(cost*.004),foreign:category==='Yurt dışı',
     ...(category==='Maden'?{reserve:180+22*i,extraction:4+Math.floor(i/3)}:{})};
   });
- })];
+ })]);
 }
 export const investmentQuote=(s,p)=>Math.round(projectPrice(s.day,p,hardPrice,vipTier(s.vipPoints))*starterProjectFactor(s,p));
 export function investmentRestriction(s,p,city){

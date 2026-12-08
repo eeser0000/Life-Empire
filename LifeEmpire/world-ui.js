@@ -1,4 +1,5 @@
-import {canRenew,canUpgrade,changeProject,renewalCost,maxProjectLevel} from './operations.js?v=offers1';
+import {cityPhoto} from './cities.js?v=city1';
+import {canRenew,canUpgrade,changeProject,renewalCost,maxProjectLevel} from './operations.js?v=app1';
 import {firstCompanyCost} from './pace.js?v=pace1';
 import {fleetSpec,fleetCount,projectOperatingFactor,projectKey,purchaseFleet} from './industry.js?v=city1';
 import {venues,coaches,sponsors,playerProgress,matchIncome} from './clubs.js?v=clubs2';
@@ -49,7 +50,7 @@ export function Achievements({s,set,T,open}){
     },claimed||!unlocked));
  })));
 }
-export function Companies({s,set,act,T,photoCity='İstanbul'}){
+export function Companies({s,set,act,T,Photo,photoCity='İstanbul'}){
  const [name,Name]=React.useState('');
  const companies=s.companies||[];
  const officeCost=priceAt(s.day,95000);
@@ -80,6 +81,7 @@ export function Companies({s,set,act,T,photoCity='İstanbul'}){
       ()=>act(priceAt(s.day,businessFees.brand),v=>({...v,brand:v.companies[0].name,xp:v.xp+4})),Boolean(s.brand))),
   e('div',{className:'photo-grid company-grid',key:'companies'},companies.filter(c=>(c.city||'İstanbul')===photoCity).map(c=>
     e('article',{className:'modulecard',key:c.id},
+      Photo&&e(Photo,{src:cityPhoto(c.city||'İstanbul'),tile:'future-2',lazy:true}),
       e('h3',null,c.name),e('p',null,(c.city||'İstanbul')+' · '+(c.office?'Ofis satın alındı':'Ofis bulunmuyor')),
       click(c.office?'Ofis aktif':'Şirket ofisi satın al · '+price(officeCost),()=>act(officeCost,v=>({...v,companies:v.companies.map(x=>x.id===c.id?{...x,office:true,capital:(x.capital||0)+officeCost}:x)})),Boolean(c.office)),e('p',null,price(priceAt(s.day,companyGross(c))*economy(s.day).demand)+' / gün brüt gelir'),
       e('p',null,price(priceAt(s.day,monthlyPayroll(c)))+' / ay maaş · günlük otomatik ödeme'),
@@ -104,12 +106,13 @@ export function Companies({s,set,act,T,photoCity='İstanbul'}){
         ()=>act(6800,v=>({...v,companies:v.companies.map(x=>x.id===c.id?{...x,insured:true}:x)})),c.insured)))),
  ];
 }
-export function ProjectLedger({s,act,set,photoCity}){
+export function ProjectLedger({s,act,set,photoCity,Photo,artByName}){
  return e('div',{className:'photo-grid',key:'ledger'},(s.projects||[]).filter(p=>(p.city||'İstanbul')===photoCity).slice().sort((a,b)=>(a.cost||0)-(b.cost||0)).map(p=>{
    const spec=fleetSpec(p),key=projectKey(p),used=fleetCount(p);
    const level=p.level||1,upgrade=upgradePrice(p);
    const pending=Math.max(0,p.ready-s.day);
    return e('article',{className:'modulecard',key},
+     Photo&&(artByName?.[p.name]||p.tile)&&e(Photo,{tile:artByName?.[p.name]||p.tile,lazy:true}),
      e('h3',null,p.name+' · Seviye '+level+' / '+maxProjectLevel),e('p',null,'Yatırılan: '+price(p.invested||p.cost||0)),
      e('p',null,'Öngörülen 30 günlük net işletme geliri: '+price((p.paused?0:projectIncome(p)*projectOperatingFactor(s,p)-(p.materials||0))
        *Math.max(0,Math.min(30-pending,inventoryRemaining(p)==null?30:Math.ceil(inventoryRemaining(p)/(p.extraction||1)))))),

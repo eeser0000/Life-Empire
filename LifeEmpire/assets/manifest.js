@@ -19,4 +19,8 @@ export const phoneModels = [
   {name:'Pera Vision',price:28500,description:'Gümüş çerçeve · geniş ekran'},
   {name:'Ova Arc',price:34200,description:'Zümrüt cam · geniş pil'},
   {name:'Mercek Studio',price:52800,description:'Mor metal · üç kameralı tasarım'},
+  {name:'Safir Pulse',price:20500,description:'Petrol yeşili · hızlı ekran',tile:'new-phone-0'},
+  {name:'Mercan Air',price:31500,description:'Mercan gövde · hafif tasarım',tile:'new-phone-1'},
+  {name:'Bronz Apex',price:46900,description:'Bronz metal · optik kamera',tile:'new-phone-2'},
+  {name:'Gece Pro',price:59800,description:'Grafit gövde · geniş pil',tile:'new-phone-3'},
 ];

@@ -1165,3 +1165,26 @@ select { color:var(--text); background:#0c263d; border:1px solid var(--edge); bo
 @keyframes table-reel { from {transform:translateY(-160%)} to {transform:translateY(160%)} }
 @keyframes table-deal { from {transform:translateY(-.5rem) rotate(-7deg);opacity:.5} to {transform:none;opacity:1} }
 @media (prefers-reduced-motion:reduce) { .casino-table * { animation:none!important } }
+
+.carousel-track .carousel-arrow { border:0;box-shadow:none;background:transparent;backdrop-filter:none }
+.brand img.brand-crest { object-fit:cover;border:0;border-radius:.35rem;box-shadow:none }
+.offer-invoice { width:min(29rem,calc(100% - 1.2rem));max-height:calc(100% - 1.2rem);overflow:auto;
+ border:0;border-radius:.65rem;padding:1.15rem;color:#213046;background:#faf5e7;
+ box-shadow:0 .8rem 2.7rem #0009;text-align:left;font-family:system-ui,sans-serif }
+.offer-invoice::backdrop { background:#020b1699 }
+.offer-invoice header,.offer-invoice dl div { display:flex;justify-content:space-between;gap:.8rem;padding:.36rem 0 }
+.offer-invoice header,.offer-invoice dl { border-bottom:1px dashed #647080 }
+.offer-invoice h2 { margin:.65rem 0 .3rem;color:#213046 }
+.offer-invoice dd { margin:0;font-weight:750;white-space:nowrap }
+.offer-invoice .offer-accept {color:white;background:#136c56}
+.offer-invoice .offer-reject {color:white;background:#913b4c}
+.casino-table {
+ background:linear-gradient(#04180d12,#02140e42),url(./assets/casino-felt.webp) center / cover;
+ min-height:clamp(9rem,29vh,16rem);border-color:#ad7550
+}
+.table-cards span { box-shadow:.15rem .25rem .4rem #02150f99;transform:rotate(-5deg);background:#fffbed }
+.table-cards span+span { transform:rotate(7deg);color:#b1273d }
+.casino-stakes { display:flex; flex-wrap:wrap; gap:.45rem; margin:.45rem 0 }
+.casino-stakes button { border:2px dashed #ecd8ae; border-radius:999px;background:#305770;padding:.42rem .7rem;color:#fff7e3 }
+.casino-stakes button[aria-pressed='true'] { background:#8f353e;box-shadow:0 0 0 2px #fdce72 }
+.company-grid .photo,[data-page='Holding'] .modulecard > .photo {height:clamp(5.2rem,16vh,9.6rem);border-radius:.65rem}

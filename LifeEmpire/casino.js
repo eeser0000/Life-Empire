@@ -12,7 +12,7 @@ function blackjack(rng,choice){
 }
 export const games=[
  ['Slot',['Çevir'],(r)=>{const a=cards(r,3).map(x=>x%5);return [a.join(' · '),new Set(a).size===1?8:new Set(a).size===2?1:0]}],
- ['Rulet',['Kırmızı','Siyah'],(r,c)=>{const n=pick(r,37)-1;const red=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];const color=n===0?'Yeşil':red.includes(n)?'Kırmızı':'Siyah';return [n+' · '+color,color===c?2:0]}],
+ ['Rulet',['Kırmızı','Siyah','Tek','Çift','1–18','19–36'],(r,c)=>{const n=pick(r,37)-1;const red=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];const color=n===0?'Yeşil':red.includes(n)?'Kırmızı':'Siyah';const match=n!==0&&(color===c||(n%2===1?'Tek':'Çift')===c||(n<=18?'1–18':'19–36')===c);return [n+' · '+color,match?2:0]}],
  ['Blackjack',['Kart al','Pas'],blackjack],
  ['Baccarat',['Oyuncu','Banko'],(r,c)=>{const a=cards(r,4);const p=(a[0]+a[1])%10,b=(a[2]+a[3])%10;return ['Oyuncu '+p+' · Banko '+b,p===b?1:c===(p>b?'Oyuncu':'Banko')?2:0]}],
  ['Zar Düellosu',['Yüksek','Düşük'],(r,c)=>{const a=pick(r,6)+pick(r,6);return ['Toplam '+a,a===7?0:c===(a>7?'Yüksek':'Düşük')?2:0]}],
@@ -35,7 +35,9 @@ export function settleRound(s,index,choice,wager,rolls){
    if(win?multiplier>1:multiplier===0){detail=candidate;break}
  }
  const payout=win?wager*2:0;
- return {...s,cash:s.cash-wager+payout,casinoResult:{detail,payout,wager,type:index},casinoRounds:(s.casinoRounds||0)+1};
+ const result={detail,payout,wager,type:index};
+ return {...s,cash:s.cash-wager+payout,casinoResult:result,casinoRounds:(s.casinoRounds||0)+1,
+   casinoHistory:[result,...(s.casinoHistory||[])].slice(0,5)};
 }
 function GameTable({type,rolling,result}){
  const symbols=['◆','♛','★','7','●'];
@@ -60,7 +62,9 @@ export function Casino({s,set}){
  return e('section',{className:'modulecard cyprus-casino'},e('h3',null,'Kıbrıs Kumarhanesi'),
   e('p',null,'Her turda 1/3 kazanma olasılığı. Kazanan tur bahsin iki katını öder. Yalnızca oyun parası · 100–2.500 ₺.'),
   e('div',{className:'finTabs'},games.map(([label],i)=>e('button',{key:label,className:i===type?'selected':'','aria-pressed':i===type,disabled:rolling,onClick:()=>Type(i)},label))),
-  e('h4',null,name),e(GameTable,{type,rolling,result:rolling?null:result}),e('label',null,'Bahis · '+amount+' ₺',e('input',{type:'range',min:100,max:cap,step:100,value:amount,onChange:x=>Amount(Number(x.target.value))})),
+  e('h4',null,name),e(GameTable,{type,rolling,result:rolling?null:result}),e('label',null,'Bahis · '+amount+' ₺',e('input',{type:'range',min:100,max:cap,step:50,value:amount,onChange:x=>Amount(Number(x.target.value))})),
+  e('div',{className:'casino-stakes','aria-label':'Bahis fişleri'},[100,250,500,1000,2500].map(value=>
+   e('button',{key:value,type:'button',disabled:rolling||value>s.cash,'aria-pressed':amount===value,onClick:()=>Amount(value)},value+' ₺'))),
   e('div',{className:'exp-buttons'},choices.map(option=>e('button',{key:option,disabled:rolling||amount>s.cash,onClick:()=>{
    if(timer.current)return;
    Rolling(true);
@@ -69,5 +73,8 @@ export function Casino({s,set}){
    set(v=>settleRound(v,type,option,amount,rolls));
   }},option))),
   rolling?e('p',{role:'status'},'Tur oynanıyor…'):result&&e('p',{role:'status',className:result.payout?'gain':'loss'},
-   result.detail+' · '+(result.payout-result.wager>=0?'+':'')+(result.payout-result.wager)+' ₺ net'));
+   result.detail+' · '+(result.payout-result.wager>=0?'+':'')+(result.payout-result.wager)+' ₺ net'),
+  (s.casinoHistory||[]).length>0&&e('details',null,e('summary',null,'Son turlar'),
+   e('ul',null,s.casinoHistory.map((round,i)=>e('li',{key:i},games[round.type]?.[0]+' · '+round.detail+' · '+(round.payout-round.wager)+' ₺ net')))));
+
 }

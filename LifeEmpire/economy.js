@@ -1,4 +1,5 @@
-import {updateBusinessOffers} from './operations.js?v=offers1';
+import {productionFactor,rentFactor} from './credentials.js?v=app1';
+import {updateBusinessOffers} from './operations.js?v=app1';
 import {playerProgress,coaches,matchIncome} from './clubs.js?v=clubs2';
 import {vipWageRate} from './vip.js?v=vip1';
 import {starterWageMultiplier} from './pace.js?v=pace1';
@@ -7,8 +8,8 @@ import {meals} from './experiences.js';
 import {mealEffects} from './balance.js';
 import {education,lifeEvents} from './future.js?v=city1';
 import {jobCatalog,economy,priceAt,wageAt,nextOffer,jobGate,isHolding,shiftEnergy,shiftHunger} from './cycle.js?v=executive1';
-import {runDirectors,settleTenders} from './operations.js?v=offers1';
-import {investmentCatalog,investmentQuote,investmentRestriction,constructInvestment} from './investments.js?v=manager1';
+import {runDirectors,settleTenders} from './operations.js?v=app1';
+import {investmentCatalog,investmentQuote,investmentRestriction,constructInvestment} from './investments.js?v=app1';
 import {hungerDay,mineDay,extraCourses} from './growth.js?v=island1';
 import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor,collectDefault} from './finance.js?v=offers1';
 import {projectIncome,worldDay,tally} from './world.js?v=island1';
@@ -78,6 +79,14 @@ export const courses=[
   {id:'captain',name:'Gemi Kaptanlığı Belgesi',cost:17500,days:6,photo:'extra-17',
     question:'Seyir planında hangisi değerlendirilir?',choices:['Yalnızca geminin rengi','Yalnızca yolcu sayısı','Hava, rota ve seyir tehlikeleri'],answer:2},
   ...extraCourses,
+  {id:'industrialPlanning',name:'Endüstriyel Üretim Planlama',cost:76000,days:13,photo:'study-14',
+   question:'Tesiste darboğaz belirlenirken ne ölçülür?',choices:['Operasyonların kapasitesi','Binanın yüksekliği'],answer:0},
+  {id:'hospitalityOps',name:'Konaklama ve Misafir Deneyimi',cost:44000,days:9,photo:'study-17',
+   question:'Kapasite dolduğunda yeni rezervasyonu nasıl yönetirsin?',choices:['Onaylamadan önce uygun tarih öneririm','Kapasiteyi yok sayarım'],answer:0},
+  {id:'marineFreight',name:'Deniz Ulaştırma ve Rota Yönetimi',cost:66000,days:12,photo:'study-13',
+   question:'Sefer planında hangisi kontrol edilir?',choices:['Biletin rengi','Hava durumu ve liman uygunluğu'],answer:1},
+  {id:'eventSales',name:'Kurumsal Sipariş ve Etkinlik Yönetimi',cost:49000,days:11,photo:'study-15',
+   question:'Sipariş teyidinde hangi bilgi bulunur?',choices:['Adet, teslim tarihi ve toplam bedel','Yalnızca firma logosu'],answer:0},
   {id:'privateFlightOps',name:'Özel Uçuş Operasyon Belgesi',cost:87000,days:16,photo:'gallery-1',
    question:'Uçuştan önce hava koşulları değişirse hangi belge yeniden incelenir?',choices:['Uçuş planı ve güncel hava raporu','Bilet makbuzu'],answer:0},
   {id:'sailingOps',name:'Yelken ve Marina İşletme Belgesi',cost:58000,days:11,photo:'gallery-2',
@@ -99,16 +108,16 @@ export const courses=[
     question:'Gelir ve gider arasındaki fark hangi sonucu verir?',choices:['Net sonucu','Mesafeyi','Oyuncu seviyesini'],answer:0},
 ];
 export const destinations=[
- ['Larnaka','Güney Kıbrıs',870,8500,'cyprus-0'],['Limasol','Güney Kıbrıs',915,9200,'cyprus-1'],['Baf','Güney Kıbrıs',950,9900,'cyprus-1'],
+ ['Larnaka','Güney Kıbrıs',870,8500,'dest-larnaka'],['Limasol','Güney Kıbrıs',915,9200,'dest-limasol'],['Baf','Güney Kıbrıs',950,9900,'dest-baf'],
  ['Girne','Kıbrıs',760,6700,'cyprus-0'],['Lefkoşa','Kıbrıs',790,7200,'cyprus-market'],['Gazimağusa','Kıbrıs',825,7900,'cyprus-varosha'],
  ['İzmit','Türkiye',104,420,'extra-25'],['Çanakkale','Türkiye',315,1100,'extra-24'],['Bolu','Türkiye',260,930,'extra-30'],
- ['Münih','Almanya',1600,7400,'extra-33'],['Milano','İtalya',1670,7200,'extra-32'],['Osaka','Japonya',8840,20800,'extra-23'],
+ ['Münih','Almanya',1600,7400,'extra-33'],['Milano','İtalya',1670,7200,'extra-32'],['Osaka','Japonya',8840,20800,'dest-osaka'],
  ['Tekirdağ','Türkiye',140,550,'extra-24'],['Sakarya','Türkiye',155,650,'extra-25'],['Bursa','Türkiye',155,750,'extra-26'],
  ['İzmir','Türkiye',480,1500,'extra-27'],['Ankara','Türkiye',450,1400,'extra-28'],['Trabzon','Türkiye',1070,2450,'extra-18'],
  ['Kapadokya','Türkiye',735,2250,'extra-19'],['Antalya','Türkiye',705,2050,'extra-20'],
  ['Edirne','Türkiye',240,840,'extra-29'],['Eskişehir','Türkiye',310,1050,'extra-30'],['Gaziantep','Türkiye',1130,2650,'extra-31'],
  ['Paris','Fransa',2250,8200,'extra-21'],['Londra','Birleşik Krallık',2500,8950,'extra-22'],
- ['Tokyo','Japonya',8950,21800,'extra-23'],['Roma','İtalya',1375,6500,'extra-32'],
+ ['Tokyo','Japonya',8950,21800,'dest-tokyo'],['Roma','İtalya',1375,6500,'extra-32'],
  ['Berlin','Almanya',1740,7100,'extra-33'],['Amsterdam','Hollanda',2220,7800,'extra-34'],
  ['Dubai','BAE',2990,10200,'extra-35'],['New York','ABD',8065,18200,'extra-36'],
 ];
@@ -200,10 +209,11 @@ export function nextDay(s){
   const projects=(v.projects||[]).map(p=>p.ready<=day?mineDay(p):{project:p,income:0});
   const market=economy(day);
   const production=projects.reduce((sum,{project,income})=>sum+Math.round(priceAt(day,projectIncome({...project,income}))*market.demand*projectOperatingFactor(v,project)
+    *productionFactor(v,project)
     *((v.research?.automation??Infinity)<=day?1.12:1)
     *((v.research?.soil??Infinity)<=day&&['Tarım','Hayvancılık'].includes(project.category)?1.18:1)
     *((v.research?.logistics??Infinity)<=day&&['Hava','Deniz','Lojistik'].includes(project.category)?1.15:1))
-    -(project.ready<=day&&!project.paused?priceAt(day,project.materials||0):0),0);
+    -(project.ready<=day&&!project.paused?Math.round(priceAt(day,project.materials||0)*(v.licenses?.costControl ? .97 : 1)):0),0);
   let rentIncome=0;
   const rentNews=[];
   const assets=(v.assets||[]).map(a=>{
@@ -218,7 +228,7 @@ export function nextDay(s){
       revised=objected?monthly:Math.round(monthly*factor);
       rentNews.push(a.name+' · '+(objected?'Kiracı itiraz etti, kira sabit kaldı.':'Yıllık kira güncellendi: '+revised+' ₺.'));
     }
-    if(age>0&&age%30===0)rentIncome+=revised;
+    if(age>0&&age%30===0)rentIncome+=Math.round(revised*rentFactor(v,a));
     return {...a,rentStarted:began,monthlyRent:revised};
   });
   const income=production+rentIncome
