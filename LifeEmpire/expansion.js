@@ -1,3 +1,4 @@
+import {officialClosure} from './economy-calendar.js?v=newyear1';
 import {Prestige} from './prestige-ui.js?v=region1';
 import {credentialBenefits,fareFactor,rentFactor} from './credentials.js?v=wave1';
 import {extraDomesticRoutes} from './city-offers.js?v=expanse1';
@@ -11,7 +12,7 @@ import {courseDiscount,cityDevelopment,cityIncomeBonus,fleetSpec} from './indust
 import {executiveAssignment,completeAssignment,driveVehicle,kaskoPremium} from './executive.js?v=wave1';
 import {businessStages,research} from './future.js?v=expanse1';
 import React from 'https://esm.sh/react@18.3.1';
-import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip,playerWage} from './economy.js?v=region1';
+import {careers,vehicles,properties,facilities,courses,destinations,leagues,leagueLabel,teamValue,clubRounds,seasonTable,roundResults,teamStrength,vipLevel,workShift,cap,passportValid,studyPhotos,workTrip,playerWage} from './economy.js?v=newyear1';
 import {tripModes,tally} from './world.js?v=island1';
 import {bundles} from './finance.js?v=wave1';
 import {inventoryRemaining} from './growth.js?v=island1';
@@ -81,7 +82,7 @@ export function Expansion({page,s,set,act,T,C,Card,Photo,fullscreen,isFullscreen
         'Kriz nedeniyle ücret teklifi %18 daha düşük.':'Otomatik vardiya yeni gün başında çalışır.',
       e('div',{className:'exp-buttons'},
         button(s.autoShift===false?'Otomatiği aç':'Otomatiği kapat',()=>set(v=>({...v,autoShift:v.autoShift===false}))),
-        button('Bugün çalış',()=>set(workShift),s.lastShift===s.day||Boolean(jobGate(s,shift))))),
+        button(officialClosure(s.day)?'Resmî tatil':'Bugün çalış',()=>set(workShift),officialClosure(s.day)||s.lastShift===s.day||Boolean(jobGate(s,shift))))),
       !owner&&!s.resigned&&Boolean(s.companies?.length)&&note('İstifa','Şirket yönetimine odaklan. Sonradan yeniden bir meslek seçebilirsin.',button('İstifa et',()=>C({description:'Maaşlı görevinden ayrılacaksın.',confirmLabel:'İstifayı onayla',run:()=>{set(v=>({...v,resigned:true,offer:null}));C(null)}}))),
       !owner&&e('div',{className:'finTabs',key:'job-filters'},['Uygun işler','Tüm meslekler'].map(name=>e('button',{key:name,className:careerFilter===name?'selected':'',onClick:()=>CareerFilter(name)},name))),
       !owner&&grid(careers.map((job,i)=>({job,i})).filter(({job,i})=>careerFilter==='Tüm meslekler'||i===selected||!jobGate(s,job)).sort((a,b)=>a.job[2]-b.job[2]).map(({job,i})=>{

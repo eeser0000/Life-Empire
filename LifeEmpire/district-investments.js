@@ -1,3 +1,4 @@
+import {provinceArt} from './assets/province-art.js';
 import {districts} from './assets/districts.js';
 import {provinces} from './assets/provinces.js';
 
@@ -33,13 +34,23 @@ const projects=[
  {id:'plaza',kind:'Plaza',label:'İş Plazası',category:'Plaza',cost:950000,tier:2,days:16,income:8100,materials:2600},
  {id:'marina',kind:'Marina',label:'Marina',category:'Deniz',cost:1300000,tier:3,days:20,income:11500,materials:3850},
 ];
+const artRow={hotel:0,industry:1,plaza:2,marina:3};
+const sectorArt={
+ 'Küçük işletme':['district-business-24','district-business-25','district-business-26','district-business-27'],
+ Hizmet:['district-business-0','district-business-1','district-business-2','district-business-3'],
+ Fabrika:['district-business-6','district-business-7','district-business-8','district-business-9'],
+ Tarım:['holding-a-24','holding-d-8','holding-d-9','holding-b-29'],
+ Hayvancılık:['holding-d-0','holding-d-1','holding-d-2','holding-d-3'],
+};
 export function districtProjects(district,province){
+ const plate=provinces.find(([,name])=>name===province)?.[0];
+ const variant=provinceArt[plate]??0;
  const market=1+Math.min(.55,Math.max(0,district.population)/1300000);
  const info=profiles[province]?.[district.name]||regional[province];
- const special=info&&{id:'local',label:info[0],category:info[1],tile:districtPhoto[province]?.[district.name],cost:info[2],income:info[3],materials:info[4],tier:info[1]==='Küçük işletme'?0:1,days:7,featured:true};
+ const special=info&&{id:'local',label:info[0],category:info[1],tile:districtPhoto[province]?.[district.name]||sectorArt[info[1]]?.[variant],cost:info[2],income:info[3],materials:info[4],tier:info[1]==='Küçük işletme'?0:1,days:7,featured:true};
  const catalog=[...(special?[special]:[]),...projects.filter(item=>item.id!=='marina'||district.coastal)];
  return catalog.sort((a,b)=>(b.featured||0)-(a.featured||0)||(b.income-b.materials)/b.cost-(a.income-a.materials)/a.cost).map(item=>({
-  ...item,districtId:district.id,districtName:district.name,name:item.label.startsWith(district.name)?item.label:district.name+' '+item.label,
+  ...item,tile:item.tile??'district-business-'+(artRow[item.id]*6+variant),districtId:district.id,districtName:district.name,name:item.label.startsWith(district.name)?item.label:district.name+' '+item.label,
   cost:Math.round(item.cost*market),income:Math.round(item.income*market),materials:Math.round(item.materials*market),
  }));
 }

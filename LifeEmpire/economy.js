@@ -1,7 +1,7 @@
 import {worldDailyIncome} from './world-investments.js?v=expanse1';
 import {projectBaseGross,starterBusinessBonus} from './investments.js?v=expanse1';
 import {prestigeFactor} from './prestige.js?v=region1';
-import {holidayFactor,announceHoliday} from './economy-calendar.js?v=wave1';
+import {holidayAt,holidayFactor,officialClosure,announceHoliday} from './economy-calendar.js?v=newyear1';
 import {projectEvent,reportBusinessEvents,settleMeals} from './market-pulse.js?v=wave1';
 import {settleBankBranches} from './enterprise-banking.js?v=bankworks';
 import {createLaborDemands,laborFactor,laborPay} from './factory-labor.js?v=bankworks';
@@ -18,7 +18,7 @@ import {runDirectors,settleTenders} from './operations.js?v=region1';
 import {investmentCatalog,investmentQuote,investmentRestriction,constructInvestment} from './investments.js?v=expanse1';
 import {mineDay,extraCourses} from './growth.js?v=island1';
 import {balanceSheet,dailyFinance,loanPayment,vipTier,boostFactor,collectDefault} from './finance.js?v=wave1';
-import {projectIncome,worldDay,tally} from './world.js?v=island1';
+import {projectIncome,worldDay,tally} from './world.js?v=newyear1';
 export const dayMs=dayDuration;
 export const cap=(n,max=100)=>Math.min(max,Math.max(0,n));
 export const crest=['Çırak','Uzman','Yönetici','Bölge Müdürü','Holding Başkanı'];
@@ -198,7 +198,7 @@ export function seasonTable(sport,round,season=1,club){
 export function vipLevel(s){return vipTier(s.vipPoints);}
 export function workShift(s,day=s.day){
   const job=careers[s.job??0]||careers[0];
-  if(s.resigned||isHolding(s)||jobGate(s,job)||s.lastShift===day||(s.unemployedUntil||0)>day||(s.leaveUntil||0)>=day)return s;
+  if(officialClosure(day)||s.resigned||isHolding(s)||jobGate(s,job)||s.lastShift===day||(s.unemployedUntil||0)>day||(s.leaveUntil||0)>=day)return s;
   const wage=playerWage(s,job,day);
   const paid=tally({...s,lastWage:wage,cash:s.cash+wage,xp:s.xp+2*boostFactor(s),lastShift:day,shifts:(s.shifts||0)+1},'earned',wage);
   return collectDefault(paid,wage);
@@ -229,14 +229,21 @@ export function nextDay(s){
         loans:v.loans.map(l=>l.id===loan.id?{...l,balance:l.balance+Math.ceil(l.balance*.015),lateAt:day}:l)};
     }
   }
-  const projects=(v.projects||[]).map(p=>p.ready<=day?mineDay({...p,income:projectBaseGross(p)}):{project:p,income:0});
+  const closed=officialClosure(day);
+  const holiday=holidayAt(day);
+  const projects=(v.projects||[]).map(p=>!closed&&p.ready<=day?mineDay({...p,income:projectBaseGross(p)}):{project:p,income:0});
   const market=economy(day);
-  const production=projects.reduce((sum,{project,income})=>sum+Math.round(priceAt(day,projectIncome({...project,income}))*market.demand*starterBusinessBonus(v,project)*projectOperatingFactor(v,project)
-    *prestigeFactor(v,day)*holidayFactor(day,project)*productionFactor(v,project)*laborFactor(project)*(projectEvent(project,day)?.rate||1)
+  const production=closed?0:projects.reduce((sum,{project,income})=>{
+    const factor=holidayFactor(day,project);
+    const gross=Math.round(priceAt(day,projectIncome({...project,income}))*market.demand*starterBusinessBonus(v,project)*projectOperatingFactor(v,project)
+    *prestigeFactor(v,day)*(holiday?.id==='new-year'?1:factor)*productionFactor(v,project)*laborFactor(project)*(projectEvent(project,day)?.rate||1)
     *((v.research?.automation??Infinity)<=day?1.12:1)
     *((v.research?.soil??Infinity)<=day&&['Tarım','Hayvancılık'].includes(project.category)?1.18:1)
     *((v.research?.logistics??Infinity)<=day&&['Hava','Deniz','Lojistik'].includes(project.category)?1.15:1))
-    -(project.ready<=day&&!project.paused?Math.round(priceAt(day,project.materials||0)*(v.licenses?.costControl ? .97 : 1))+laborPay(project):0),0);
+    const expenses=project.ready<=day&&!project.paused?Math.round(priceAt(day,project.materials||0)*(v.licenses?.costControl ? .97 : 1))+laborPay(project):0;
+    const net=gross-expenses;
+    return sum+(holiday?.id==='new-year'&&net>0?Math.round(net*factor):net);
+  },0);
   let rentIncome=0;
   const rentNews=[];
   const assets=(v.assets||[]).map(a=>{
@@ -255,7 +262,7 @@ export function nextDay(s){
     return {...a,rentStarted:began,monthlyRent:revised};
   });
   const income=production+rentIncome+worldDailyIncome(v)
-    +v.sites.reduce((sum,count,i)=>sum+count*priceAt(day,[390,1850,1300][i]),0);
+    + (closed?0:Math.round(v.sites.reduce((sum,count,i)=>sum+count*priceAt(day,[390,1850,1300][i]),0)*holidayFactor(day,{category:'Küçük işletme'})));
   v={...v,assets,messages:[...rentNews,...v.messages].slice(0,50),projects:projects.map(item=>item.project)};
   v={...v,cash:Math.max(0,v.cash+income),liabilities:(v.liabilities||0)+Math.max(0,-(v.cash+income)),lastIncome:income,
     diamonds:v.diamonds+(day%7===0?2+Math.floor(vipLevel(v)/2):0)};
@@ -263,7 +270,7 @@ export function nextDay(s){
   if(v.autoShift!==false){
     v=workShift(v,day);
   }
-  if(day%4===0){
+  if(!closed&&day%4===0){
     for(const sport of Object.keys(leagues)){
       const club=v.clubs?.[sport];
       if(!club)continue;

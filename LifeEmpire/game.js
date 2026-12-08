@@ -3,7 +3,7 @@ import {settlePrestige} from './prestige.js?v=region1';
 import {RegionMap} from './region-map.js?v=region1';
 import {districtProjects,provinceDistricts} from './district-investments.js?v=expanse1';
 import {constructInvestment,investmentProjection,investmentQuote,investmentRestriction} from './investments.js?v=expanse1';
-import {holidayAt,monthlyBills,nextBillDay} from './economy-calendar.js?v=wave1';
+import {holidayAt,holidayDescription,monthlyBills,nextBillDay} from './economy-calendar.js?v=newyear1';
 import {foodBudget} from './market-pulse.js?v=wave1';
 import {medals} from './arcade-wallet.js?v=arcade1';
 import {holdingImage} from './holding-art.js?v=detail1';
@@ -31,12 +31,20 @@ import {advanceClock,economy,priceAt} from './cycle.js?v=region1';
 import {Intro} from './intro.js?v=region1';
 import {boostFactor} from './finance.js?v=wave1';
 import {bids} from './growth.js?v=island1';
-import {Expansion} from './expansion.js?v=expanse1';
-import {dayMs,nextDay,vehicles,cap,vipLevel,assetName,passportValid} from './economy.js?v=expanse1';
+import {Expansion} from './expansion.js?v=newyear1';
+import {dayMs,nextDay,vehicles,cap,vipLevel,assetName,passportValid} from './economy.js?v=newyear1';
 import {provinces} from './assets/provinces.js';
 import {photos,sports,starProgress,quoteFor} from './experiences.js';
 
 function Photo({tile,src:source,className='',lazy=false}) {
+  const districtArt=/^district-business-(\d+)$/.exec(tile);
+  if(districtArt){
+    const i=Number(districtArt[1]);
+    return e('span',{className:'photo district-business-photo '+className,'aria-hidden':true,style:{
+      backgroundImage:'url(./assets/district-business.webp)',backgroundSize:'600% 500%',
+      backgroundPosition:(i%6)*20+'% '+Math.floor(i/6)*25+'%',backgroundRepeat:'no-repeat',
+    }});
+  }
   const expanse=/^expanse-(\d+)$/.exec(tile);
   if(expanse){
     const i=Number(expanse[1]);
@@ -439,7 +447,7 @@ if(['Kariyer','Banka','Holding','Emlak','Araçlar','Eğitim & Ehliyet','Seyahat'
             .map(([label,value])=>e('div',{key:label},e('dt',null,label),e('dd',null,value)))),
           e('button',{disabled:Boolean(owned||gate),onClick:()=>act(cost,v=>tally(constructInvestment(v,project,photoCity,cost),'investment',cost),null,v=>!placed(v,project)&&!investmentRestriction(v,project,photoCity))},owned?'Portföyünde':gate||'İnşa et'));
       })),
-      opportunities.some(project=>project.tile)&&e('a',{href:'./assets/district-photos-LICENSE.txt',target:'_blank',rel:'noopener'},'Fotoğraf kaynakları'));
+      opportunities.some(project=>['district-kadikoy','district-rize-tea'].includes(project.tile))&&e('a',{href:'./assets/district-photos-LICENSE.txt',target:'_blank',rel:'noopener'},'Fotoğraf kaynakları'));
   }else if(mapScreen==='province'&&areas.length){
     content=e('section',{key:'province-'+plate,className:'province-board province-split map-arrival'},
       e('div',{className:'province-main'},btn('← Türkiye haritası',backToCountry),
@@ -636,9 +644,11 @@ else content=null;
     [['Ulaşım','industry-15',projectCount('Ulaşım'),'Tesis','Yatırımlar','Ulaşım'],['Maden','industry-12',projectCount('Maden'),'Ocak','Yatırımlar','Maden'],['Tarım','asset-2',projectCount('Tarım'),'Tesis','Yatırımlar','Tarım'],['Hayvancılık','asset-3',projectCount('Hayvancılık'),'Tesis','Yatırımlar','Hayvancılık']],
     [['Şirketler','club-15',(s.companies||[]).length,'Şirket','Şirketlerim'],['Portföy','asset-7',(s.projects||[]).length,'Yatırım','Portföy'],['Mega Projeler','mega-0',projectCount('Mega proje'),'Proje','Mega Projeler'],['İhaleler','industry-5',(s.tenders||[]).length,'Sözleşme','İhaleler']],
   ];
+  const calendarEvent=holidayAt(s.day);
   const home=e(React.Fragment,null,
     e('div',{className:'home-intro'},
-      holidayAt(s.day)&&e('strong',{className:'holiday-tag'},holidayAt(s.day).name),
+      calendarEvent&&e('div',{className:'holiday-tag calendar-event'},
+        e('strong',null,calendarEvent.name),e('small',null,holidayDescription(calendarEvent))),
       e('h1',{className:'scene-title'},city,e('small',null,'Gün '+s.day+' · Sonraki gün '+seconds+' sn')),
       e('span',{className:'economy-tag'+(economyToday.crisis?' crisis':'')},worldPhase(s.day)?.title||'Ekonomi dengede'),
       s.lastOfflineDays>0&&e('small',{className:'offline-result'},'Son dönüş: '+s.lastOfflineDays+' oyun günü'),

@@ -1,3 +1,4 @@
+import {holidayAt,holidayFactor,officialClosure} from './economy-calendar.js?v=newyear1';
 import {coaches} from './clubs.js?v=clubs2';
 import {economy,priceAt} from './cycle.js?v=region1';
 export const ledgerKeys=['spent','investment','vacation','flight','sea','earned'];
@@ -70,19 +71,23 @@ export const riskGrade=(day,i,salt)=>((day*113+i*71+salt*103)**2+day*29+i*13)%99
 export function worldDay(s){
  const messages=[];
  let gain=0,charge=0;
+ const closed=officialClosure(s.day);
+ const newYear=holidayAt(s.day)?.id==='new-year';
  const companies=(s.companies||[]).map((c,i)=>{
+   if(closed)return {...c,lastRevenue:0,lastPayroll:0,lastMaterials:0,lastPremium:0};
    const revenue=Math.round(priceAt(s.day,companyGross(c))*economy(s.day).demand);
    const wage=Math.ceil(priceAt(s.day,monthlyPayroll(c))/30);
    const materials=Math.ceil(revenue*.19);
    const premium=c.insured?78:0;
-   gain+=revenue; charge+=wage+materials+premium;
+   const bonus=newYear?Math.round(Math.max(0,revenue-wage-materials-premium)*(holidayFactor(s.day,{category:c.category||'Küçük işletme'})-1)):0;
+   gain+=revenue+bonus; charge+=wage+materials+premium;
    const roll=riskGrade(s.day,i+1,23);
    const issue=roll<Math.max(9,44-(c.staff?.manager||0)*11)?'İş kazası':
      roll>Math.min(990,946+(c.staff?.director||0)*18)?'Hırsızlık':'';
    const fee=issue?(c.insured?120:c.protected?350:1780):0;
    charge+=fee;
    if(issue)messages.push(c.name+' · '+issue+' · '+fee+' ₺');
-   return {...c,lastRevenue:revenue,lastPayroll:wage,lastMaterials:materials,lastPremium:premium,lastIncident:issue||c.lastIncident};
+   return {...c,lastRevenue:revenue+bonus,lastPayroll:wage,lastMaterials:materials,lastPremium:premium,lastIncident:issue||c.lastIncident};
  });
  for(const [i,a] of (s.assets||[]).entries()){
    if(a.page==='Emlak'&&riskGrade(s.day,i+2,61)<28){
@@ -90,7 +95,7 @@ export function worldDay(s){
      charge+=repair;messages.push(a.name+' · Konut onarımı · '+repair+' ₺');
    }
  }
- if(s.day%3===0){
+ if(!closed&&s.day%3===0){
    gain+=Object.values(s.campaigns||{}).filter(campaign=>campaign.until>=s.day)
      .reduce((sum,campaign)=>sum+campaign.income,0);
    for(const [sport,club] of Object.entries(s.clubs||{})){
